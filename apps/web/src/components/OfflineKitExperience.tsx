@@ -32,7 +32,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DownloadGpxButton } from "./DownloadGpxButton";
 
 interface OfflineKitExperienceProps {
@@ -84,6 +84,19 @@ export function OfflineKitExperience({
   const [priceCategory, setPriceCategory] = useState<"all" | FairPriceCategory>("all");
   const [currency, setCurrency] = useState<"KGS" | "USD">("KGS");
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -120,8 +133,11 @@ export function OfflineKitExperience({
     persistPacks(savedPacks.filter((id) => id !== packId));
   }
 
-  function speakPhrase(text: string, lang: "ky-KG" | "ru-RU", id: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  function fallbackBrowserSpeech(text: string, lang: "ky-KG" | "ru-RU", id: string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setSpeakingId(null);
+      return;
+    }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
@@ -130,6 +146,53 @@ export function OfflineKitExperience({
     utterance.onerror = () => setSpeakingId(null);
     setSpeakingId(id);
     window.speechSynthesis.speak(utterance);
+  }
+
+  function speakPhrase(text: string, lang: "ky-KG" | "ru-RU", id: string) {
+    if (typeof window === "undefined") return;
+
+    // Stop any currently playing audio or browser speech
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    // Tapping the active button stops playback
+    if (speakingId === id) {
+      setSpeakingId(null);
+      return;
+    }
+
+    setSpeakingId(id);
+
+    // Prefer pre-generated studio ElevenLabs MP3 (100% offline-capable & natural KY/RU)
+    const audio = new Audio(`/audio/phrases/${id}.mp3`);
+    audioRef.current = audio;
+
+    audio.onended = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+      }
+      setSpeakingId((curr) => (curr === id ? null : curr));
+    };
+
+    audio.onerror = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+      }
+      fallbackBrowserSpeech(text, lang, id);
+    };
+
+    void audio.play().catch(() => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+      }
+      fallbackBrowserSpeech(text, lang, id);
+    });
   }
 
   const selected = destinations.find((d) => d.slug === selectedSlug) ?? destinations[0]!;
