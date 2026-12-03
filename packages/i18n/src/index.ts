@@ -164,3 +164,13 @@ export function pickLocalizedField(
 
   return "";
 }
+
+/**
+ * Localizes Kyrgyzstan region keys ("Naryn", "Issyk-Kul", "Chuy", etc.)
+ * into the active UI language, falling back to the raw region string.
+ */
+export function localizeRegion(region: string, locale: SupportedLocale): string {
+  const dict = getDictionary(locale);
+  const regions = dict.regions as Record<string, string> | undefined;
+  return regions?.[region] ?? region;
+}

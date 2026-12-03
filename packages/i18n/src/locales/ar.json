@@ -151,7 +151,7 @@
     "signUpButton": "إنشاء حساب",
     "switchToSignUp": "جديد في SaparGo؟ أنشئ حساباً",
     "switchToSignIn": "لديك حساب بالفعل؟ سجّل الدخول",
-    "signInRequired": "سجّل الدخول لحفظ الطلب في Supabase ورفع صورة جواز السفر بأمان.",
+    "signInRequired": "سجّل الدخول لحفظ الطلب في حسابك بأمان ورفع صورة جواز السفر المشفّرة.",
     "checkEmailHint": "تم إنشاء الحساب! تحقق من بريدك الإلكتروني أو سجّل الدخول مباشرة."
   },
   "sprint3": {
@@ -165,6 +165,25 @@
     "contactUnlocked": "تم تأكيد السائق • تم فتح بيانات الاتصال",
     "noPermitsYet": "لا توجد طلبات تصريح حدودي بعد.",
     "noBookingsYet": "لا توجد حجوزات دفع رباعي مشتركة بعد.",
-    "savedToDb": "تم الحفظ في قاعدة بيانات Supabase"
+    "savedToDb": "تم الحفظ في حسابك",
+    "entryDate": "تاريخ الدخول",
+    "exitDate": "تاريخ الخروج",
+    "travelers": "عدد المسافرين",
+    "nationality": "الجنسية",
+    "passportNumber": "رقم جواز السفر",
+    "dateOfBirth": "تاريخ الميلاد",
+    "departureCity": "مدينة الانطلاق",
+    "departureDate": "تاريخ الانطلاق",
+    "yourSeats": "عدد مقاعدك (من 4)",
+    "payOnlineDeposit": "الدفع عبر الإنترنت الآن (عربون 15%)",
+    "cashToDriver": "نقداً للسائق عند اللقاء"
+  },
+  "regions": {
+    "Naryn": "نارين",
+    "Issyk-Kul": "إيسيك-كول",
+    "Chuy": "تشوي",
+    "Jalal-Abad": "جلال آباد",
+    "Osh": "أوش",
+    "Batken": "باتكين"
   }
 }

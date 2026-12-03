@@ -1,6 +1,11 @@
 "use client";
 
-import { getDictionary, pickLocalizedField, type SupportedLocale } from "@sapargo/i18n";
+import {
+  getDictionary,
+  localizeRegion,
+  pickLocalizedField,
+  type SupportedLocale,
+} from "@sapargo/i18n";
 import {
   BORDER_PERMIT_ZONES,
   BorderPermitRequestCreateSchema,
@@ -200,7 +205,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-20">
+    <div className="relative min-h-screen overflow-hidden pt-32 pb-20 lg:pt-28">
       <img
         src="/images/destinations/kel-suu-hero.jpg"
         alt=""
@@ -266,7 +271,8 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
                   >
                     <div>
                       <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
-                        {zone.region} • {zone.processingDays}
+                        {localizeRegion(zone.region, locale)} •{" "}
+                        {pickLocalizedField(zone.processingDaysI18n, locale)}
                       </span>
                       <h3 className="mt-2 text-lg font-bold text-white">
                         {pickLocalizedField(zone.nameI18n, locale)}
@@ -320,13 +326,15 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
 
                 <div className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs text-slate-200">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Dates</span>
+                    <span className="text-slate-400">
+                      {dict.sprint3.entryDate} / {dict.sprint3.exitDate}
+                    </span>
                     <span className="font-bold">
                       {submitted.entryDate} → {submitted.exitDate}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Travelers</span>
+                    <span className="text-slate-400">{dict.sprint3.travelers}</span>
                     <span className="font-bold">{submitted.travelersCount}</span>
                   </div>
                   <div className="flex justify-between">
@@ -383,10 +391,10 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block text-xs">
                     <span className="mb-1 flex items-center gap-1 text-slate-300">
-                      <Calendar className="h-3.5 w-3.5 text-teal-300" /> Entry
+                      <Calendar className="h-3.5 w-3.5 text-teal-300" /> {dict.sprint3.entryDate}
                     </span>
                     <input
                       type="date"
@@ -399,7 +407,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
 
                   <label className="block text-xs">
                     <span className="mb-1 flex items-center gap-1 text-slate-300">
-                      <Calendar className="h-3.5 w-3.5 text-teal-300" /> Exit
+                      <Calendar className="h-3.5 w-3.5 text-teal-300" /> {dict.sprint3.exitDate}
                     </span>
                     <input
                       type="date"
@@ -413,9 +421,9 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
 
                 <div>
                   <span className="mb-1.5 flex items-center gap-1 text-xs text-slate-300">
-                    <Users className="h-3.5 w-3.5 text-teal-300" /> Travelers
+                    <Users className="h-3.5 w-3.5 text-teal-300" /> {dict.sprint3.travelers}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <button
                         key={n}
@@ -447,7 +455,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
                   </label>
 
                   <label className="block text-xs">
-                    <span className="mb-1 block text-slate-300">Nationality</span>
+                    <span className="mb-1 block text-slate-300">{dict.sprint3.nationality}</span>
                     <input
                       type="text"
                       value={nationality}
@@ -460,7 +468,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block text-xs">
-                    <span className="mb-1 block text-slate-300">Passport Number</span>
+                    <span className="mb-1 block text-slate-300">{dict.sprint3.passportNumber}</span>
                     <input
                       type="text"
                       value={passportNo}
@@ -472,7 +480,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
                   </label>
 
                   <label className="block text-xs">
-                    <span className="mb-1 block text-slate-300">Date of Birth</span>
+                    <span className="mb-1 block text-slate-300">{dict.sprint3.dateOfBirth}</span>
                     <input
                       type="date"
                       value={dateOfBirth}

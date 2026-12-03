@@ -2,6 +2,7 @@ import {
   SUPPORTED_LOCALES,
   getDictionary,
   isValidLocale,
+  localizeRegion,
   pickLocalizedField,
   t,
   type SupportedLocale,
@@ -86,7 +87,7 @@ export default async function DestinationDetailPage({
     <div className="pb-20">
       {/* Full-bleed Cinematic Hero Banner */}
       <section
-        className={`relative flex min-h-[56vh] items-end overflow-hidden bg-gradient-to-br ${destination.accentGradient} pt-24 pb-12`}
+        className={`relative flex min-h-[56vh] items-end overflow-hidden bg-gradient-to-br ${destination.accentGradient} pt-32 pb-12 lg:pt-28`}
       >
         {destination.heroImage ? (
           <img
@@ -109,7 +110,7 @@ export default async function DestinationDetailPage({
           <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-teal-200">
               <MapPin className="h-3.5 w-3.5" />
-              {destination.region}
+              {localizeRegion(destination.region, locale)}
             </span>
             <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-white">
               <Mountain className="h-3.5 w-3.5 text-teal-300" />
@@ -145,7 +146,7 @@ export default async function DestinationDetailPage({
               <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-2 p-6 text-center">
                 <Mountain className="h-16 w-16 text-white/30" />
                 <p className="text-xs font-semibold text-slate-300">
-                  {destination.region} • {destination.elevationMeters.toLocaleString("en-US")} m
+                  {localizeRegion(destination.region, locale)} • {destination.elevationMeters.toLocaleString("en-US")} m
                 </p>
               </div>
             )}

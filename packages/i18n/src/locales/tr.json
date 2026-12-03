@@ -151,7 +151,7 @@
     "signUpButton": "Hesap Oluştur",
     "switchToSignUp": "Hesabın yok mu? Hemen oluştur",
     "switchToSignIn": "Zaten hesabın var mı? Giriş yap",
-    "signInRequired": "Başvuruyu doğrudan Supabase hesabına kaydetmek ve şifreli pasaport yüklemek için giriş yap.",
+    "signInRequired": "Başvuruyu hesabına güvenle kaydetmek ve şifreli pasaport yüklemek için giriş yap.",
     "checkEmailHint": "Hesabın oluşturuldu! E-posta onayı açıksa kutunu kontrol edebilir veya hemen giriş yapabilirsin."
   },
   "sprint3": {
@@ -165,6 +165,25 @@
     "contactUnlocked": "Şoför Onayladı • İletişim Açıldı",
     "noPermitsYet": "Henüz Sınır İzni başvurun yok.",
     "noBookingsYet": "Henüz Ortak 4x4 koltuk rezervasyonun yok.",
-    "savedToDb": "Supabase DB'ye Kaydedildi"
+    "savedToDb": "Hesabına Kaydedildi",
+    "entryDate": "Giriş Tarihi",
+    "exitDate": "Çıkış Tarihi",
+    "travelers": "Kişi Sayısı",
+    "nationality": "Uyruk",
+    "passportNumber": "Pasaport Numarası",
+    "dateOfBirth": "Doğum Tarihi",
+    "departureCity": "Kalkış Şehri",
+    "departureDate": "Kalkış Tarihi",
+    "yourSeats": "Koltuk Sayınız (4 üzerinden)",
+    "payOnlineDeposit": "Şimdi Online Kapora (%15)",
+    "cashToDriver": "Buluşmada Şoföre Nakit"
+  },
+  "regions": {
+    "Naryn": "Narın",
+    "Issyk-Kul": "Issık-Göl",
+    "Chuy": "Çüy",
+    "Jalal-Abad": "Celal-Abad",
+    "Osh": "Oş",
+    "Batken": "Batken"
   }
 }

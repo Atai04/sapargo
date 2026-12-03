@@ -40,14 +40,14 @@ export default async function LocaleLayout({
       <div
         dir={dir}
         lang={locale}
-        className={`min-h-screen flex flex-col bg-[#060d18] text-slate-50 ${
+        className={`min-h-screen flex flex-col overflow-x-clip bg-[#060d18] text-slate-50 ${
           isRtlLocale(locale) ? "font-arabic" : "font-sans"
         }`}
       >
-        <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#060d18]/60 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <Link href={`/${locale}`} className="group flex items-center">
-              <SaparGoLogo size="md" />
+        <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#060d18]/70 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+            <Link href={`/${locale}`} className="group flex shrink-0 items-center">
+              <SaparGoLogo size="sm" />
             </Link>
 
             <nav className="hidden items-center gap-6 text-sm font-medium text-slate-200/90 lg:flex">

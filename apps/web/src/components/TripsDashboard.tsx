@@ -119,7 +119,7 @@ export function TripsDashboard({ locale }: TripsDashboardProps) {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-20">
+    <div className="relative min-h-screen overflow-hidden pt-32 pb-20 lg:pt-28">
       <img
         src="/images/destinations/tash-rabat-hero.jpg"
         alt=""

@@ -2,6 +2,7 @@
 
 import {
   getDictionary,
+  localizeRegion,
   pickLocalizedField,
   t,
   type SupportedLocale,
@@ -90,7 +91,7 @@ export function SpatialGlassShowcase({
             </p>
           </div>
 
-          <div className="glass-pill flex items-center gap-1 rounded-full p-1">
+          <div className="glass-pill flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1">
             {regions.map((region) => {
               const active = regionFilter === region;
               return (
@@ -98,13 +99,13 @@ export function SpatialGlassShowcase({
                   key={region}
                   type="button"
                   onClick={() => setRegionFilter(region)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     active
                       ? "bg-brand-primary-light text-white shadow"
                       : "text-slate-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  {region === "ALL" ? dict.explorer.viewAll : region}
+                  {region === "ALL" ? dict.explorer.viewAll : localizeRegion(region, locale)}
                 </button>
               );
             })}
@@ -112,11 +113,11 @@ export function SpatialGlassShowcase({
         </div>
 
         {/* Doha Explorer Spatial Glassmorphism Container */}
-        <div className="glass-panel rounded-[32px] p-4 sm:p-6">
-          <div className="grid gap-6 lg:grid-cols-12">
+        <div className="glass-panel rounded-[26px] p-3 sm:rounded-[32px] sm:p-6">
+          <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
             {/* Start Column: Large Featured Photo Panel */}
             <div
-              className={`relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 bg-gradient-to-br ${selected.accentGradient} lg:col-span-7`}
+              className={`relative flex min-h-[390px] flex-col justify-between overflow-hidden rounded-[20px] border border-white/15 bg-gradient-to-br ${selected.accentGradient} sm:min-h-[450px] sm:rounded-[24px] lg:col-span-7`}
             >
               {displayPhoto ? (
                 <img
@@ -137,7 +138,7 @@ export function SpatialGlassShowcase({
                 <div className="flex items-center gap-2">
                   <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-white">
                     <MapPin className="h-3.5 w-3.5 text-brand-accent" />
-                    {selected.region}
+                    {localizeRegion(selected.region, locale)}
                   </span>
                   <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-teal-200">
                     <Mountain className="h-3.5 w-3.5" />
@@ -171,8 +172,8 @@ export function SpatialGlassShowcase({
                 </p>
 
                 {/* Glass Action Bar */}
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/45 p-3.5 backdrop-blur-xl">
-                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                <div className="mt-5 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/15 bg-black/45 p-3.5 backdrop-blur-xl sm:flex-row sm:flex-wrap sm:items-center">
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:justify-start sm:gap-4">
                     <div>
                       <p className="text-slate-400">{dict.explorer.startingFrom}</p>
                       <p className="text-base font-extrabold text-white">

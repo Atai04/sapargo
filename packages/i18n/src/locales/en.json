@@ -151,7 +151,7 @@
     "signUpButton": "Create Account",
     "switchToSignUp": "New to SaparGo? Create account",
     "switchToSignIn": "Already have an account? Sign in",
-    "signInRequired": "Sign in to save directly to your Supabase account and upload encrypted passports.",
+    "signInRequired": "Sign in to save your application securely and upload encrypted passport files.",
     "checkEmailHint": "Account created! Check your email if confirmation is enabled, or sign in right away."
   },
   "sprint3": {
@@ -165,6 +165,25 @@
     "contactUnlocked": "Driver Confirmed • Contact Unlocked",
     "noPermitsYet": "No Border Permit requests yet.",
     "noBookingsYet": "No Shared 4x4 seat bookings yet.",
-    "savedToDb": "Saved to Supabase DB"
+    "savedToDb": "Saved to your account",
+    "entryDate": "Entry Date",
+    "exitDate": "Exit Date",
+    "travelers": "Travelers",
+    "nationality": "Nationality",
+    "passportNumber": "Passport Number",
+    "dateOfBirth": "Date of Birth",
+    "departureCity": "Departure City",
+    "departureDate": "Departure Date",
+    "yourSeats": "Your Seats (out of 4)",
+    "payOnlineDeposit": "Pay Online Now (15% Deposit)",
+    "cashToDriver": "Cash to Driver on Meetup"
+  },
+  "regions": {
+    "Naryn": "Naryn",
+    "Issyk-Kul": "Issyk-Kul",
+    "Chuy": "Chuy",
+    "Jalal-Abad": "Jalal-Abad",
+    "Osh": "Osh",
+    "Batken": "Batken"
   }
 }

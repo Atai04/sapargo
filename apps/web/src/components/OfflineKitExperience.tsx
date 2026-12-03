@@ -169,7 +169,7 @@ export function OfflineKitExperience({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-20">
+    <div className="relative min-h-screen overflow-hidden pt-32 pb-20 lg:pt-28">
       {/* Ambient Background */}
       <img
         src="/images/destinations/ala-kol-hero.jpg"
@@ -213,7 +213,7 @@ export function OfflineKitExperience({
         </div>
 
         {/* Spatial Tab Switcher */}
-        <div className="mt-8 flex flex-wrap gap-2">
+        <div className="mt-8 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -222,7 +222,7 @@ export function OfflineKitExperience({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition sm:text-sm ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition sm:px-5 sm:text-sm ${
                   active
                     ? "bg-brand-accent text-white shadow-lg shadow-brand-accent/30"
                     : "glass-pill text-slate-200 hover:bg-white/15 hover:text-white"
@@ -238,10 +238,31 @@ export function OfflineKitExperience({
         {/* TAB 1: INTERACTIVE KYRGYZSTAN TOPOGRAPHIC MAP */}
         {activeTab === "map" && (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            {/* Map Canvas */}
-            <div className="glass-panel relative min-h-[460px] overflow-hidden rounded-[28px] p-4 sm:min-h-[520px] lg:col-span-8">
+            {/* Quick 1-Tap Route Selector for Phones */}
+            <div className="flex gap-2 overflow-x-auto pb-1 md:hidden">
+              {destinations.map((dest) => {
+                const isSelected = dest.slug === selected.slug;
+                return (
+                  <button
+                    key={`chip-${dest.slug}`}
+                    type="button"
+                    onClick={() => setSelectedSlug(dest.slug)}
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                      isSelected
+                        ? "bg-brand-accent text-white"
+                        : "glass-pill text-slate-200"
+                    }`}
+                  >
+                    {pickLocalizedField(dest.nameI18n, locale)}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Map Canvas (Horizontally scrollable on narrow phones so 12 pins never overlap) */}
+            <div className="glass-panel relative overflow-x-auto rounded-[24px] p-3 sm:rounded-[28px] sm:p-4 lg:col-span-8">
               {/* Topographic Grid + Stylized Kyrgyzstan Terrain & Lakes */}
-              <div className="relative h-full min-h-[430px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_60%_40%,rgba(15,76,92,0.55),rgba(6,13,24,0.96))]">
+              <div className="relative h-[380px] min-w-[540px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_60%_40%,rgba(15,76,92,0.55),rgba(6,13,24,0.96))] sm:h-[460px] md:min-w-0 lg:h-[520px]">
                 {/* Topographic contour lines SVG */}
                 <svg
                   viewBox="0 0 1000 560"

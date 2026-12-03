@@ -321,7 +321,7 @@ export function SharedRidesMarketplace({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-20">
+    <div className="relative min-h-screen overflow-hidden pt-32 pb-20 lg:pt-28">
       <img
         src="/images/destinations/son-kul-hero.jpg"
         alt=""
@@ -485,7 +485,7 @@ export function SharedRidesMarketplace({
       {/* Modal: Start a New 4x4 Group */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="glass-panel w-full max-w-md rounded-3xl p-6 text-start">
+          <div className="glass-panel max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl p-6 text-start">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-white">{dict.rides.startGroup}</h2>
               <button
@@ -513,9 +513,9 @@ export function SharedRidesMarketplace({
                 </select>
               </label>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block text-xs">
-                  <span className="mb-1 block text-slate-300">Departure City</span>
+                  <span className="mb-1 block text-slate-300">{dict.sprint3.departureCity}</span>
                   <select
                     value={newCity}
                     onChange={(e) => setNewCity(e.target.value)}
@@ -529,7 +529,7 @@ export function SharedRidesMarketplace({
                 </label>
 
                 <label className="block text-xs">
-                  <span className="mb-1 block text-slate-300">Date</span>
+                  <span className="mb-1 block text-slate-300">{dict.sprint3.departureDate}</span>
                   <input
                     type="date"
                     value={newDate}
@@ -541,7 +541,7 @@ export function SharedRidesMarketplace({
               </div>
 
               <div className="text-xs">
-                <span className="mb-1.5 block text-slate-300">Your Seats (out of 4)</span>
+                <span className="mb-1.5 block text-slate-300">{dict.sprint3.yourSeats}</span>
                 <div className="flex gap-2">
                   {[1, 2, 3].map((n) => (
                     <button
@@ -575,7 +575,7 @@ export function SharedRidesMarketplace({
       {/* Modal: Book a Seat + Payment Adapter + Live Telegram Bot Order Preview */}
       {bookingRide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel w-full max-w-md rounded-3xl p-6 text-start">
+          <div className="glass-panel max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl p-6 text-start">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-white">
                 {bookingRide.departureCity} →{" "}
@@ -684,16 +684,18 @@ export function SharedRidesMarketplace({
 
                     <div className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs">
                       <div className="flex justify-between text-slate-300">
-                        <span>Total ({bookingSeats} × ${quote.pricePerSeatUsd})</span>
+                        <span>
+                          {bookingSeats} × ${quote.pricePerSeatUsd}
+                        </span>
                         <span className="font-bold text-white">${quote.subtotalUsd}</span>
                       </div>
-                      <div className="flex justify-between text-orange-300">
-                        <span>Pay Online Now (15% Deposit)</span>
-                        <span className="font-black">${quote.depositDueOnlineUsd}</span>
+                      <div className="flex justify-between gap-2 text-orange-300">
+                        <span>{dict.sprint3.payOnlineDeposit}</span>
+                        <span className="shrink-0 font-black">${quote.depositDueOnlineUsd}</span>
                       </div>
-                      <div className="flex justify-between text-emerald-300">
-                        <span>Cash to Driver on Meetup</span>
-                        <span className="font-bold">
+                      <div className="flex justify-between gap-2 text-emerald-300">
+                        <span>{dict.sprint3.cashToDriver}</span>
+                        <span className="shrink-0 font-bold">
                           ${quote.remainingCashToDriverUsd} (~
                           {quote.remainingCashToDriverKgs.toLocaleString("en-US")} KGS)
                         </span>

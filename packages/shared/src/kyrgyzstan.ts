@@ -10,6 +10,7 @@ export interface BorderPermitZoneInfo {
   region: string;
   nameI18n: LocalizedText;
   processingDays: string;
+  processingDaysI18n: LocalizedText;
   agencyCostUsd: number;
   serviceFeeUsd: number;
 }
@@ -26,6 +27,13 @@ export const BORDER_PERMIT_ZONES: readonly BorderPermitZoneInfo[] = [
       ar: "منطقة كيل-سو ونارين الحدودية",
     },
     processingDays: "3–5 business days",
+    processingDaysI18n: {
+      en: "3–5 business days",
+      ru: "3–5 рабочих дней",
+      tr: "3–5 iş günü",
+      ky: "3–5 иш күнү",
+      ar: "3–5 أيام عمل",
+    },
     agencyCostUsd: 25,
     serviceFeeUsd: 20,
   },
@@ -40,6 +48,13 @@ export const BORDER_PERMIT_ZONES: readonly BorderPermitZoneInfo[] = [
       ar: "إنجيلتشيك وخان تينغري (كاراكول)",
     },
     processingDays: "5–7 business days",
+    processingDaysI18n: {
+      en: "5–7 business days",
+      ru: "5–7 рабочих дней",
+      tr: "5–7 iş günü",
+      ky: "5–7 иш күнү",
+      ar: "5–7 أيام عمل",
+    },
     agencyCostUsd: 30,
     serviceFeeUsd: 20,
   },
@@ -54,6 +69,13 @@ export const BORDER_PERMIT_ZONES: readonly BorderPermitZoneInfo[] = [
       ar: "قمة لينين ووادي ألاي",
     },
     processingDays: "5–7 business days",
+    processingDaysI18n: {
+      en: "5–7 business days",
+      ru: "5–7 рабочих дней",
+      tr: "5–7 iş günü",
+      ky: "5–7 иш күнү",
+      ar: "5–7 أيام عمل",
+    },
     agencyCostUsd: 25,
     serviceFeeUsd: 20,
   },
@@ -68,6 +90,13 @@ export const BORDER_PERMIT_ZONES: readonly BorderPermitZoneInfo[] = [
       ar: "وادي كارافشين (باتكين)",
     },
     processingDays: "7–10 business days",
+    processingDaysI18n: {
+      en: "7–10 business days",
+      ru: "7–10 рабочих дней",
+      tr: "7–10 iş günü",
+      ky: "7–10 иш күнү",
+      ar: "7–10 أيام عمل",
+    },
     agencyCostUsd: 35,
     serviceFeeUsd: 25,
   },
@@ -120,7 +149,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       en: "Kel-Suu Lake",
       ru: "Озеро Кель-Суу",
       tr: "Kel-Suu Gölü",
-      ky: "Көл-Суу көлү",
+      ky: "Көл-Суу",
       ar: "بحيرة كيل-سو",
     },
     taglineI18n: {
@@ -207,7 +236,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       en: "Ala-Köl Lake",
       ru: "Озеро Ала-Куль",
       tr: "Ala-Köl Gölü",
-      ky: "Ала-Көл көлү",
+      ky: "Ала-Көл",
       ar: "بحيرة ألا-كول",
     },
     taglineI18n: {
@@ -385,7 +414,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       en: "Glacier Peaks 40 Min From Bishkek",
       ru: "Ледниковые пики в 40 минутах от Бишкека",
       tr: "Bişkek'ten 40 Dakikada Buzul Zirveleri",
-      ky: "Бишкектен 40 мүнөттө мөңгү чокулары",
+      ky: "Бишкектен 40 мүнөттүк жолдогу мөңгү чокулары",
       ar: "قمم جليدية على بُعد 40 دقيقة من بيشكيك",
     },
     summaryI18n: {
@@ -560,7 +589,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       en: "Scenic high meadow 45 minutes from Bishkek with ethno-yurts, paragliding views, and winter skiing.",
       ru: "Живописное плато в 45 минутах от Бишкека: этно-юрты, виды на хребет и катание зимой.",
       tr: "Bişkek'e 45 dk mesafede etno-yurt kampları, nefes kesen dağ panoraması ve kışın kayak keyfi.",
-      ky: "Бишкектен 45 мүнөттө жайгашкан кооз жайлоо, этно-боз үйлөр жана кышкы лыжа базасы.",
+      ky: "Бишкектен 45 мүнөттүк жолдо жайгашкан кооз жайлоо, этно-боз үйлөр жана кышкы лыжа базасы.",
       ar: "مرج جبلي خلاب على بُعد 45 دقيقة من بيشكيك يضم مخيمات يورت ومناظر بانورامية وتزلجاً شتوياً.",
     },
     requiresBorderPermit: false,
@@ -587,7 +616,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       en: "Köl-Tör Lake (Kegeti)",
       ru: "Озеро Кёль-Тор (Кегети)",
       tr: "Köl-Tör Gölü (Kegeti)",
-      ky: "Көл-Төр көлү (Кегети)",
+      ky: "Көл-Төр (Кегети)",
       ar: "بحيرة كول-تور (كيجيتي)",
     },
     taglineI18n: {

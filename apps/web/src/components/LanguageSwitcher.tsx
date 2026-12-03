@@ -23,7 +23,7 @@ export function LanguageSwitcher({ currentLocale }: LanguageSwitcherProps) {
 
   return (
     <div
-      className="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 p-1 backdrop-blur-xl"
+      className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/15 bg-white/10 p-0.5 backdrop-blur-xl sm:gap-1 sm:p-1"
       role="navigation"
       aria-label="Language switcher"
     >
@@ -34,7 +34,7 @@ export function LanguageSwitcher({ currentLocale }: LanguageSwitcherProps) {
           <Link
             key={code}
             href={buildLocaleHref(code)}
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-all ${
+            className={`rounded-full px-1.5 py-1 text-[10px] font-bold transition-all sm:px-2.5 sm:text-xs ${
               isActive
                 ? "bg-brand-accent text-white shadow-sm shadow-brand-accent/40"
                 : "text-slate-200/80 hover:bg-white/15 hover:text-white"
