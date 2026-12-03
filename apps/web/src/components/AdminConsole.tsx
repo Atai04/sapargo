@@ -7,19 +7,31 @@ import {
   type RoadStatus,
 } from "@sapargo/shared";
 import {
+  Activity,
+  BarChart3,
   Car,
   CheckCircle2,
   CreditCard,
   Database,
   Download,
+  Eye,
   FileCheck2,
+  Globe,
   LayoutDashboard,
+  Lock,
+  LogIn,
+  LogOut,
   MapPin,
+  Monitor,
   Plus,
   RefreshCw,
   Send,
+  ShieldAlert,
   ShieldCheck,
+  Smartphone,
+  Tablet,
   Upload,
+  Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,7 +39,29 @@ import { useCallback, useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { SaparGoLogo } from "./SaparGoLogo";
 
-type AdminTab = "overview" | "permits" | "rides" | "destinations" | "payouts";
+type AdminTab = "overview" | "analytics" | "permits" | "rides" | "destinations" | "payouts";
+
+interface AdminVisitStats {
+  total_visits: number;
+  unique_visitors: number;
+  today_visits: number;
+  today_unique: number;
+  last_24h_visits: number;
+  last_7d_visits: number;
+  registered_users: number;
+  by_locale: { locale: string; visits: number }[];
+  by_device: { device: "mobile" | "tablet" | "desktop"; visits: number }[];
+  top_pages: { path: string; visits: number }[];
+  daily_series: { day: string; visits: number; unique_visitors: number }[];
+  recent_visits: {
+    id: string;
+    path: string;
+    locale: string;
+    device_type: "mobile" | "tablet" | "desktop";
+    referrer: string | null;
+    created_at: string;
+  }[];
+}
 
 interface AdminConsoleProps {
   initialTab: AdminTab;
@@ -189,6 +223,18 @@ export function AdminConsole({
   initialDestinations,
 }: AdminConsoleProps) {
   const [tab, setTab] = useState<AdminTab>(initialTab);
+  const [authStatus, setAuthStatus] = useState<
+    "checking" | "unauthenticated" | "forbidden" | "authorized"
+  >("checking");
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  const [visitStats, setVisitStats] = useState<AdminVisitStats | null>(null);
+  const [visitStatsError, setVisitStatsError] = useState<string | null>(null);
+
   const [permits, setPermits] = useState<AdminPermitItem[]>(DEMO_PERMITS);
   const [drivers, setDrivers] = useState<AdminDriverItem[]>(INITIAL_DRIVERS);
   const [destinations, setDestinations] = useState<DestinationPreview[]>([
@@ -209,12 +255,86 @@ export function AdminConsole({
     window.setTimeout(() => setToast(null), 3500);
   }
 
+  const verifyAdminSession = useCallback(async () => {
+    const supabase = getWebSupabaseClient();
+    if (!supabase) {
+      setAuthStatus("unauthenticated");
+      return;
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (!user) {
+      setAdminEmail(null);
+      setAuthStatus("unauthenticated");
+      return;
+    }
+
+    setAdminEmail(user.email ?? null);
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!error && profile?.role === "admin") {
+      setAuthStatus("authorized");
+    } else {
+      setAuthStatus("forbidden");
+    }
+  }, []);
+
+  useEffect(() => {
+    void verifyAdminSession();
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      void verifyAdminSession();
+    });
+    return () => subscription.unsubscribe();
+  }, [verifyAdminSession]);
+
+  async function handleAdminSignIn(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError(null);
+    const supabase = getWebSupabaseClient();
+    if (!supabase) {
+      setLoginError("Supabase ortam değişkenleri tanımlı değil.");
+      return;
+    }
+    setLoginBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
+      if (error) {
+        setLoginError(error.message);
+      } else {
+        setLoginPassword("");
+        await verifyAdminSession();
+      }
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
+  async function handleAdminSignOut() {
+    const supabase = getWebSupabaseClient();
+    if (supabase) await supabase.auth.signOut();
+    setVisitStats(null);
+    setAdminEmail(null);
+    setAuthStatus("unauthenticated");
+  }
+
   const refreshLiveDb = useCallback(async () => {
     const supabase = getWebSupabaseClient();
     if (!supabase) return;
     setRefreshing(true);
     try {
-      const [permitsRes, destRes] = await Promise.all([
+      const [permitsRes, destRes, visitsRes] = await Promise.all([
         supabase
           .from("border_permit_requests")
           .select(
@@ -223,7 +343,15 @@ export function AdminConsole({
           .order("created_at", { ascending: false })
           .limit(20),
         supabase.from("destinations").select("slug, road_status"),
+        supabase.rpc("get_admin_visit_stats"),
       ]);
+
+      if (visitsRes.error) {
+        setVisitStatsError(visitsRes.error.message);
+      } else if (visitsRes.data) {
+        setVisitStats(visitsRes.data as unknown as AdminVisitStats);
+        setVisitStatsError(null);
+      }
 
       if (permitsRes.data && permitsRes.data.length > 0) {
         const livePermits: AdminPermitItem[] = permitsRes.data.map((row) => {
@@ -265,8 +393,10 @@ export function AdminConsole({
   }, []);
 
   useEffect(() => {
-    void refreshLiveDb();
-  }, [refreshLiveDb]);
+    if (authStatus === "authorized") {
+      void refreshLiveDb();
+    }
+  }, [authStatus, refreshLiveDb]);
 
   async function updatePermitStatus(
     permit: AdminPermitItem,
@@ -385,11 +515,156 @@ export function AdminConsole({
 
   const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "overview", label: "Genel Bakış", icon: LayoutDashboard },
+    {
+      id: "analytics",
+      label: `Ziyaretçiler (${(visitStats?.total_visits ?? 0).toLocaleString("en-US")})`,
+      icon: BarChart3,
+    },
     { id: "permits", label: `Sınır İzinleri (${pendingPermitsCount})`, icon: FileCheck2 },
     { id: "rides", label: `4x4 & Şoförler (${verifiedDriversCount})`, icon: Car },
     { id: "destinations", label: `Destinasyonlar (${destinations.length})`, icon: MapPin },
     { id: "payouts", label: "Hakediş (MBank / ELQR)", icon: CreditCard },
   ];
+
+  // Strict Admin Gate: Checking session
+  if (authStatus === "checking") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#060d18] p-6">
+        <div className="glass-panel flex flex-col items-center gap-3 rounded-3xl p-8 text-center">
+          <SaparGoLogo size="sm" subtitle="Yönetim Paneli" />
+          <RefreshCw className="mt-2 h-6 w-6 animate-spin text-teal-300" />
+          <p className="text-xs font-semibold text-slate-300">Admin yetkisi kontrol ediliyor...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Strict Admin Gate: Login Form
+  if (authStatus === "unauthenticated") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#060d18] p-4 sm:p-6">
+        <div className="glass-panel w-full max-w-md rounded-[28px] p-6 sm:p-8">
+          <div className="flex items-center justify-between">
+            <SaparGoLogo size="sm" subtitle="Yönetici Girişi" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+              <Lock className="h-3 w-3" />
+              Sadece Admin
+            </span>
+          </div>
+
+          <h1 className="mt-6 text-xl font-black text-white">SaparGo Operasyon Merkezi</h1>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+            Ziyaretçi istatistikleri, sınır izni başvuruları ve 4x4 operasyonlarını görmek için
+            yönetici hesabınızla giriş yapın.
+          </p>
+
+          {loginError && (
+            <div className="mt-4 rounded-xl border border-red-400/35 bg-red-500/15 px-3.5 py-2.5 text-xs font-medium text-red-200">
+              {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleAdminSignIn} className="mt-5 space-y-3.5 text-xs">
+            <label className="block">
+              <span className="mb-1 block font-semibold text-slate-300">Yönetici E-posta</span>
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@sapargo.kg"
+                className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none focus:border-brand-accent"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block font-semibold text-slate-300">Şifre</span>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none focus:border-brand-accent"
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={loginBusy}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-accent py-3 text-sm font-bold text-white shadow-lg shadow-brand-accent/30 transition hover:bg-brand-accent-dark disabled:opacity-60"
+            >
+              <LogIn className="h-4 w-4" />
+              {loginBusy ? "Giriş yapılıyor..." : "Yönetici Girişi Yap"}
+            </button>
+          </form>
+
+          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
+            <Link href="/tr" className="font-semibold text-slate-300 hover:text-white">
+              ← Ana Siteye Dön
+            </Link>
+            <span className="text-[11px] text-slate-400">RLS korumalı erişim</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Strict Admin Gate: Logged in but NOT role='admin'
+  if (authStatus === "forbidden") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#060d18] p-4 sm:p-6">
+        <div className="glass-panel w-full max-w-lg rounded-[28px] p-6 sm:p-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-500/15 px-3.5 py-1.5 text-xs font-bold text-orange-200">
+            <ShieldAlert className="h-4 w-4" />
+            Erişim Kısıtlı — Sadece Admin
+          </div>
+
+          <h1 className="mt-4 text-2xl font-black text-white">Bu hesap yönetici yetkisine sahip değil</h1>
+          <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            Şu an <span className="font-bold text-white">{adminEmail}</span> ile giriş yaptınız.
+            Bu panel ve ziyaretçi istatistikleri yalnızca <code className="text-teal-300">role = &apos;admin&apos;</code>{" "}
+            hesabına açıktır.
+          </p>
+
+          <div className="mt-4 rounded-2xl border border-white/10 bg-black/50 p-4 text-[11px] text-slate-200">
+            <p className="font-bold text-teal-300">Kendi hesabını admin yapmak için Supabase SQL Editor&apos;de 1 kez çalıştır:</p>
+            <pre className="mt-2 overflow-x-auto font-mono text-[11px] text-emerald-300">
+{`UPDATE public.profiles
+SET role = 'admin'
+WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@email.com"}');`}
+            </pre>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void verifyAdminSession()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-accent-dark"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Yetkiyi Tekrar Kontrol Et
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleAdminSignOut()}
+              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/20"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Çıkış Yap
+            </button>
+            <Link
+              href="/tr"
+              className="ms-auto text-xs font-semibold text-slate-300 hover:text-white"
+            >
+              Vitrine Dön →
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -451,7 +726,13 @@ export function AdminConsole({
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {adminEmail && (
+                <span className="glass-pill hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-teal-200 sm:inline-flex">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                  {adminEmail}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => void refreshLiveDb()}
@@ -470,6 +751,14 @@ export function AdminConsole({
                 <Database className="h-3.5 w-3.5" />
                 {supabaseReady ? "Supabase Connected" : "Local Demo Mode"}
               </span>
+              <button
+                type="button"
+                onClick={() => void handleAdminSignOut()}
+                className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Çıkış
+              </button>
             </div>
           </div>
 
@@ -486,20 +775,30 @@ export function AdminConsole({
           {tab === "overview" && (
             <div className="mt-8 space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <button
+                  type="button"
+                  onClick={() => setTab("analytics")}
+                  className="glass-panel rounded-3xl p-5 text-start transition hover:-translate-y-0.5 hover:border-teal-300/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-400">Site Giriş Sayısı</p>
+                    <Eye className="h-4 w-4 text-teal-300" />
+                  </div>
+                  <p className="mt-2 text-3xl font-black text-teal-300">
+                    {(visitStats?.total_visits ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-300">
+                    {(visitStats?.unique_visitors ?? 0).toLocaleString("en-US")} tekil kişi • Bugün{" "}
+                    {(visitStats?.today_visits ?? 0).toLocaleString("en-US")}
+                  </p>
+                </button>
+
                 <div className="glass-panel rounded-3xl p-5">
                   <p className="text-xs font-semibold text-slate-400">Bekleyen Sınır İzni</p>
                   <p className="mt-2 text-3xl font-black text-orange-300">
                     {pendingPermitsCount}
                   </p>
                   <p className="mt-1 text-[11px] text-slate-400">Acente + PDF onayı</p>
-                </div>
-
-                <div className="glass-panel rounded-3xl p-5">
-                  <p className="text-xs font-semibold text-slate-400">Yayınlanan Rotalar</p>
-                  <p className="mt-2 text-3xl font-black text-teal-300">
-                    {destinations.length}
-                  </p>
-                  <p className="mt-1 text-[11px] text-slate-400">24 fotoğraf • 5 dil</p>
                 </div>
 
                 <div className="glass-panel rounded-3xl p-5">
@@ -529,7 +828,10 @@ export function AdminConsole({
                 </h2>
                 <div className="mt-4 grid gap-3 text-xs text-slate-300 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                    ✅ 8 PostgreSQL tablosu + RLS + Atomik 4x4 RPC hazır
+                    ✅ Admin paneli sadece <code className="text-teal-300">role=&apos;admin&apos;</code> hesabına kilitli
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                    ✅ Ziyaretçi sayacı aktif ({(visitStats?.registered_users ?? 0).toLocaleString("en-US")} kayıtlı üye)
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
                     ✅ Pasaportlar private bucket + 14 gün otomatik silme hazır
@@ -537,8 +839,261 @@ export function AdminConsole({
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
                     ✅ SEO `sitemap.xml` (80+ URL) + `robots.txt` + hreflang aktif
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                    ✅ Telegram Bot webhook (`/api/telegram/webhook`) & Payment Adapter hazır
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 1B: ADMIN-ONLY VISITOR ANALYTICS */}
+          {tab === "analytics" && (
+            <div className="mt-8 space-y-6">
+              {visitStatsError && (
+                <div className="rounded-2xl border border-amber-400/35 bg-amber-500/15 p-5 text-xs text-amber-100">
+                  <p className="font-bold text-amber-200">
+                    Ziyaretçi sayacı SQL migration henüz Supabase&apos;de çalıştırılmamış olabilir:
+                  </p>
+                  <p className="mt-1 text-amber-100/90">
+                    Hata: <code className="font-mono">{visitStatsError}</code>
+                  </p>
+                  <p className="mt-2 text-amber-100/80">
+                    Supabase SQL Editor&apos;de{" "}
+                    <code className="font-mono text-white">
+                      packages/db/supabase/migrations/20261204000004_admin_analytics_and_visits.sql
+                    </code>{" "}
+                    dosyasını çalıştırıp Yenile&apos;ye tıklayın.
+                  </p>
+                </div>
+              )}
+
+              {/* 4 Main Traffic KPIs */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="glass-panel rounded-3xl p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-400">Toplam Giriş</p>
+                    <Eye className="h-4 w-4 text-teal-300" />
+                  </div>
+                  <p className="mt-2 text-3xl font-black text-white">
+                    {(visitStats?.total_visits ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-teal-300">
+                    Son 7 gün: {(visitStats?.last_7d_visits ?? 0).toLocaleString("en-US")}
+                  </p>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-400">Tekil Ziyaretçi</p>
+                    <Users className="h-4 w-4 text-emerald-300" />
+                  </div>
+                  <p className="mt-2 text-3xl font-black text-emerald-300">
+                    {(visitStats?.unique_visitors ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-400">Farklı tarayıcı / cihaz</p>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-400">Bugünkü Giriş</p>
+                    <Activity className="h-4 w-4 text-orange-300" />
+                  </div>
+                  <p className="mt-2 text-3xl font-black text-orange-300">
+                    {(visitStats?.today_visits ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-300">
+                    {(visitStats?.today_unique ?? 0).toLocaleString("en-US")} tekil kişi • Son 24s:{" "}
+                    {(visitStats?.last_24h_visits ?? 0).toLocaleString("en-US")}
+                  </p>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-400">Kayıtlı Kullanıcı</p>
+                    <ShieldCheck className="h-4 w-4 text-sky-300" />
+                  </div>
+                  <p className="mt-2 text-3xl font-black text-sky-300">
+                    {(visitStats?.registered_users ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-400">SaparGo hesap açanlar</p>
+                </div>
+              </div>
+
+              {/* 7-Day Bar Chart */}
+              <div className="glass-panel rounded-3xl p-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                    <BarChart3 className="h-4 w-4 text-teal-300" />
+                    Son 7 Günlük Giriş Grafiği
+                  </h2>
+                  <span className="text-[11px] text-slate-400">Giriş / Tekil kişi</span>
+                </div>
+
+                <div className="mt-6 grid grid-cols-7 items-end gap-2 sm:gap-4">
+                  {(visitStats?.daily_series ?? []).map((entry) => {
+                    const maxVisits = Math.max(
+                      1,
+                      ...(visitStats?.daily_series ?? []).map((d) => d.visits),
+                    );
+                    const heightPct = Math.max(6, Math.round((entry.visits / maxVisits) * 100));
+                    return (
+                      <div key={entry.day} className="flex flex-col items-center gap-2">
+                        <span className="text-[11px] font-bold text-white">
+                          {entry.visits}
+                        </span>
+                        <div className="flex h-32 w-full items-end justify-center rounded-xl bg-white/5 p-1.5">
+                          <div
+                            style={{ height: `${heightPct}%` }}
+                            className="w-full max-w-[34px] rounded-lg bg-gradient-to-t from-brand-primary-light to-teal-300 transition-all"
+                            title={`${entry.day}: ${entry.visits} giriş, ${entry.unique_visitors} tekil`}
+                          />
+                        </div>
+                        <span className="text-[10px] font-medium text-slate-400">
+                          {entry.day.slice(5)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {(visitStats?.daily_series ?? []).length === 0 && (
+                    <p className="col-span-7 py-8 text-center text-xs text-slate-400">
+                      Henüz günlük veri yok — siteye giriş yapıldıkça burada otomatik oluşur.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Language & Device Breakdown */}
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="glass-panel rounded-3xl p-6">
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Globe className="h-4 w-4 text-teal-300" />
+                    Dil Tercihine Göre Girişler
+                  </h2>
+                  <div className="mt-4 space-y-3">
+                    {(visitStats?.by_locale ?? []).map((row) => {
+                      const total = Math.max(1, visitStats?.total_visits ?? 1);
+                      const pct = Math.round((row.visits / total) * 100);
+                      return (
+                        <div key={row.locale} className="space-y-1 text-xs">
+                          <div className="flex justify-between">
+                            <span className="font-bold uppercase text-white">{row.locale}</span>
+                            <span className="text-slate-300">
+                              {row.visits.toLocaleString("en-US")} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                            <div
+                              style={{ width: `${pct}%` }}
+                              className="h-full rounded-full bg-brand-accent"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {(visitStats?.by_locale ?? []).length === 0 && (
+                      <p className="text-xs text-slate-400">Henüz ziyaret verisi yok.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-6">
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Smartphone className="h-4 w-4 text-emerald-300" />
+                    Cihaz Dağılımı (Mobil / Tablet / Masaüstü)
+                  </h2>
+                  <div className="mt-4 space-y-3">
+                    {(visitStats?.by_device ?? []).map((row) => {
+                      const total = Math.max(1, visitStats?.total_visits ?? 1);
+                      const pct = Math.round((row.visits / total) * 100);
+                      const DeviceIcon =
+                        row.device === "mobile"
+                          ? Smartphone
+                          : row.device === "tablet"
+                            ? Tablet
+                            : Monitor;
+                      const label =
+                        row.device === "mobile"
+                          ? "Telefon"
+                          : row.device === "tablet"
+                            ? "Tablet"
+                            : "Bilgisayar";
+                      return (
+                        <div key={row.device} className="space-y-1 text-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1.5 font-bold text-white">
+                              <DeviceIcon className="h-3.5 w-3.5 text-teal-300" />
+                              {label}
+                            </span>
+                            <span className="text-slate-300">
+                              {row.visits.toLocaleString("en-US")} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                            <div
+                              style={{ width: `${pct}%` }}
+                              className="h-full rounded-full bg-emerald-400"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {(visitStats?.by_device ?? []).length === 0 && (
+                      <p className="text-xs text-slate-400">Henüz ziyaret verisi yok.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Top Pages & Recent Visits */}
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="glass-panel rounded-3xl p-6">
+                  <h2 className="text-sm font-bold text-white">En Çok Ziyaret Edilen Sayfalar</h2>
+                  <div className="mt-4 space-y-2 text-xs">
+                    {(visitStats?.top_pages ?? []).map((p) => (
+                      <div
+                        key={p.path}
+                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
+                      >
+                        <span className="truncate font-mono text-slate-200">{p.path}</span>
+                        <span className="ms-2 shrink-0 rounded-full bg-teal-500/20 px-2.5 py-0.5 font-bold text-teal-200">
+                          {p.visits.toLocaleString("en-US")}
+                        </span>
+                      </div>
+                    ))}
+                    {(visitStats?.top_pages ?? []).length === 0 && (
+                      <p className="text-slate-400">Henüz sayfa verisi yok.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-6">
+                  <h2 className="text-sm font-bold text-white">Son 15 Giriş Akışı</h2>
+                  <div className="mt-4 max-h-72 space-y-2 overflow-y-auto pe-1 text-xs">
+                    {(visitStats?.recent_visits ?? []).map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-mono text-[11px] font-semibold text-white">
+                            {v.path}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {new Date(v.created_at).toLocaleString("tr-TR")}
+                            {v.referrer ? ` • ${v.referrer}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-200">
+                            {v.locale}
+                          </span>
+                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">
+                            {v.device_type}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                    {(visitStats?.recent_visits ?? []).length === 0 && (
+                      <p className="text-slate-400">Henüz giriş kaydı yok.</p>
+                    )}
                   </div>
                 </div>
               </div>

@@ -6,7 +6,6 @@ import {
   isValidLocale,
   type SupportedLocale,
 } from "@sapargo/i18n";
-import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -14,6 +13,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { HeaderAuthControls } from "@/components/HeaderAuthControls";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SaparGoLogo } from "@/components/SaparGoLogo";
+import { VisitTracker } from "@/components/VisitTracker";
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
@@ -37,6 +37,7 @@ export default async function LocaleLayout({
 
   return (
     <AuthProvider locale={locale}>
+      <VisitTracker locale={locale} />
       <div
         dir={dir}
         lang={locale}
@@ -74,13 +75,6 @@ export default async function LocaleLayout({
                 className="transition-colors hover:text-white"
               >
                 {dict.nav.shared4x4}
-              </Link>
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/20"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-                {dict.nav.admin}
               </Link>
             </nav>
 

@@ -8,6 +8,7 @@ import { getWebSupabaseClient } from "@/lib/supabase";
 
 interface AuthContextValue {
   user: User | null;
+  isAdmin: boolean;
   loading: boolean;
   openAuthModal: (defaultMode?: "signin" | "signup") => void;
   closeAuthModal: () => void;
@@ -25,6 +26,7 @@ export function AuthProvider({
 }) {
   const dict = getDictionary(locale);
   const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -43,16 +45,38 @@ export function AuthProvider({
       return;
     }
 
+    async function syncUserRole(currentUser: User | null) {
+      if (!currentUser || !supabase) {
+        setIsAdmin(false);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      if (!error && data?.role === "admin") {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+      }
+    }
+
     supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
+      const nextUser = data.session?.user ?? null;
+      setUser(nextUser);
       setLoading(false);
+      void syncUserRole(nextUser);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
       setLoading(false);
+      void syncUserRole(nextUser);
     });
 
     return () => {
@@ -113,6 +137,7 @@ export function AuthProvider({
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      isAdmin,
       loading,
       openAuthModal: (defaultMode = "signin") => {
         setMode(defaultMode);
@@ -126,7 +151,7 @@ export function AuthProvider({
         if (supabase) await supabase.auth.signOut();
       },
     }),
-    [user, loading],
+    [user, isAdmin, loading],
   );
 
   return (

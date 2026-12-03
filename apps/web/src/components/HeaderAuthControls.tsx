@@ -1,7 +1,7 @@
 "use client";
 
 import { getDictionary, type SupportedLocale } from "@sapargo/i18n";
-import { Briefcase, LogIn, LogOut } from "lucide-react";
+import { Briefcase, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "./AuthProvider";
 
@@ -11,10 +11,20 @@ interface HeaderAuthControlsProps {
 
 export function HeaderAuthControls({ locale }: HeaderAuthControlsProps) {
   const dict = getDictionary(locale);
-  const { user, loading, openAuthModal, signOut } = useAuth();
+  const { user, isAdmin, loading, openAuthModal, signOut } = useAuth();
 
   return (
     <div className="flex items-center gap-2">
+      {isAdmin && (
+        <Link
+          href="/admin"
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+        >
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+          <span className="hidden sm:inline">{dict.nav.admin}</span>
+        </Link>
+      )}
+
       <Link
         href={`/${locale}/trips`}
         className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 sm:inline-flex"

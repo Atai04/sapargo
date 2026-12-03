@@ -2,7 +2,7 @@ import { AdminConsole } from "@/components/AdminConsole";
 import { loadDestinations } from "@/lib/destinations";
 import { hasSupabaseEnv } from "@/lib/supabase";
 
-const VALID_TABS = ["overview", "permits", "rides", "destinations", "payouts"] as const;
+const VALID_TABS = ["overview", "analytics", "permits", "rides", "destinations", "payouts"] as const;
 type AdminTab = (typeof VALID_TABS)[number];
 
 export default async function AdminDashboardPage({

@@ -287,6 +287,31 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>;
         Relationships: [];
       };
+      site_visits: {
+        Row: {
+          id: string;
+          visitor_id: string;
+          session_id: string;
+          path: string;
+          locale: string;
+          device_type: "mobile" | "tablet" | "desktop";
+          referrer: string | null;
+          user_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          visitor_id: string;
+          session_id: string;
+          path: string;
+          locale?: string;
+          device_type?: "mobile" | "tablet" | "desktop";
+          referrer?: string | null;
+          user_id?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["site_visits"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -326,6 +351,21 @@ export interface Database {
       confirm_ride_driver_sandbox: {
         Args: { p_booking_id: string };
         Returns: boolean;
+      };
+      record_site_visit: {
+        Args: {
+          p_visitor_id: string;
+          p_session_id: string;
+          p_path: string;
+          p_locale?: string;
+          p_device_type?: string;
+          p_referrer?: string | null;
+        };
+        Returns: undefined;
+      };
+      get_admin_visit_stats: {
+        Args: Record<string, never>;
+        Returns: Json;
       };
     };
     Enums: Record<string, never>;
