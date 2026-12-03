@@ -1,0 +1,170 @@
+{
+  "brand": {
+    "name": "SaparGo",
+    "tagline": "Offline Maps, Border Permits & Shared 4x4s Across Kyrgyzstan"
+  },
+  "tabs": {
+    "explore": "Explore",
+    "rides": "Shared 4x4",
+    "map": "Offline Map",
+    "stays": "Permits & Stays",
+    "trips": "My Trips"
+  },
+  "nav": {
+    "destinations": "Destinations",
+    "offlineKit": "Offline Map & Kit",
+    "borderPermit": "Border Permit",
+    "shared4x4": "Shared 4x4",
+    "myTrips": "My Trips",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "admin": "Admin",
+    "downloadApp": "Get Mobile App",
+    "language": "Language"
+  },
+  "hero": {
+    "badge": "Made in Kyrgyzstan • Works Offline in the Mountains",
+    "title": "Explore Kyrgyzstan Without Signal or Guesswork",
+    "subtitle": "Download offline mountain maps, get your official Border Permit in 2 minutes, and split verified 4x4 rides to Kel-Suu, Son-Köl, and Ala-Köl.",
+    "ctaPermit": "Apply for Border Permit",
+    "ctaRides": "Find a Shared 4x4"
+  },
+  "modules": {
+    "offlineTitle": "Offline Travel Kit",
+    "offlineDesc": "Vector mountain maps, GPX trails, fair taxi & horse prices, and Kyrgyz/Russian audio phrase cards — zero signal required.",
+    "permitTitle": "One-Tap Border Permit",
+    "permitDesc": "Apply online for Kel-Suu, Engilchek, and Lenin Peak permits. Download your approved PDF offline for military checkpoints.",
+    "ridesTitle": "Shared 4x4 Marketplace",
+    "ridesDesc": "Join an open Delica or Prado seat, or start a new group so per-person costs drop as fellow travelers join."
+  },
+  "destinations": {
+    "sectionTitle": "Featured Kyrgyzstan Destinations",
+    "sectionSubtitle": "Live road status, permit requirements, and offline map packages.",
+    "requiresPermit": "Border Permit Required",
+    "noPermit": "No Permit Needed",
+    "offlineSize": "Offline Pack: {size} MB",
+    "roadStatus": {
+      "open": "Road Open",
+      "caution": "4x4 / Caution",
+      "closed_snow": "Closed (Snow)"
+    },
+    "vehicle": {
+      "4x4_required": "4x4 Required",
+      "sedan_ok": "Sedan OK",
+      "hiking_only": "Trekking Only"
+    }
+  },
+  "permit": {
+    "title": "Kyrgyzstan Border Permit",
+    "subtitle": "Required for Kel-Suu, Engilchek, and high-altitude border zones. Passports are stored privately and auto-deleted 14 days after approval.",
+    "selectZone": "Select Border Zone",
+    "status": {
+      "draft": "Draft",
+      "paid": "Paid — Queued",
+      "submitted_to_agency": "Processing at Agency",
+      "approved": "Approved — PDF Ready",
+      "rejected": "Action Needed"
+    }
+  },
+  "rides": {
+    "title": "Shared 4x4 Rides",
+    "subtitle": "Verified local drivers. Phone & Telegram unlock automatically after deposit confirmation.",
+    "startGroup": "Start a 4x4 Group",
+    "joinGroup": "Book a Seat",
+    "seatsLeft": "{count} seats left",
+    "perSeat": "per seat",
+    "depositNote": "Pay {percent}% deposit online to lock your seat; pay balance to your verified driver."
+  },
+  "trips": {
+    "title": "My Trips & Offline Passes",
+    "empty": "No bookings yet. Your offline Border Permit PDFs and confirmed 4x4 tickets will appear here even without internet.",
+    "settingsTitle": "Language & Preferences",
+    "offlineReady": "Offline Ready"
+  },
+  "admin": {
+    "title": "SaparGo Operations",
+    "overview": "Overview",
+    "permits": "Border Permits",
+    "rides": "Shared 4x4 & Drivers",
+    "destinations": "Destinations",
+    "payouts": "Payouts (MBank / ELQR)",
+    "pendingPermits": "Pending Permits",
+    "activeRides": "Active 4x4 Rides",
+    "verifiedDrivers": "Verified Drivers",
+    "netCommission": "Net Commission (MTD)",
+    "backToSite": "Back to Public Site"
+  },
+  "common": {
+    "comingSoon": "Coming in next sprint",
+    "offlineBadge": "Works Offline",
+    "verified": "Verified"
+  },
+  "explorer": {
+    "exploreOverline": "EXPLORE KYRGYZSTAN",
+    "mustSee": "Must-See Destinations",
+    "elevation": "Elevation",
+    "expand": "Open Guide",
+    "viewAll": "View all",
+    "switchPhoto": "Switch photo",
+    "startingFrom": "Shared 4x4 from"
+  },
+  "offlineKit": {
+    "badge": "100% Signal-Free Mountain Kit",
+    "title": "Offline Map, GPX Trails & Survival Kit",
+    "subtitle": "Explore all 12 Kyrgyzstan routes on the interactive map, download real GPX files, check fair local Som prices, and speak Kyrgyz/Russian offline.",
+    "tabMap": "Interactive Map",
+    "tabPacks": "Offline Packs",
+    "tabPrices": "Fair Price Guide",
+    "tabPhrases": "KY / RU Audio Cards",
+    "downloadPack": "Save Offline",
+    "packSaved": "Saved Offline",
+    "removePack": "Remove",
+    "downloadGpx": "Download GPX",
+    "trailsCount": "{count} GPX trails",
+    "savedSummary": "{count} packs saved ({size} MB ready offline)",
+    "speakKyrgyz": "Listen KY",
+    "speakRussian": "Listen RU",
+    "showToLocal": "Tip: Show or play these cards to drivers and yurt hosts even with zero signal.",
+    "waypointTypes": {
+      "camp": "Yurt / Camp",
+      "water": "Water / Spring",
+      "warning_4x4": "4x4 Road Alert",
+      "viewpoint": "Viewpoint",
+      "checkpoint": "Border Post"
+    },
+    "priceCategories": {
+      "all": "All",
+      "transport": "Transport",
+      "stays": "Yurts & Stays",
+      "activities": "Tours & Horses",
+      "essentials": "SIM & Essentials"
+    }
+  },
+  "auth": {
+    "signInTitle": "Sign in to SaparGo",
+    "signUpTitle": "Create your traveler account",
+    "subtitle": "Save Border Permits, upload encrypted passports, and manage 4x4 seat bookings.",
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "password": "Password",
+    "signInButton": "Sign In",
+    "signUpButton": "Create Account",
+    "switchToSignUp": "New to SaparGo? Create account",
+    "switchToSignIn": "Already have an account? Sign in",
+    "signInRequired": "Sign in to save directly to your Supabase account and upload encrypted passports.",
+    "checkEmailHint": "Account created! Check your email if confirmation is enabled, or sign in right away."
+  },
+  "sprint3": {
+    "passportUploadLabel": "Passport Photo / Scan (Private Encrypted Bucket)",
+    "passportUploadHint": "JPG, PNG or PDF up to 10 MB • Auto-deleted 14 days after approval",
+    "paySandboxButton": "Pay & Submit (Sandbox)",
+    "viewInMyTrips": "Track in My Trips",
+    "telegramPreviewTitle": "Driver Telegram Bot Notification",
+    "simulateDriverAccept": "Simulate Driver Accepting in Telegram",
+    "contactLocked": "Driver phone locked until deposit + driver confirmation",
+    "contactUnlocked": "Driver Confirmed • Contact Unlocked",
+    "noPermitsYet": "No Border Permit requests yet.",
+    "noBookingsYet": "No Shared 4x4 seat bookings yet.",
+    "savedToDb": "Saved to Supabase DB"
+  }
+}

@@ -1,0 +1,198 @@
+# SaparGo — Kırgızistan Turizm Süper Uygulaması Proje Planı
+
+> **Marka Adı:** **SaparGo** *(Kırgızca "Sapar" = Yolculuk / Türkçe "Sefer" / Arapça "Safar" + Global "Go")*  
+> **Durum:** Mimari & Tasarım Onayı (Faz 0)  
+> **Konum Avantajı:** Kurucu ekip Kırgızistan'da yerelde (saha, şoför, yurt ve acente anlaşmaları doğrudan yapılabilecek)
+
+---
+
+## 1. Vizyon ve İş Modeli
+
+Kırgızistan'a gelen turistlerin yaşadığı **en büyük 3 gerçek problemi** tek bir çok dilli uygulamada çözen, yüksek dönüşümlü bir seyahat platformu:
+
+1. **Çekim (Kullanıcı Kazanımı):** Çevrimdışı (Offline) haritalar, trekking rotaları, adil fiyat rehberi ve yerel sesli çeviri kartları.
+2. **İlk Gelir & Güven:** Tek tıkla online **Sınır İzni (Border Permit)** başvurusu.
+3. **Ana Gelir Motoru:** **Ortak 4x4 Araç Paylaşımı / Şoför Pazaryeri** + **Yurt Kampları & Otantik Yerel Deneyimler** rezervasyonu.
+
+### Satış Hunisi (Üç Modül Nasıl Birbirini Besler?)
+
+```
+[1. Offline Harita & Rehber] → Turist ülkeye gelmeden indirir (SEO + Sosyal Medya)
+            ↓
+[2. Tek Tıkla Sınır İzni]   → Haritada Kel-Suu / Engilçek'e bakınca 2 dk'da başvurur
+            ↓
+[3. Ortak 4x4 & Yurt Kampı] → Aynı rotaya giden araçta koltuk + göl kenarı yurt ayırtır
+```
+
+### Gelir Kaynakları
+* **Ortak 4x4 & Özel Araç Rezervasyonu:** %15 – %20 komisyon *(kapora olarak önden tahsil)*
+* **Yurt Kampı & Deneyim (At Turu, Kartal Avı vb.):** %12 – %18 komisyon
+* **Sınır İzni (Border Permit) Aracılığı:** Kişi başı \$15 – \$25 net servis ücreti
+* **Offline Pro Seyahat Kiti:** Tek seferlik \$9.99 (veya sezonluk paket)
+* **Ek Gelir (Affiliate):** eSIM satışı, seyahat sigortası, ekipman kiralama
+
+---
+
+## 2. Çok Dilli Mimari (i18n & RTL Stratejisi)
+
+Uygulama en başından itibaren **çok dilli (multilingual)** ve **RTL (sağdan sola)** uyumlu olarak tasarlanacaktır. Sonradan dil ve RTL eklemek yüksek maliyetli olduğundan ilk günden altyapıya gömülecektir.
+
+| Öncelik | Dil | Kod | Hedef Kitle / Kullanım Amacı |
+| :--- | :--- | :--- | :--- |
+| **Faz 1 (Lansman)** | İngilizce | `en` | Avrupa, ABD, Kore, Hindistan ve tüm global turistler (varsayılan dil) |
+| **Faz 1 (Lansman)** | Rusça | `ru` | BDT turistleri + Kırgızistan içi tedarikçi iletişimi |
+| **Faz 1 (Lansman)** | Türkçe | `tr` | Türkiye turist pazarı + kolay içerik/operasyon yönetimi |
+| **Faz 1 (Lansman)** | Kırgızca | `ky` | Yerel şoför/yurt sahipleri ve yerel güvenilirlik |
+| **Faz 2 (Büyüme)** | Arapça *(RTL)* | `ar` | Yüksek bütçeli Körfez (BAE, Suudi, Katar, Kuveyt) aile turistleri |
+| **Faz 2 (Büyüme)** | Korece | `ko` | Kırgızistan'da hızla büyüyen Doğu Asya trekking turistleri |
+
+### Teknik Çeviri Kuralı
+* **Statik arayüz metinleri:** JSON/ARB dil dosyaları (`en.json`, `ru.json`, `tr.json`, `ky.json`, `ar.json`).
+* **Dinamik veriler (rotalar, yurtlar, turlar):** Veritabanında JSONB çok dilli alanlar (`{"en": "...", "ru": "...", "tr": "...", "ky": "...", "ar": "..."}`).
+* **Otomatik + İnsan Kontrollü Çeviri:** Admin panelinden tek dilde girilen bir yurt veya rota, AI ile diğer dillere taslak çevrilir ve hızlıca onaylanır.
+
+---
+
+## 3. Kullanıcı Rolleri
+
+1. **Turist (Mobil Uygulama + SEO Web Sitesi)**
+   * Ücretsiz/Pro offline harita ve rota indirme
+   * Sınır izni başvurusu ve PDF indirme
+   * Ortak 4x4 grubuna katılma veya yeni grup açma ("2 kişiyiz, 2 kişi arıyoruz")
+   * Yurt kampı, at turu, rehber ve kombo paket rezervasyonu
+   * Uluslararası kart / Apple Pay / Google Pay ile güvenli ödeme
+
+2. **Yerel Tedarikçi (4x4 Şoför, Yurt Sahibi, Rehber, İzin Acentesi)**
+   * **Kritik Kural:** Dağdaki yurt sahipleri ve şoförler karmaşık web panelleri kullanmaz.
+   * Bu nedenle Faz 1 ve Faz 2'de tedarikçi arayüzü **Telegram / WhatsApp Botu** (Kırgızca & Rusça) olarak çalışır:
+     > *"Yeni Rezervasyon: 15 Temmuz, Kel-Suu, 2 Kişi, Ödeme: 8.000 Som — [Onayla] [Reddet]"*
+   * Faz 3'te isteğe bağlı basit tedarikçi mobil ekranı eklenir.
+
+3. **Yönetici / Admin (Web Paneli)**
+   * Sınır izni başvurularını görme, acenteye aktarma, çıkan PDF'i tek tıkla turistin hesabına yükleme
+   * 4x4 seferlerini, boş koltukları ve şoför eşleşmelerini yönetme
+   * Yurt/deneyim ekleme, doğrulama rozeti verme ve çok dilli içerik yönetimi
+   * Ödeme, komisyon ve yerel hakediş (MBank/ELQR) takibi
+
+---
+
+## 4. Aşamalı Geliştirme Yol Haritası (Sezon Odaklı)
+
+Kırgızistan'da ana turizm sezonu **Mayıs – Eylül** arasındadır. Bu takvim, yüksek sezona eksiksiz ve test edilmiş bir ürünle girmek için kurgulanmıştır.
+
+### Faz 0: Hazırlık, Kararlar ve Saha Temeli *(2 Hafta)*
+* [ ] Uygulama adı, logo, renk paleti ve domain alımı
+* [ ] Teknik yığının (Tech Stack) ve ödeme altyapısının kesinleştirilmesi
+* [ ] Hukuki/finansal yapı (Kırgızistan'da IP/OSOO, ödeme sağlayıcı başvurusu)
+* [ ] **Saha Anlaşmaları (İlk Çekirdek Ağ):**
+  * Bişkek'te 1–2 güvenilir **Sınır İzni** acentesi (fiyat + teslim süresi anlaşması)
+  * Bişkek ve Karakol'da **10–15 doğrulanmış 4x4 şoförü** (Delica / Prado / Sequoia / UAZ)
+  * Pilot bölgelerde **10–15 kaliteli yurt kampı** ile ön görüşme
+* [ ] Proje reposu, veritabanı şeması ve çok dilli + RTL temel iskeletin kurulması
+
+### Faz 1: Çekirdek MVP — İlk Kullanıcı ve İlk Gelir *(5–6 Hafta)*
+*Amaç: En az operasyon yüküyle hızla yayına çıkıp gerçek turistlerden ilk ödemeleri almak.*
+
+* **Modül A — Offline Seyahat Kiti & Harita:**
+  * İlk **12 popüler rota** (Kel-Suu, Son-Köl, Ala-Köl, Altyn-Arashan, Taş Rabat, Skazka Kanyonu, Ala-Arça, Arslanbob, Jeti-Ögüz, Çunkurçak, Issık-Göl, Köl-Tör)
+  * Offline indirilebilir vektör harita & GPX yürüyüş rotaları (kamp yerleri, su kaynakları, 4x4 yol uyarıları)
+  * "Adil Fiyat Rehberi" (Bişkek havalimanı taksi, marshrutka, at kiralama ortalama som fiyatları)
+  * Offline sesli/yazılı Kırgızca & Rusça temel iletişim kartları
+* **Modül B — Tek Tıkla Sınır İzni (Border Permit):**
+  * Bölge seçimi (Kel-Suu / Naryn, Karakol / Engilçek, Batken vb.)
+  * Tarih aralığı + pasaport fotoğrafı yükleme (şifreli saklama)
+  * Online ödeme + durum takibi (`Başvuruldu` → `İşlemde` → `Onaylandı / PDF İndir`)
+* **Modül C — Ortak 4x4 & Araç Paylaşımı (Ride-Share):**
+  * Popüler güzergâhlarda hazır seferler ve kalan koltuk sayısı
+  * **"Grup Başlat" özelliği:** Turist tarih ve rota seçer, kendi koltuğu için kapora öder; diğer turistler aynı araca katılınca kişi başı fiyat düşer
+  * Doğrulanmış şoför profili (araç modeli, fotoğrafı, konuştuğu diller)
+  * Şoföre Telegram/WhatsApp üzerinden otomatik Rusça/Kırgızca rezervasyon bildirimi
+* **Modül D — SEO Odaklı Web Sitesi + Admin Paneli:**
+  * Turistlerin Google'da *"Kyrgyzstan border permit"*, *"shared 4x4 Son-Kul"*, *"Kel-Suu tour"* aramalarında doğrudan seni bulması için hızlı web sayfaları + mobil uygulamaya yönlendirme
+
+### Faz 2: Yurt Kampları, Deneyimler ve Kombo Paketler *(4–6 Hafta)*
+*Amaç: Turist başına harcamayı (sepet tutarını) 2–3 katına çıkarmak.*
+
+* **Modül E — Yurt Kampları & Köy Evleri (CBT):**
+  * İlk aşamada en yüksek talep gören 3 bölge: **Son-Köl, Kel-Suu, Issık-Göl Güney (Bokonbayevo / Karakol)**
+  * 25–40 doğrulanmış yurt kampı (gerçek fotoğraflar, yemek dahil/hariç, tuvalet/duş/elektrik bilgisi — turistler bunu çok sorar!)
+  * Telegram/WhatsApp botu ile anlık müsaitlik onayı
+* **Modül F — Yerel Deneyimler:**
+  * At turları (1 günlük / çok günlük + yerel rehber)
+  * Kartal avı gösterisi (Bokonbayevo), geleneksel keçe (Şırdak) atölyesi, yerel ailede akşam yemeği
+* **Modül G — Kombo Paketler (En Yüksek Kâr):**
+  * Örn: *"3 Günlük Kel-Suu Paketi = Sınır İzni + Paylaşımlı 4x4 + 2 Gece Yurt + Yemekler"*
+* **Modül H — Genişleme:**
+  * **Arapça (RTL)** ve **Korece** dil desteği
+  * Uygulama içi **eSIM** satışı (affiliate/API)
+  * Gerçek rezervasyon yapanların puan ve yorum sistemi
+
+### Faz 3: Ölçeklenme, Kış Sezonu ve Orta Asya Genişlemesi *(Sezon Sonrası)*
+* **Kış Turizmi Modülü (Aralık – Mart):** Karakol Kayak Merkezi transferleri, kaplıcalar, Bişkek–Çunkurçak–Ala-Arça kış turları *(geliri 12 aya yaymak için)*
+* **Yapay Zeka Rota Planlayıcı:** *"7 günüm var, bütçem \$600, doğa ve yurt istiyorum"* → otomatik gün gün rota + tek tıkla sepet
+* **Tedarikçi Mobil Ekranı:** Şoför ve yurt sahiplerinin kendi takvimlerini ve kazançlarını görmesi
+* **Bölgesel Genişleme:** Kazakistan (Almatı, Kolsay, Çarın) ve Tacikistan (Pamir Otoyolu paylaşımlı 4x4 — devasa talep var!)
+
+---
+
+## 5. Kesinleşen Teknoloji Mimarisi (Monorepo)
+
+Hem **iOS/Android mobil uygulama** hem de **SEO Web Vitrin + Admin Paneli** tek bir TypeScript monorepo (`pnpm` + `Turborepo`) içinde geliştirilecektir. Böylece veri tipleri, iş kuralları ve çok dilli çeviriler (`i18n`) mobil ve web arasında %100 ortak kullanılır.
+
+```text
+sapargo/
+├── apps/
+│   ├── mobile/          # Expo (React Native) — iOS & Android
+│   └── web/             # Next.js (App Router) — SEO Vitrin + Admin Paneli
+└── packages/
+    ├── shared/          # Ortak TypeScript tipleri, Zod doğrulama, fiyat/komisyon mantığı
+    ├── i18n/            # Ortak çok dilli sözlükler (en, ru, tr, ky, ar, ko) + RTL yardımcıları
+    └── db/              # Supabase şema, migration ve ödeme adaptör katmanı
+```
+
+| Katman | Kesinleşen Teknoloji | Neden Bu Seçim? |
+| :--- | :--- | :--- |
+| **Mobil Uygulama** | **Expo (React Native + TypeScript)** | Tek kod tabanıyla iOS + Android, güçlü offline depolama (SQLite/MMKV), yerleşik RTL/i18n |
+| **Web (SEO + Admin)** | **Next.js (App Router) + Tailwind CSS** | Google aramalarından organik turist çekmek + aynı projede hızlı Admin Paneli |
+| **Backend & Veritabanı** | **Supabase (PostgreSQL + Auth + Storage)** | Satır bazlı güvenlik (RLS), pasaportlar için private şifreli depolama, Edge Functions |
+| **Harita & Offline** | **MapLibre GL + OpenStreetMap / MBTiles** | Mapbox gibi yüksek fatura çıkarmaz; dağlarda internet olmadan tam çalışır |
+| **Tedarikçi Bildirimi** | **Telegram Bot API** (+ WhatsApp Business) | Kırgızistan'da her şoför ve yurt sahibinin telefonunda var; maliyeti sıfıra yakın |
+| **Ödeme Altyapısı** | **Adapter Mimarisi + Çift Kanal (Aşağıda detaylandırıldı)** | Güvenlik, App Store uyumluluğu ve düşük komisyon |
+
+### Ödeme Güvenliği ve App Store / Play Store Uyumluluğu *(Kritik Mimari)*
+Kod tarafında sağlayıcıdan bağımsız bir **Payment Adapter** kurulacaktır. İki farklı ödeme türü yasal/platform kurallarına göre ayrılır:
+1. **Fiziksel Seyahat Hizmetleri (Sınır İzni, Ortak 4x4, Yurt, Tur):**
+   * Apple ve Google, fiziksel hizmetlerde %30 mağaza komisyonu **almaz**. Doğrudan PCI-DSS lisanslı kart/Apple Pay/Google Pay altyapısı kullanılır.
+   * **Seçenek A (Kırgızistan Yerel Şirket / IP-OSOO):** **FreedomPay (eski PayBox)** veya **DemirBank / MBank** uluslararası sanal POS — Kırgızistan'da lisanslı, yabancı Visa/Mastercard destekli, doğrudan yerel hesaba aktarım.
+   * **Seçenek B (Yurt Dışı Şirket varsa):** **Stripe** — Global güven standardı, yerleşik dolandırıcılık (Radar) koruması ve anında Apple Pay/Google Pay.
+   * *Güvenlik Kuralı:* Kart bilgileri **asla** kendi sunucularımızda tutulmaz; ödeme tamamen sağlayıcının 3D Secure / tokenize ekranında tamamlanır.
+2. **Dijital İçerik (Offline Pro Harita & Rehber Paketi):**
+   * Apple/Google kuralları gereği uygulama içi dijital ürünlerde **RevenueCat (In-App Purchase)** kullanılır; böylece App Store incelemesinde ret riski sıfırlanır.
+
+---
+
+## 6. Kritik İş Kuralları ve Risk Önlemleri
+
+Ortadan yanlış gitmemek için en baştan uygulanması gereken 5 altın kural:
+
+1. **Aracıyı Devreden Çıkarma (Disintermediation) Önlemi:**
+   * Şoför ve yurt sahibi telefon numarası, ancak turist **komisyon/kapora ödemesini uygulamada yaptıktan sonra** açılır. Kalan tutar ister uygulamadan ister nakit ödensin, senin komisyonun garanti altındadır.
+2. **Pasaport Verisi Güvenliği (KVKK / GDPR):**
+   * Sınır izni için yüklenen pasaport fotoğrafları herkese açık olmayan (private) ve şifreli alanda saklanır; izin onaylandıktan 14 gün sonra otomatik silinir.
+3. **Hava Durumu & Yol Kapanması Esnekliği:**
+   * Son-Köl ve Kel-Suu yüksek rakımlı olduğu için ani kar/yağmurda yol kapanabilir. Uygulamada net bir "hava durumu erteleme/alternatif rota/iade" politikası baştan yazılır.
+4. **Saha Kalite Kontrolü:**
+   * Her şoförün araç ruhsatı, ehliyeti ve gerçek araç fotoğrafı doğrulanmadan yayına alınmaz. Her yurt kampı için tuvalet/sıcak su/ısıtma bilgisi dürüstçe yazılır (kötü sürpriz = 1 yıldız yorum).
+5. **Kapsam Kayması (Scope Creep) Yasağı:**
+   * Faz 1 tamamlanıp gerçek turistlerden ilk siparişler alınmadan Faz 2 özelliklerine geçilmez.
+
+---
+
+## 7. Karar Durumu & Sıradaki Adımlar
+
+* [x] **Platform Önceliği:** Mobil (iOS/Android) + Web Vitrin & Admin birlikte
+* [x] **Teknoloji Yığını:** Expo (React Native) + Next.js + Supabase (Monorepo)
+* [x] **Ödeme Stratejisi:** Sağlayıcıdan bağımsız güvenli Adapter (Fiziksel hizmetler: FreedomPay / Stripe 3DS; Dijital Pro Kit: RevenueCat IAP)
+* [x] **Uygulama Adı:** **SaparGo**
+* [x] **Mimari & Ekran Akışları:** [ARCHITECTURE.md](./ARCHITECTURE.md) içinde oluşturuldu
+* [x] **Faz 1 MVP Kodlama (Sprint 1–4):** Tamamlandı — Monorepo, 5 dil + RTL, 12 rota (24 gerçek fotoğraf), 3D Glassmorphism web vitrin, Offline Harita & GPX Kiti, Supabase Auth + şifreli pasaportlu Sınır İzni, atomik Ortak 4x4 + Telegram Bot webhook, 5 sekmeli Operasyon Admin Paneli, SEO (`sitemap.xml`, `robots.txt`, `hreflang`) ve Expo mobil uygulama

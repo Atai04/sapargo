@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "SaparGo",
+    "slug": "sapargo",
+    "version": "0.1.0",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "scheme": "sapargo",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#0F4C5C"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "kg.sapargo.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": ["en", "ru", "tr", "ky", "ar"]
+      }
+    },
+    "android": {
+      "package": "kg.sapargo.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F4C5C"
+      }
+    },
+    "plugins": ["expo-router", "expo-localization"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "supportsRTL": true
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "brand": {
+    "name": "SaparGo",
+    "tagline": "Kırgızistan için Offline Haritalar, Sınır İzni ve Ortak 4x4"
+  },
+  "tabs": {
+    "explore": "Keşfet",
+    "rides": "4x4 Paylaş",
+    "map": "Harita",
+    "stays": "İzin & Yurt",
+    "trips": "Gezilerim"
+  },
+  "nav": {
+    "destinations": "Rotalar",
+    "offlineKit": "Offline Harita & Kit",
+    "borderPermit": "Sınır İzni",
+    "shared4x4": "Ortak 4x4",
+    "myTrips": "Gezilerim",
+    "signIn": "Giriş Yap",
+    "signOut": "Çıkış",
+    "admin": "Yönetim",
+    "downloadApp": "Uygulamayı İndir",
+    "language": "Dil"
+  },
+  "hero": {
+    "badge": "Kırgızistan'da Üretildi • Dağlarda İnternetsiz Çalışır",
+    "title": "Kırgızistan'ı İnternetsiz ve Sürprizsiz Keşfet",
+    "subtitle": "Offline dağ haritalarını indir, resmi Sınır İznine 2 dakikada başvur ve Kel-Suu, Son-Köl, Ala-Köl için doğrulanmış 4x4 araçları paylaş.",
+    "ctaPermit": "Sınır İznine Başvur",
+    "ctaRides": "Ortak 4x4 Bul"
+  },
+  "modules": {
+    "offlineTitle": "Offline Seyahat Kiti",
+    "offlineDesc": "Vektör dağ haritaları, GPX yürüyüş rotaları, adil taksi ve at fiyatları, Kırgızca/Rusça sesli kartlar — internetsiz çalışır.",
+    "permitTitle": "Tek Tıkla Sınır İzni",
+    "permitDesc": "Kel-Suu, Engilçek ve Lenin Zirvesi için online başvur. Onaylı PDF'i askeri kontrol noktaları için telefona offline kaydet.",
+    "ridesTitle": "Ortak 4x4 Pazaryeri",
+    "ridesDesc": "Hazır Delica veya Prado seferlerinde boş koltuk kap, ya da yeni grup başlat; diğer turistler katıldıkça kişi başı maliyet düşsün."
+  },
+  "destinations": {
+    "sectionTitle": "Öne Çıkan Kırgızistan Rotaları",
+    "sectionSubtitle": "Güncel yol durumu, sınır izni gereksinimi ve offline harita paketleri.",
+    "requiresPermit": "Sınır İzni Gerekli",
+    "noPermit": "İzin Gerekmez",
+    "offlineSize": "Offline Paket: {size} MB",
+    "roadStatus": {
+      "open": "Yol Açık",
+      "caution": "4x4 / Dikkat",
+      "closed_snow": "Kapalı (Kar)"
+    },
+    "vehicle": {
+      "4x4_required": "4x4 Şart",
+      "sedan_ok": "Sedan Uygun",
+      "hiking_only": "Sadece Yürüyüş"
+    }
+  },
+  "permit": {
+    "title": "Kırgızistan Sınır İzni",
+    "subtitle": "Kel-Suu, Engilçek ve sınır bölgeleri için zorunludur. Pasaportlar şifreli alanda saklanır ve onaydan 14 gün sonra otomatik silinir.",
+    "selectZone": "Sınır Bölgesi Seçin",
+    "status": {
+      "draft": "Taslak",
+      "paid": "Ödendi — Sırada",
+      "submitted_to_agency": "Acentede İşlemde",
+      "approved": "Onaylandı — PDF Hazır",
+      "rejected": "Düzenleme Gerekli"
+    }
+  },
+  "rides": {
+    "title": "Ortak 4x4 Seferleri",
+    "subtitle": "Doğrulanmış yerel şoförler. Telefon ve Telegram bilgisi kapora onayından hemen sonra açılır.",
+    "startGroup": "4x4 Grubu Başlat",
+    "joinGroup": "Koltuk Ayırt",
+    "seatsLeft": "{count} boş koltuk",
+    "perSeat": "kişi başı",
+    "depositNote": "Koltuğunu kilitlemek için %{percent} kaporayı online öde; kalan tutarı doğrulanmış şoföre öde."
+  },
+  "trips": {
+    "title": "Gezilerim & Offline Belgeler",
+    "empty": "Henüz rezervasyonun yok. Onaylı Sınır İzni PDF'lerin ve 4x4 biletlerin internet olmadan da burada görünür.",
+    "settingsTitle": "Dil & Tercihler",
+    "offlineReady": "Offline Hazır"
+  },
+  "admin": {
+    "title": "SaparGo Operasyon",
+    "overview": "Genel Bakış",
+    "permits": "Sınır İzinleri",
+    "rides": "4x4 & Şoförler",
+    "destinations": "Destinasyonlar",
+    "payouts": "Hakedişler (MBank / ELQR)",
+    "pendingPermits": "Bekleyen İzinler",
+    "activeRides": "Aktif 4x4 Seferleri",
+    "verifiedDrivers": "Doğrulanmış Şoför",
+    "netCommission": "Net Komisyon",
+    "backToSite": "Vitrine Dön"
+  },
+  "common": {
+    "comingSoon": "Sonraki sprintte geliyor",
+    "offlineBadge": "Offline Çalışır",
+    "verified": "Doğrulanmış"
+  },
+  "explorer": {
+    "exploreOverline": "KIRGIZİSTAN'I KEŞFET",
+    "mustSee": "Mutlaka Görülmesi Gerekenler",
+    "elevation": "Rakım",
+    "expand": "Rehberi Aç",
+    "viewAll": "Tümünü gör",
+    "switchPhoto": "Diğer fotoğraf",
+    "startingFrom": "Ortak 4x4 başlangıç"
+  },
+  "offlineKit": {
+    "badge": "%100 İnternetsiz Dağ Seyahat Kiti",
+    "title": "Offline Harita, GPX Rotaları & Rehber",
+    "subtitle": "Kırgızistan'ın 12 rotasını interaktif haritada incele, gerçek GPX dosyası indir, adil Som fiyatlarına bak ve Kırgızca/Rusça sesli kartları kullan.",
+    "tabMap": "İnteraktif Harita",
+    "tabPacks": "Offline Paketler",
+    "tabPrices": "Adil Fiyat Rehberi",
+    "tabPhrases": "KY / RU Sesli Kartlar",
+    "downloadPack": "Offline İndir",
+    "packSaved": "Offline Hazır",
+    "removePack": "Kaldır",
+    "downloadGpx": "GPX İndir",
+    "trailsCount": "{count} GPX rotası",
+    "savedSummary": "{count} paket indirildi ({size} MB internetsiz hazır)",
+    "speakKyrgyz": "Kırgızca Dinle",
+    "speakRussian": "Rusça Dinle",
+    "showToLocal": "İpucu: Şoföre veya yurt sahibine sinyal yokken bile bu kartları gösterebilir ya da sesli dinletebilirsiniz.",
+    "waypointTypes": {
+      "camp": "Yurt / Kamp",
+      "water": "Su Kaynağı",
+      "warning_4x4": "4x4 Yol Uyarısı",
+      "viewpoint": "Manzara Noktası",
+      "checkpoint": "Sınır Kontrolü"
+    },
+    "priceCategories": {
+      "all": "Tümü",
+      "transport": "Ulaşım",
+      "stays": "Yurt & Konaklama",
+      "activities": "At & Turlar",
+      "essentials": "SIM & Temel"
+    }
+  },
+  "auth": {
+    "signInTitle": "SaparGo'ya Giriş Yap",
+    "signUpTitle": "Gezgin Hesabı Oluştur",
+    "subtitle": "Sınır izinlerini takip et, şifreli pasaport yükle ve ortak 4x4 koltuklarını yönet.",
+    "fullName": "Ad Soyad",
+    "email": "E-posta Adresi",
+    "password": "Şifre",
+    "signInButton": "Giriş Yap",
+    "signUpButton": "Hesap Oluştur",
+    "switchToSignUp": "Hesabın yok mu? Hemen oluştur",
+    "switchToSignIn": "Zaten hesabın var mı? Giriş yap",
+    "signInRequired": "Başvuruyu doğrudan Supabase hesabına kaydetmek ve şifreli pasaport yüklemek için giriş yap.",
+    "checkEmailHint": "Hesabın oluşturuldu! E-posta onayı açıksa kutunu kontrol edebilir veya hemen giriş yapabilirsin."
+  },
+  "sprint3": {
+    "passportUploadLabel": "Pasaport Fotoğrafı / PDF (Özel Şifreli Alan)",
+    "passportUploadHint": "JPG, PNG veya PDF (en fazla 10 MB) • Onaydan 14 gün sonra otomatik silinir",
+    "paySandboxButton": "Öde ve Başvur (Sandbox)",
+    "viewInMyTrips": "Gezilerim'de Takip Et",
+    "telegramPreviewTitle": "Şoföre Gönderilen Telegram Bot Bildirimi",
+    "simulateDriverAccept": "Şoförün Telegram'dan Onaylamasını Simüle Et",
+    "contactLocked": "Şoför telefonu kapora + şoför onayına kadar kilitlidir",
+    "contactUnlocked": "Şoför Onayladı • İletişim Açıldı",
+    "noPermitsYet": "Henüz Sınır İzni başvurun yok.",
+    "noBookingsYet": "Henüz Ortak 4x4 koltuk rezervasyonun yok.",
+    "savedToDb": "Supabase DB'ye Kaydedildi"
+  }
+}

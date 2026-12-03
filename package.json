@@ -1,0 +1,32 @@
+{
+  "name": "sapargo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SaparGo — Kyrgyzstan Tourism Super App Monorepo (Expo Mobile + Next.js Web/Admin + Supabase)",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@sapargo/web",
+    "dev:mobile": "turbo run dev --filter=@sapargo/mobile",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@sapargo/web",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.0.0",
+      "react-dom": "19.0.0",
+      "@types/react": "19.0.14"
+    }
+  }
+}
