@@ -100,6 +100,17 @@ export function OfflineKitExperience({
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const requestedTab = params.get("tab");
+      if (
+        requestedTab === "map" ||
+        requestedTab === "packs" ||
+        requestedTab === "prices" ||
+        requestedTab === "phrases"
+      ) {
+        setActiveTab(requestedTab);
+      }
+
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);

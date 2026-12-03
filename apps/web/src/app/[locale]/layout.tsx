@@ -6,6 +6,7 @@ import {
   isValidLocale,
   type SupportedLocale,
 } from "@sapargo/i18n";
+import { Volume2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -51,12 +52,19 @@ export default async function LocaleLayout({
               <SaparGoLogo size="sm" />
             </Link>
 
-            <nav className="hidden items-center gap-6 text-sm font-medium text-slate-200/90 lg:flex">
+            <nav className="hidden items-center gap-5 text-sm font-medium text-slate-200/90 lg:flex">
               <Link
                 href={`/${locale}#destinations`}
                 className="transition-colors hover:text-white"
               >
                 {dict.nav.destinations}
+              </Link>
+              <Link
+                href={`/${locale}#phrases`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/35 bg-orange-500/15 px-3 py-1 text-xs font-bold text-orange-200 transition hover:bg-orange-500/25 hover:text-white"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-brand-accent" />
+                {dict.offlineKit.tabPhrases}
               </Link>
               <Link
                 href={`/${locale}/offline-kit`}
@@ -93,6 +101,13 @@ export default async function LocaleLayout({
               {dict.nav.destinations}
             </Link>
             <Link
+              href={`/${locale}#phrases`}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-orange-400/40 bg-orange-500/20 px-3 py-1 font-bold text-orange-200 hover:bg-orange-500/30"
+            >
+              <Volume2 className="h-3 w-3 text-brand-accent" />
+              {dict.offlineKit.tabPhrases}
+            </Link>
+            <Link
               href={`/${locale}/offline-kit`}
               className="shrink-0 rounded-full bg-white/10 px-3 py-1 hover:bg-white/20"
             >
@@ -116,12 +131,6 @@ export default async function LocaleLayout({
             >
               {dict.nav.myTrips}
             </Link>
-            <Link
-              href="/admin"
-              className="shrink-0 rounded-full border border-white/15 bg-white/5 px-3 py-1"
-            >
-              {dict.nav.admin}
-            </Link>
           </nav>
         </header>
 
@@ -137,9 +146,6 @@ export default async function LocaleLayout({
               <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
                 RTL-Ready ({dir.toUpperCase()})
               </span>
-              <Link href="/admin" className="font-medium text-teal-300 hover:underline">
-                {dict.nav.admin}
-              </Link>
             </div>
           </div>
         </footer>

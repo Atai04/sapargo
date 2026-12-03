@@ -2,6 +2,7 @@ import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18
 import { Car, Compass, FileCheck2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HomeAudioPhrasesSection } from "@/components/HomeAudioPhrasesSection";
 import { SpatialGlassShowcase } from "@/components/SpatialGlassShowcase";
 import { SpatialHeroExplorer } from "@/components/SpatialHeroExplorer";
 import { loadDestinations } from "@/lib/destinations";
@@ -27,7 +28,10 @@ export default async function HomePage({
         destinations={heroDestinations.length > 0 ? heroDestinations : destinations}
       />
 
-      {/* 2. Doha Explorer Spatial Glassmorphism Showcase (All 12 Kyrgyzstan Routes) */}
+      {/* 2. Quick-Access Kyrgyz & Russian Studio Audio Phrases (1-Tap Offline Play) */}
+      <HomeAudioPhrasesSection locale={locale} />
+
+      {/* 3. Doha Explorer Spatial Glassmorphism Showcase (All 12 Kyrgyzstan Routes) */}
       <SpatialGlassShowcase locale={locale} destinations={destinations} />
 
       {/* 3. Three-Module Conversion Funnel (Frosted Glass Cards) */}
