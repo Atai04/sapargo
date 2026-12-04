@@ -14,7 +14,6 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { HeaderAuthControls } from "@/components/HeaderAuthControls";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SaparGoLogo } from "@/components/SaparGoLogo";
-import { VisitTracker } from "@/components/VisitTracker";
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
@@ -38,7 +37,6 @@ export default async function LocaleLayout({
 
   return (
     <AuthProvider locale={locale}>
-      <VisitTracker locale={locale} />
       <div
         dir={dir}
         lang={locale}

@@ -21,15 +21,13 @@ import {
   Lock,
   LogIn,
   LogOut,
+  Mail,
   MapPin,
-  Monitor,
   Plus,
   RefreshCw,
   Send,
   ShieldAlert,
   ShieldCheck,
-  Smartphone,
-  Tablet,
   Upload,
   Users,
   X,
@@ -41,26 +39,28 @@ import { SaparGoLogo } from "./SaparGoLogo";
 
 type AdminTab = "overview" | "analytics" | "permits" | "rides" | "destinations" | "payouts";
 
-interface AdminVisitStats {
-  total_visits: number;
-  unique_visitors: number;
-  today_visits: number;
-  today_unique: number;
-  last_24h_visits: number;
-  last_7d_visits: number;
-  registered_users: number;
-  by_locale: { locale: string; visits: number }[];
-  by_device: { device: "mobile" | "tablet" | "desktop"; visits: number }[];
-  top_pages: { path: string; visits: number }[];
-  daily_series: { day: string; visits: number; unique_visitors: number }[];
-  recent_visits: {
-    id: string;
-    path: string;
-    locale: string;
-    device_type: "mobile" | "tablet" | "desktop";
-    referrer: string | null;
-    created_at: string;
-  }[];
+interface AdminUserRow {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  preferred_locale: string;
+  created_at: string;
+  last_sign_in_at: string | null;
+  email_confirmed: boolean;
+  login_count: number;
+}
+
+interface AdminUserStats {
+  total_users: number;
+  gmail_users: number;
+  today_signups: number;
+  today_active_users: number;
+  last_7d_active_users: number;
+  total_logins: number;
+  by_locale: { locale: string; users: number }[];
+  daily_series: { day: string; signups: number; logins: number }[];
+  users: AdminUserRow[];
 }
 
 interface AdminConsoleProps {
@@ -232,8 +232,9 @@ export function AdminConsole({
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
-  const [visitStats, setVisitStats] = useState<AdminVisitStats | null>(null);
-  const [visitStatsError, setVisitStatsError] = useState<string | null>(null);
+  const [userStats, setUserStats] = useState<AdminUserStats | null>(null);
+  const [userStatsError, setUserStatsError] = useState<string | null>(null);
+  const [gmailOnlyFilter, setGmailOnlyFilter] = useState(false);
 
   const [permits, setPermits] = useState<AdminPermitItem[]>(DEMO_PERMITS);
   const [drivers, setDrivers] = useState<AdminDriverItem[]>(INITIAL_DRIVERS);
@@ -324,7 +325,7 @@ export function AdminConsole({
   async function handleAdminSignOut() {
     const supabase = getWebSupabaseClient();
     if (supabase) await supabase.auth.signOut();
-    setVisitStats(null);
+    setUserStats(null);
     setAdminEmail(null);
     setAuthStatus("unauthenticated");
   }
@@ -334,7 +335,7 @@ export function AdminConsole({
     if (!supabase) return;
     setRefreshing(true);
     try {
-      const [permitsRes, destRes, visitsRes] = await Promise.all([
+      const [permitsRes, destRes, usersRes] = await Promise.all([
         supabase
           .from("border_permit_requests")
           .select(
@@ -343,14 +344,14 @@ export function AdminConsole({
           .order("created_at", { ascending: false })
           .limit(20),
         supabase.from("destinations").select("slug, road_status"),
-        supabase.rpc("get_admin_visit_stats"),
+        supabase.rpc("get_admin_user_stats"),
       ]);
 
-      if (visitsRes.error) {
-        setVisitStatsError(visitsRes.error.message);
-      } else if (visitsRes.data) {
-        setVisitStats(visitsRes.data as unknown as AdminVisitStats);
-        setVisitStatsError(null);
+      if (usersRes.error) {
+        setUserStatsError(usersRes.error.message);
+      } else if (usersRes.data) {
+        setUserStats(usersRes.data as unknown as AdminUserStats);
+        setUserStatsError(null);
       }
 
       if (permitsRes.data && permitsRes.data.length > 0) {
@@ -517,8 +518,8 @@ export function AdminConsole({
     { id: "overview", label: "Genel Bakış", icon: LayoutDashboard },
     {
       id: "analytics",
-      label: `Ziyaretçiler (${(visitStats?.total_visits ?? 0).toLocaleString("en-US")})`,
-      icon: BarChart3,
+      label: `Kullanıcılar (${(userStats?.total_users ?? 0).toLocaleString("en-US")})`,
+      icon: Users,
     },
     { id: "permits", label: `Sınır İzinleri (${pendingPermitsCount})`, icon: FileCheck2 },
     { id: "rides", label: `4x4 & Şoförler (${verifiedDriversCount})`, icon: Car },
@@ -781,15 +782,15 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                   className="glass-panel rounded-3xl p-5 text-start transition hover:-translate-y-0.5 hover:border-teal-300/40"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-slate-400">Site Giriş Sayısı</p>
-                    <Eye className="h-4 w-4 text-teal-300" />
+                    <p className="text-xs font-semibold text-slate-400">Giriş Yapan Kullanıcılar</p>
+                    <Users className="h-4 w-4 text-teal-300" />
                   </div>
                   <p className="mt-2 text-3xl font-black text-teal-300">
-                    {(visitStats?.total_visits ?? 0).toLocaleString("en-US")}
+                    {(userStats?.total_users ?? 0).toLocaleString("en-US")}
                   </p>
                   <p className="mt-1 text-[11px] text-slate-300">
-                    {(visitStats?.unique_visitors ?? 0).toLocaleString("en-US")} tekil kişi • Bugün{" "}
-                    {(visitStats?.today_visits ?? 0).toLocaleString("en-US")}
+                    {(userStats?.gmail_users ?? 0).toLocaleString("en-US")} Gmail • Bugün aktif{" "}
+                    {(userStats?.today_active_users ?? 0).toLocaleString("en-US")}
                   </p>
                 </button>
 
@@ -831,7 +832,7 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                     ✅ Admin paneli sadece <code className="text-teal-300">role=&apos;admin&apos;</code> hesabına kilitli
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                    ✅ Ziyaretçi sayacı aktif ({(visitStats?.registered_users ?? 0).toLocaleString("en-US")} kayıtlı üye)
+                    ✅ Gerçek e-posta/Gmail kullanıcı sayacı aktif ({(userStats?.total_users ?? 0).toLocaleString("en-US")} hesap)
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
                     ✅ Pasaportlar private bucket + 14 gün otomatik silme hazır
@@ -844,139 +845,138 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
             </div>
           )}
 
-          {/* TAB 1B: ADMIN-ONLY VISITOR ANALYTICS */}
+          {/* TAB 1B: ADMIN-ONLY AUTHENTICATED USERS & LOGINS */}
           {tab === "analytics" && (
             <div className="mt-8 space-y-6">
-              {visitStatsError && (
+              {userStatsError && (
                 <div className="rounded-2xl border border-amber-400/35 bg-amber-500/15 p-5 text-xs text-amber-100">
                   <p className="font-bold text-amber-200">
-                    Ziyaretçi sayacı SQL migration henüz Supabase&apos;de çalıştırılmamış olabilir:
+                    Gerçek kullanıcı sayacı SQL dosyası henüz Supabase&apos;de çalıştırılmamış:
                   </p>
                   <p className="mt-1 text-amber-100/90">
-                    Hata: <code className="font-mono">{visitStatsError}</code>
+                    Hata: <code className="font-mono">{userStatsError}</code>
                   </p>
                   <p className="mt-2 text-amber-100/80">
                     Supabase SQL Editor&apos;de{" "}
                     <code className="font-mono text-white">
-                      packages/db/supabase/migrations/20261204000004_admin_analytics_and_visits.sql
+                      packages/db/supabase/migrations/20261204000005_admin_authenticated_users_stats.sql
                     </code>{" "}
                     dosyasını çalıştırıp Yenile&apos;ye tıklayın.
                   </p>
                 </div>
               )}
 
-              {/* 4 Main Traffic KPIs */}
+              {/* 4 Main Authenticated User KPIs */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="glass-panel rounded-3xl p-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-slate-400">Toplam Giriş</p>
-                    <Eye className="h-4 w-4 text-teal-300" />
+                    <p className="text-xs font-semibold text-slate-400">Toplam Hesap</p>
+                    <Users className="h-4 w-4 text-teal-300" />
                   </div>
                   <p className="mt-2 text-3xl font-black text-white">
-                    {(visitStats?.total_visits ?? 0).toLocaleString("en-US")}
+                    {(userStats?.total_users ?? 0).toLocaleString("en-US")}
                   </p>
                   <p className="mt-1 text-[11px] text-teal-300">
-                    Son 7 gün: {(visitStats?.last_7d_visits ?? 0).toLocaleString("en-US")}
+                    Gmail (@gmail.com): {(userStats?.gmail_users ?? 0).toLocaleString("en-US")}
                   </p>
                 </div>
 
                 <div className="glass-panel rounded-3xl p-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-slate-400">Tekil Ziyaretçi</p>
-                    <Users className="h-4 w-4 text-emerald-300" />
+                    <p className="text-xs font-semibold text-slate-400">Bugün Giriş Yapan</p>
+                    <Activity className="h-4 w-4 text-emerald-300" />
                   </div>
                   <p className="mt-2 text-3xl font-black text-emerald-300">
-                    {(visitStats?.unique_visitors ?? 0).toLocaleString("en-US")}
-                  </p>
-                  <p className="mt-1 text-[11px] text-slate-400">Farklı tarayıcı / cihaz</p>
-                </div>
-
-                <div className="glass-panel rounded-3xl p-5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-slate-400">Bugünkü Giriş</p>
-                    <Activity className="h-4 w-4 text-orange-300" />
-                  </div>
-                  <p className="mt-2 text-3xl font-black text-orange-300">
-                    {(visitStats?.today_visits ?? 0).toLocaleString("en-US")}
+                    {(userStats?.today_active_users ?? 0).toLocaleString("en-US")}
                   </p>
                   <p className="mt-1 text-[11px] text-slate-300">
-                    {(visitStats?.today_unique ?? 0).toLocaleString("en-US")} tekil kişi • Son 24s:{" "}
-                    {(visitStats?.last_24h_visits ?? 0).toLocaleString("en-US")}
+                    Bugün yeni kayıt: {(userStats?.today_signups ?? 0).toLocaleString("en-US")}
                   </p>
                 </div>
 
                 <div className="glass-panel rounded-3xl p-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-slate-400">Kayıtlı Kullanıcı</p>
-                    <ShieldCheck className="h-4 w-4 text-sky-300" />
+                    <p className="text-xs font-semibold text-slate-400">Son 7 Gün Aktif</p>
+                    <Eye className="h-4 w-4 text-orange-300" />
+                  </div>
+                  <p className="mt-2 text-3xl font-black text-orange-300">
+                    {(userStats?.last_7d_active_users ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-400">Giriş yapan farklı kullanıcı</p>
+                </div>
+
+                <div className="glass-panel rounded-3xl p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-400">Toplam Giriş</p>
+                    <Mail className="h-4 w-4 text-sky-300" />
                   </div>
                   <p className="mt-2 text-3xl font-black text-sky-300">
-                    {(visitStats?.registered_users ?? 0).toLocaleString("en-US")}
+                    {(userStats?.total_logins ?? 0).toLocaleString("en-US")}
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-400">SaparGo hesap açanlar</p>
+                  <p className="mt-1 text-[11px] text-slate-400">Sadece doğrulanmış oturumlar</p>
                 </div>
               </div>
 
-              {/* 7-Day Bar Chart */}
-              <div className="glass-panel rounded-3xl p-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-                    <BarChart3 className="h-4 w-4 text-teal-300" />
-                    Son 7 Günlük Giriş Grafiği
-                  </h2>
-                  <span className="text-[11px] text-slate-400">Giriş / Tekil kişi</span>
-                </div>
+              {/* 7-Day Real Signups & Logins Chart + Language Breakdown */}
+              <div className="grid gap-6 lg:grid-cols-12">
+                <div className="glass-panel rounded-3xl p-6 lg:col-span-8">
+                  <div className="flex items-center justify-between">
+                    <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                      <BarChart3 className="h-4 w-4 text-teal-300" />
+                      Son 7 Gün — Gerçek Kayıt & Girişler
+                    </h2>
+                    <span className="text-[11px] text-slate-400">Turkuaz: Giriş • Turuncu: Yeni Kayıt</span>
+                  </div>
 
-                <div className="mt-6 grid grid-cols-7 items-end gap-2 sm:gap-4">
-                  {(visitStats?.daily_series ?? []).map((entry) => {
-                    const maxVisits = Math.max(
-                      1,
-                      ...(visitStats?.daily_series ?? []).map((d) => d.visits),
-                    );
-                    const heightPct = Math.max(6, Math.round((entry.visits / maxVisits) * 100));
-                    return (
-                      <div key={entry.day} className="flex flex-col items-center gap-2">
-                        <span className="text-[11px] font-bold text-white">
-                          {entry.visits}
-                        </span>
-                        <div className="flex h-32 w-full items-end justify-center rounded-xl bg-white/5 p-1.5">
-                          <div
-                            style={{ height: `${heightPct}%` }}
-                            className="w-full max-w-[34px] rounded-lg bg-gradient-to-t from-brand-primary-light to-teal-300 transition-all"
-                            title={`${entry.day}: ${entry.visits} giriş, ${entry.unique_visitors} tekil`}
-                          />
+                  <div className="mt-6 grid grid-cols-7 items-end gap-2 sm:gap-4">
+                    {(userStats?.daily_series ?? []).map((entry) => {
+                      const maxVal = Math.max(
+                        1,
+                        ...(userStats?.daily_series ?? []).map((d) => Math.max(d.logins, d.signups)),
+                      );
+                      const loginPct = Math.max(6, Math.round((entry.logins / maxVal) * 100));
+                      const signupPct = Math.max(6, Math.round((entry.signups / maxVal) * 100));
+                      return (
+                        <div key={entry.day} className="flex flex-col items-center gap-2">
+                          <span className="text-[11px] font-bold text-white">
+                            {entry.logins} / {entry.signups}
+                          </span>
+                          <div className="flex h-32 w-full items-end justify-center gap-1 rounded-xl bg-white/5 p-1.5">
+                            <div
+                              style={{ height: `${loginPct}%` }}
+                              className="w-1/2 max-w-[16px] rounded-md bg-teal-400 transition-all"
+                              title={`${entry.day}: ${entry.logins} giriş`}
+                            />
+                            <div
+                              style={{ height: `${signupPct}%` }}
+                              className="w-1/2 max-w-[16px] rounded-md bg-brand-accent transition-all"
+                              title={`${entry.day}: ${entry.signups} yeni kayıt`}
+                            />
+                          </div>
+                          <span className="text-[10px] font-medium text-slate-400">
+                            {entry.day.slice(5)}
+                          </span>
                         </div>
-                        <span className="text-[10px] font-medium text-slate-400">
-                          {entry.day.slice(5)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                  {(visitStats?.daily_series ?? []).length === 0 && (
-                    <p className="col-span-7 py-8 text-center text-xs text-slate-400">
-                      Henüz günlük veri yok — siteye giriş yapıldıkça burada otomatik oluşur.
-                    </p>
-                  )}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              {/* Language & Device Breakdown */}
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="glass-panel rounded-3xl p-6">
+                <div className="glass-panel rounded-3xl p-6 lg:col-span-4">
                   <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                     <Globe className="h-4 w-4 text-teal-300" />
-                    Dil Tercihine Göre Girişler
+                    Üye Dil Dağılımı
                   </h2>
                   <div className="mt-4 space-y-3">
-                    {(visitStats?.by_locale ?? []).map((row) => {
-                      const total = Math.max(1, visitStats?.total_visits ?? 1);
-                      const pct = Math.round((row.visits / total) * 100);
+                    {(userStats?.by_locale ?? []).map((row) => {
+                      const total = Math.max(1, userStats?.total_users ?? 1);
+                      const pct = Math.round((row.users / total) * 100);
                       return (
                         <div key={row.locale} className="space-y-1 text-xs">
                           <div className="flex justify-between">
                             <span className="font-bold uppercase text-white">{row.locale}</span>
                             <span className="text-slate-300">
-                              {row.visits.toLocaleString("en-US")} ({pct}%)
+                              {row.users.toLocaleString("en-US")} ({pct}%)
                             </span>
                           </div>
                           <div className="h-2 overflow-hidden rounded-full bg-white/10">
@@ -988,113 +988,104 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                         </div>
                       );
                     })}
-                    {(visitStats?.by_locale ?? []).length === 0 && (
-                      <p className="text-xs text-slate-400">Henüz ziyaret verisi yok.</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="glass-panel rounded-3xl p-6">
-                  <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-                    <Smartphone className="h-4 w-4 text-emerald-300" />
-                    Cihaz Dağılımı (Mobil / Tablet / Masaüstü)
-                  </h2>
-                  <div className="mt-4 space-y-3">
-                    {(visitStats?.by_device ?? []).map((row) => {
-                      const total = Math.max(1, visitStats?.total_visits ?? 1);
-                      const pct = Math.round((row.visits / total) * 100);
-                      const DeviceIcon =
-                        row.device === "mobile"
-                          ? Smartphone
-                          : row.device === "tablet"
-                            ? Tablet
-                            : Monitor;
-                      const label =
-                        row.device === "mobile"
-                          ? "Telefon"
-                          : row.device === "tablet"
-                            ? "Tablet"
-                            : "Bilgisayar";
-                      return (
-                        <div key={row.device} className="space-y-1 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 font-bold text-white">
-                              <DeviceIcon className="h-3.5 w-3.5 text-teal-300" />
-                              {label}
-                            </span>
-                            <span className="text-slate-300">
-                              {row.visits.toLocaleString("en-US")} ({pct}%)
-                            </span>
-                          </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-white/10">
-                            <div
-                              style={{ width: `${pct}%` }}
-                              className="h-full rounded-full bg-emerald-400"
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                    {(visitStats?.by_device ?? []).length === 0 && (
-                      <p className="text-xs text-slate-400">Henüz ziyaret verisi yok.</p>
+                    {(userStats?.by_locale ?? []).length === 0 && (
+                      <p className="text-xs text-slate-400">Henüz kayıtlı kullanıcı yok.</p>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Top Pages & Recent Visits */}
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="glass-panel rounded-3xl p-6">
-                  <h2 className="text-sm font-bold text-white">En Çok Ziyaret Edilen Sayfalar</h2>
-                  <div className="mt-4 space-y-2 text-xs">
-                    {(visitStats?.top_pages ?? []).map((p) => (
-                      <div
-                        key={p.path}
-                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
-                      >
-                        <span className="truncate font-mono text-slate-200">{p.path}</span>
-                        <span className="ms-2 shrink-0 rounded-full bg-teal-500/20 px-2.5 py-0.5 font-bold text-teal-200">
-                          {p.visits.toLocaleString("en-US")}
-                        </span>
-                      </div>
-                    ))}
-                    {(visitStats?.top_pages ?? []).length === 0 && (
-                      <p className="text-slate-400">Henüz sayfa verisi yok.</p>
-                    )}
+              {/* Authenticated Users Table (Gmail / Email accounts) */}
+              <div className="glass-panel rounded-3xl p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                      <Mail className="h-4 w-4 text-emerald-300" />
+                      Giriş Yapan / Kayıtlı Kullanıcılar
+                    </h2>
+                    <p className="mt-0.5 text-[11px] text-slate-400">
+                      Anonim sayfa görüntülemeleri hariçtir — yalnızca gerçek hesap açanlar listelenir.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 p-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setGmailOnlyFilter(false)}
+                      className={`rounded-full px-3 py-1 font-bold transition ${
+                        !gmailOnlyFilter
+                          ? "bg-brand-primary-light text-white"
+                          : "text-slate-300 hover:text-white"
+                      }`}
+                    >
+                      Tümü ({(userStats?.users ?? []).length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGmailOnlyFilter(true)}
+                      className={`rounded-full px-3 py-1 font-bold transition ${
+                        gmailOnlyFilter
+                          ? "bg-brand-accent text-white"
+                          : "text-slate-300 hover:text-white"
+                      }`}
+                    >
+                      Sadece Gmail ({userStats?.gmail_users ?? 0})
+                    </button>
                   </div>
                 </div>
 
-                <div className="glass-panel rounded-3xl p-6">
-                  <h2 className="text-sm font-bold text-white">Son 15 Giriş Akışı</h2>
-                  <div className="mt-4 max-h-72 space-y-2 overflow-y-auto pe-1 text-xs">
-                    {(visitStats?.recent_visits ?? []).map((v) => (
+                <div className="mt-4 space-y-2.5">
+                  {(userStats?.users ?? [])
+                    .filter((u) =>
+                      gmailOnlyFilter ? u.email.toLowerCase().endsWith("@gmail.com") : true,
+                    )
+                    .map((u) => (
                       <div
-                        key={v.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2"
+                        key={u.id}
+                        className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:flex-row sm:items-center"
                       >
                         <div className="min-w-0">
-                          <p className="truncate font-mono text-[11px] font-semibold text-white">
-                            {v.path}
-                          </p>
-                          <p className="text-[10px] text-slate-400">
-                            {new Date(v.created_at).toLocaleString("tr-TR")}
-                            {v.referrer ? ` • ${v.referrer}` : ""}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate text-sm font-bold text-white">
+                              {u.email}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                u.role === "admin"
+                                  ? "bg-emerald-500/20 text-emerald-300"
+                                  : "bg-white/10 text-slate-300"
+                              }`}
+                            >
+                              {u.role}
+                            </span>
+                            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-200">
+                              {u.preferred_locale}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-slate-400">
+                            {u.full_name ? `${u.full_name} • ` : ""}
+                            Kayıt: {new Date(u.created_at).toLocaleString("tr-TR")}
                           </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-200">
-                            {v.locale}
+
+                        <div className="shrink-0 text-start sm:text-end">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/20 px-3 py-1 text-xs font-bold text-teal-200">
+                            {u.login_count} giriş
                           </span>
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">
-                            {v.device_type}
-                          </span>
+                          <p className="mt-1 text-[11px] text-slate-400">
+                            Son giriş:{" "}
+                            {u.last_sign_in_at
+                              ? new Date(u.last_sign_in_at).toLocaleString("tr-TR")
+                              : "Henüz yok"}
+                          </p>
                         </div>
                       </div>
                     ))}
-                    {(visitStats?.recent_visits ?? []).length === 0 && (
-                      <p className="text-slate-400">Henüz giriş kaydı yok.</p>
-                    )}
-                  </div>
+                  {(userStats?.users ?? []).length === 0 && (
+                    <p className="py-6 text-center text-xs text-slate-400">
+                      Henüz kayıtlı kullanıcı bulunamadı.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

@@ -367,6 +367,17 @@ export interface Database {
         Args: Record<string, never>;
         Returns: Json;
       };
+      record_user_login: {
+        Args: {
+          p_locale?: string;
+          p_device_type?: string;
+        };
+        Returns: undefined;
+      };
+      get_admin_user_stats: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
     };
     Enums: Record<string, never>;
   };

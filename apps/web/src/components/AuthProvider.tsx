@@ -72,11 +72,19 @@ export function AuthProvider({
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
       setLoading(false);
       void syncUserRole(nextUser);
+
+      if (event === "SIGNED_IN" && nextUser) {
+        const w = typeof window !== "undefined" ? window.innerWidth : 1280;
+        const deviceType = w < 640 ? "mobile" : w < 1024 ? "tablet" : "desktop";
+        void supabase
+          .rpc("record_user_login", { p_locale: locale, p_device_type: deviceType })
+          .then(() => undefined);
+      }
     });
 
     return () => {
