@@ -17,6 +17,7 @@
     "borderPermit": "Sınır İzni",
     "shared4x4": "Ortak 4x4",
     "stays": "Yurt & Turlar",
+    "planner": "AI Planlayıcı",
     "myTrips": "Gezilerim",
     "signIn": "Giriş Yap",
     "signOut": "Çıkış",
@@ -278,5 +279,46 @@
     "getEsim": "eSIM Planına Bak",
     "mountainWarning": "Dağ Sinyali Uyarısı: Son-Köl, Kel-Suu ve Ala-Köl gibi yüksek vadilerde hiçbir operatör çekmez — yola çıkmadan Offline Harita paketini mutlaka indir!",
     "coverageLabel": "Kırsal / Dağ Yolu Çekimi"
+  },
+  "plannerPage": {
+    "badge": "Faz 3 • Akıllı Kırgızistan Rota Motoru",
+    "title": "Yapay Zeka Kırgızistan Rota Planlayıcı",
+    "subtitle": "Gün sayısını, bütçeni, sezonu ve ilgi alanlarını seç — gerçek 4x4 fiyatları, doğrulanmış yurt kampları, sınır izni uyarısı ve canlı 2GIS haritasıyla gün gün özel planın hazır olsun.",
+    "daysLabel": "Gezi Süresi (Gün)",
+    "budgetLabel": "Kişi Başı Bütçe (USD)",
+    "travelersLabel": "Kişi Sayısı",
+    "seasonLabel": "Sezon",
+    "startCityLabel": "Başlangıç Şehri",
+    "interestsLabel": "Neler Deneyimlemek İstiyorsun?",
+    "generateBtn": "Bana Özel Rota Oluştur",
+    "seasons": {
+      "summer": "Yaz (Haz–Eyl)",
+      "shoulder": "İlkbahar / Sonbahar",
+      "winter": "Kış / Kayak (Ara–Mar)"
+    },
+    "interests": {
+      "yurts": "Yurt Kampları",
+      "lakes": "Dağ Gölleri",
+      "trekking": "Trekking / Yürüyüş",
+      "4x4_adventure": "4x4 Macera",
+      "culture": "İpek Yolu & Kültür",
+      "winter_ski": "Kayak & Kaplıca"
+    },
+    "dayPrefix": "Gün",
+    "withinBudget": "Bütçene tam uyuyor (~${amount}/kişi tasarruf)",
+    "overBudget": "Hedef bütçenin ${amount}/kişi üzerinde — 4x4 paylaşarak düşürebilirsin",
+    "permitAlertTitle": "Bu Rota İçin Sınır İzni Gerekiyor",
+    "permitAlertDesc": "Rotanda Kel-Suu sınır bölgesi var. En az 5 gün önceden SaparGo üzerinden veya resmi portaldan başvur.",
+    "breakdownTitle": "Tahmini Bütçe Kırılımı (Kişi Başı)",
+    "transportCost": "Ortak 4x4 & Transferler",
+    "staysCost": "Yurt Kampları & Konaklama",
+    "mealsCost": "Yemek & Yerel Deneyimler",
+    "permitCost": "Resmi Sınır İzni",
+    "totalPerPerson": "Kişi Başı Toplam",
+    "totalGroup": "Grup Toplamı",
+    "sendWhatsApp": "Planı WhatsApp'tan Ekibe Gönder (Teklif Al)",
+    "sendTelegram": "Telegram'dan 4x4 & Yurt Müsaitliği İste",
+    "telegramSent": "Özel rota talebin SaparGo operasyon ekibine Telegram'dan iletildi!",
+    "routeMapTitle": "Rotanın Canlı Haritası (Uydu / Topo / 2GIS)"
   }
 }

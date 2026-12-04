@@ -17,6 +17,7 @@
     "borderPermit": "국경 허가증",
     "shared4x4": "4x4 동행",
     "stays": "유르트 & 투어",
+    "planner": "AI 일정",
     "myTrips": "내 여행",
     "signIn": "로그인",
     "signOut": "로그아웃",
@@ -278,5 +279,46 @@
     "getEsim": "eSIM 확인하기",
     "mountainWarning": "산악 신호 안내: 송쿨, 켈수, 알라콜 고지대에서는 모든 통신사 신호가 끊깁니다. 출발 전 꼭 오프라인 지도를 저장하세요!",
     "coverageLabel": "산간/지방 커버리지"
+  },
+  "plannerPage": {
+    "badge": "Phase 3 • 스마트 키르기스스탄 AI 일정 엔진",
+    "title": "AI 키르기스스탄 맞춤 일정 플래너",
+    "subtitle": "여행 일수, 예산, 계절, 취향을 고르면 실제 4x4 요금, 검증된 유르트 캠프, 국경 허가증 알림, 실시간 2GIS 지도까지 일자별 완벽 일정을 만들어 드립니다.",
+    "daysLabel": "여행 기간 (일)",
+    "budgetLabel": "1인 예산 (USD)",
+    "travelersLabel": "인원수",
+    "seasonLabel": "여행 계절",
+    "startCityLabel": "출발 도시",
+    "interestsLabel": "원하는 여행 스타일",
+    "generateBtn": "맞춤 일정 만들기",
+    "seasons": {
+      "summer": "여름 (6~9월)",
+      "shoulder": "봄 / 가을",
+      "winter": "겨울 / 스키 (12~3월)"
+    },
+    "interests": {
+      "yurts": "유르트 숙박",
+      "lakes": "알파인 호수",
+      "trekking": "트레킹",
+      "4x4_adventure": "4x4 오프로드",
+      "culture": "실크로드 & 문화",
+      "winter_ski": "스키 & 온천"
+    },
+    "dayPrefix": "Day",
+    "withinBudget": "예산 내 최적 일정 (1인 약 ${amount} 절약)",
+    "overBudget": "목표 예산보다 1인 ${amount} 초과 — 4x4 동행으로 줄일 수 있어요",
+    "permitAlertTitle": "이 일정에는 국경 허가증이 필요합니다",
+    "permitAlertDesc": "일정에 켈수 국경 지역이 포함됩니다. 최소 5일 전에 SaparGo 또는 공식 포털에서 신청하세요.",
+    "breakdownTitle": "예상 비용 분석 (1인 기준)",
+    "transportCost": "4x4 동행 & 이동",
+    "staysCost": "유르트 & 현지 숙소",
+    "mealsCost": "식사 & 현지 체험",
+    "permitCost": "공식 국경 허가증",
+    "totalPerPerson": "1인 총액",
+    "totalGroup": "전체 그룹 합계",
+    "sendWhatsApp": "WhatsApp으로 일정 보내고 현지 예약 문의",
+    "sendTelegram": "텔레그램으로 4x4·유르트 가능 여부 요청",
+    "telegramSent": "맞춤 일정 요청이 SaparGo 현지 팀 텔레그램으로 전송되었습니다!",
+    "routeMapTitle": "내 일정 실시간 지도 (위성 / 지형 / 2GIS)"
   }
 }

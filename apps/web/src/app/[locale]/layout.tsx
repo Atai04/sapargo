@@ -6,7 +6,7 @@ import {
   isValidLocale,
   type SupportedLocale,
 } from "@sapargo/i18n";
-import { Volume2 } from "lucide-react";
+import { Sparkles, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -90,6 +90,13 @@ export default async function LocaleLayout({
               >
                 {dict.nav.stays}
               </Link>
+              <Link
+                href={`/${locale}/planner`}
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold text-orange-200 transition hover:bg-white/12 hover:text-white"
+              >
+                <Sparkles className="h-3 w-3 shrink-0 text-brand-accent" />
+                {dict.nav.planner}
+              </Link>
             </nav>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -136,6 +143,13 @@ export default async function LocaleLayout({
               className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
             >
               {dict.nav.stays}
+            </Link>
+            <Link
+              href={`/${locale}/planner`}
+              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 text-orange-200 transition hover:bg-white/15"
+            >
+              <Sparkles className="h-3 w-3 shrink-0 text-brand-accent" />
+              {dict.nav.planner}
             </Link>
             <Link
               href={`/${locale}/trips`}

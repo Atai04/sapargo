@@ -34,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "daily",
         priority: 0.95,
       },
+      {
+        url: `${baseUrl}/${locale}/planner`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.95,
+      },
     );
 
     for (const dest of FEATURED_DESTINATIONS) {

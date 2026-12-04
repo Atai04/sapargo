@@ -17,6 +17,7 @@
     "borderPermit": "Border Permit",
     "shared4x4": "Shared 4x4",
     "stays": "Yurts & Combos",
+    "planner": "AI Planner",
     "myTrips": "My Trips",
     "signIn": "Sign In",
     "signOut": "Sign Out",
@@ -278,5 +279,46 @@
     "getEsim": "Get eSIM Plan",
     "mountainWarning": "Mountain Signal Note: All carriers drop signal in high valleys like Son-Köl, Kel-Suu, and Ala-Köl. Always download our Offline Map Pack before departing!",
     "coverageLabel": "Rural / Highway Coverage"
+  },
+  "plannerPage": {
+    "badge": "Phase 3 • Smart Kyrgyzstan Itinerary Engine",
+    "title": "AI Kyrgyzstan Trip Planner",
+    "subtitle": "Pick your days, budget, season, and travel style — get an instant day-by-day Kyrgyzstan route with real 4x4 costs, verified yurt camps, border permit alerts, and live 2GIS map.",
+    "daysLabel": "Trip Length (Days)",
+    "budgetLabel": "Budget per Person (USD)",
+    "travelersLabel": "Travelers",
+    "seasonLabel": "Season",
+    "startCityLabel": "Starting City",
+    "interestsLabel": "What do you want to experience?",
+    "generateBtn": "Build My Custom Route",
+    "seasons": {
+      "summer": "Summer (Jun–Sep)",
+      "shoulder": "Spring / Autumn",
+      "winter": "Winter / Ski (Dec–Mar)"
+    },
+    "interests": {
+      "yurts": "Yurt Camps",
+      "lakes": "Alpine Lakes",
+      "trekking": "Trekking",
+      "4x4_adventure": "4x4 Off-Road",
+      "culture": "Silk Road & Culture",
+      "winter_ski": "Ski & Hot Springs"
+    },
+    "dayPrefix": "Day",
+    "withinBudget": "Fits your budget (Save ~${amount}/person)",
+    "overBudget": "Est. ${amount}/person above target — share a 4x4 to lower cost",
+    "permitAlertTitle": "Border Permit Required for This Route",
+    "permitAlertDesc": "Your route visits Kel-Suu border zone. Apply at least 5 days ahead via SaparGo or the official portal.",
+    "breakdownTitle": "Estimated Cost Breakdown (Per Person)",
+    "transportCost": "Shared 4x4 & Transfers",
+    "staysCost": "Yurt Camps & CBT Stays",
+    "mealsCost": "Meals & Local Experiences",
+    "permitCost": "Official Border Permit",
+    "totalPerPerson": "Total / Person",
+    "totalGroup": "Total for Group",
+    "sendWhatsApp": "Send Plan to WhatsApp (Book with Local Team)",
+    "sendTelegram": "Request Live 4x4 & Yurt Availability (Telegram)",
+    "telegramSent": "Your itinerary request was sent to our SaparGo operations team via Telegram!",
+    "routeMapTitle": "Your Live Route Map (Satellite / Topo / 2GIS)"
   }
 }
