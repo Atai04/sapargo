@@ -97,6 +97,16 @@ export function AuthProvider({
       }
     }
 
+    // Surface OAuth callback errors (e.g., Google "access_denied" if app is in Testing mode)
+    if (typeof window !== "undefined") {
+      const search = new URLSearchParams(window.location.search);
+      const oauthErr = search.get("error_description") ?? search.get("error");
+      if (oauthErr) {
+        setErrorMsg(oauthErr.replace(/\+/g, " "));
+        setModalOpen(true);
+      }
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       const nextUser = data.session?.user ?? null;
       setUser(nextUser);
@@ -138,10 +148,15 @@ export function AuthProvider({
     setOauthLoading("google");
     try {
       const redirectTo =
-        typeof window !== "undefined" ? window.location.href : `/${locale}`;
+        typeof window !== "undefined"
+          ? `${window.location.origin}/${locale}`
+          : `/${locale}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo },
+        options: {
+          redirectTo,
+          queryParams: { prompt: "select_account" },
+        },
       });
       if (error) {
         setErrorMsg(error.message);
