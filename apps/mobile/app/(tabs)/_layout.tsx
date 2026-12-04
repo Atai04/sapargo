@@ -19,6 +19,10 @@ export default function TabsLayout() {
         },
         tabBarActiveTintColor: BRAND_COLORS.accent,
         tabBarInactiveTintColor: "#94A3B8",
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "700",
+        },
         tabBarStyle: {
           backgroundColor: "#060d18",
           borderTopColor: "rgba(255,255,255,0.12)",
@@ -29,6 +33,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: dict.tabs.explore,
+          tabBarLabel: dict.tabs.explore,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="compass-outline" size={size} color={color} />
           ),
@@ -38,6 +43,7 @@ export default function TabsLayout() {
         name="rides"
         options={{
           title: dict.tabs.rides,
+          tabBarLabel: "4x4",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="car-sport-outline" size={size} color={color} />
           ),
@@ -47,6 +53,7 @@ export default function TabsLayout() {
         name="map"
         options={{
           title: dict.tabs.map,
+          tabBarLabel: dict.tabs.map.split(" ")[0],
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="map-outline" size={size} color={color} />
           ),
@@ -56,6 +63,7 @@ export default function TabsLayout() {
         name="stays"
         options={{
           title: dict.tabs.stays,
+          tabBarLabel: dict.nav.stays.split(" ")[0],
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="bonfire-outline" size={size} color={color} />
           ),
@@ -65,6 +73,7 @@ export default function TabsLayout() {
         name="trips"
         options={{
           title: dict.nav.planner,
+          tabBarLabel: "AI",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="sparkles-outline" size={size} color={color} />
           ),

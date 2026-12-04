@@ -7,3 +7,5 @@ export * from "./stays.ts";
 export * from "./esim.ts";
 export * from "./planner.ts";
 export * from "./winter.ts";
+export * from "./central-asia.ts";
+export * from "./partner.ts";

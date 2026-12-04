@@ -169,7 +169,25 @@ export default async function LocaleLayout({
               <span className="font-bold text-white">{dict.brand.name}</span>
               <span className="ms-2">{dict.brand.tagline}</span>
             </div>
-            <div className="flex items-center gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <Link
+                href={`/${locale}/winter`}
+                className="text-slate-300 transition hover:text-white"
+              >
+                ❄️ {dict.winterPage.filterSki}
+              </Link>
+              <Link
+                href={`/${locale}/central-asia`}
+                className="text-slate-300 transition hover:text-white"
+              >
+                🌍 {dict.centralAsiaPage.filterTajikistan} &amp; KZ
+              </Link>
+              <Link
+                href={`/${locale}/partner`}
+                className="text-emerald-300 transition hover:text-emerald-200"
+              >
+                🚙 {dict.partnerPage.roleDriver} / {dict.partnerPage.roleHost}
+              </Link>
               <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
                 RTL-Ready ({dir.toUpperCase()})
               </span>

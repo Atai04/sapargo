@@ -2,6 +2,7 @@ import { localizeRegion, pickLocalizedField } from "@sapargo/i18n";
 import {
   BORDER_PERMIT_ZONES,
   BRAND_COLORS,
+  CENTRAL_ASIA_ROUTES,
   COMBO_PACKAGES,
   VERIFIED_YURT_CAMPS,
   WINTER_PACKAGES,
@@ -13,7 +14,7 @@ import React, { useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocale } from "@/i18n/LocaleProvider";
 
-type StaysSubTab = "yurts" | "winter" | "combos" | "permits";
+type StaysSubTab = "yurts" | "winter" | "combos" | "permits" | "centralAsia";
 
 const WHATSAPP_NUMBER = "996709391777";
 
@@ -59,6 +60,7 @@ export default function StaysWinterPermitsScreen() {
             { id: "winter", label: `❄️ ${dict.winterPage.filterSki}` },
             { id: "combos", label: `🎁 ${dict.staysPage.tabCombos}` },
             { id: "permits", label: `🛂 ${dict.nav.borderPermit}` },
+            { id: "centralAsia", label: `🌍 Pamir & KZ` },
           ] as const
         ).map((item) => {
           const active = subTab === item.id;
@@ -185,6 +187,48 @@ export default function StaysWinterPermitsScreen() {
                 <Pressable onPress={() => openWhatsApp(title)} style={styles.bookBtn}>
                   <Text style={styles.bookBtnText}>{dict.staysPage.bookNow}</Text>
                 </Pressable>
+              </View>
+            </View>
+          );
+        })}
+
+      {/* TAB 5: CENTRAL ASIA CROSS-BORDER 4x4 (Pamir M41 & Kazakhstan) */}
+      {subTab === "centralAsia" &&
+        CENTRAL_ASIA_ROUTES.map((route) => {
+          const title = pickLocalizedField(route.titleI18n, locale);
+          const perSeat = Math.round(route.fullVehicleUsd / route.maxSeats);
+          return (
+            <View key={route.id} style={styles.card}>
+              <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
+                <Text style={styles.regionText}>
+                  {route.routeCode} • {route.durationDays}D • {route.maxElevationMeters} m
+                </Text>
+                <Text style={styles.ratingText}>
+                  {pickLocalizedField(route.seasonI18n, locale)}
+                </Text>
+              </View>
+              <Text style={[styles.cardTitle, { textAlign }]}>{title}</Text>
+              <Text style={[styles.cardDesc, { textAlign }]}>
+                {pickLocalizedField(route.summaryI18n, locale)}
+              </Text>
+              <Text style={[styles.includeLine, { textAlign, marginTop: 6 }]}>
+                🛂 {pickLocalizedField(route.borderCrossingI18n, locale)}
+              </Text>
+              <View style={[styles.footerRow, { flexDirection: rowDir }]}>
+                <Text style={styles.priceText}>
+                  ${perSeat} <Text style={styles.priceUnit}>/ seat</Text>
+                </Text>
+                <View style={[styles.btnGroup, { flexDirection: rowDir }]}>
+                  <Pressable
+                    onPress={() => void Linking.openURL(build2GisUrl(route.latitude, route.longitude))}
+                    style={styles.dgisBtn}
+                  >
+                    <Text style={styles.dgisText}>📍 2GIS</Text>
+                  </Pressable>
+                  <Pressable onPress={() => openWhatsApp(title)} style={styles.bookBtn}>
+                    <Text style={styles.bookBtnText}>WhatsApp</Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
           );

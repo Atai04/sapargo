@@ -1,9 +1,11 @@
 import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18n";
 import {
   ArrowUpRight,
+  BriefcaseBusiness,
   Car,
   Compass,
   FileCheck2,
+  Globe2,
   Snowflake,
   Sparkles,
   Tent,
@@ -153,6 +155,52 @@ export default async function HomePage({
 
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-sky-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-400/25 transition group-hover:bg-sky-300">
               {dict.winterPage.bookWinter}
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </Link>
+
+          <Link
+            href={`/${locale}/central-asia`}
+            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-teal-400/30 bg-gradient-to-br from-[#0A2F35]/60 via-[#071525]/85 to-[#14B8A6]/15 p-6 text-start transition hover:-translate-y-0.5 hover:border-teal-300/60 sm:p-7"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/35 bg-teal-500/15 px-3 py-1 text-[11px] font-bold text-teal-200">
+                <Globe2 className="h-3.5 w-3.5 text-teal-300" />
+                {dict.centralAsiaPage.badge}
+              </span>
+              <h2 className="mt-3 text-2xl font-black text-white">
+                {dict.centralAsiaPage.title}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {dict.centralAsiaPage.subtitle}
+              </p>
+            </div>
+
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-teal-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-teal-400/25 transition group-hover:bg-teal-300">
+              {dict.centralAsiaPage.filterTajikistan} &amp; {dict.centralAsiaPage.filterKazakhstan}
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </Link>
+
+          <Link
+            href={`/${locale}/partner`}
+            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-emerald-400/30 bg-gradient-to-br from-[#0B2A22]/60 via-[#071525]/85 to-[#10B981]/15 p-6 text-start transition hover:-translate-y-0.5 hover:border-emerald-300/60 sm:p-7"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
+                <BriefcaseBusiness className="h-3.5 w-3.5 text-emerald-300" />
+                {dict.partnerPage.badge}
+              </span>
+              <h2 className="mt-3 text-2xl font-black text-white">
+                {dict.partnerPage.title}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {dict.partnerPage.subtitle}
+              </p>
+            </div>
+
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-400/25 transition group-hover:bg-emerald-300">
+              {dict.partnerPage.roleDriver} / {dict.partnerPage.roleHost}
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </Link>

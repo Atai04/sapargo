@@ -46,6 +46,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "weekly",
         priority: 0.9,
       },
+      {
+        url: `${baseUrl}/${locale}/central-asia`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.9,
+      },
+      {
+        url: `${baseUrl}/${locale}/partner`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.75,
+      },
     );
 
     for (const dest of FEATURED_DESTINATIONS) {

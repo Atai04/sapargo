@@ -1,7 +1,7 @@
 # SaparGo — Kırgızistan Turizm Süper Uygulaması Proje Planı
 
 > **Marka Adı:** **SaparGo** *(Kırgızca "Sapar" = Yolculuk / Türkçe "Sefer" / Arapça "Safar" + Global "Go")*  
-> **Durum:** Faz 1 & Faz 2 %100 Canlıda (`https://sapargo-kg.vercel.app`) — Faz 3'e Hazır  
+> **Durum:** Faz 1, Faz 2 & Faz 3 Yazılım Modülleri %100 Tamamlandı (`https://sapargo-kg.vercel.app` + Expo iOS Mobil Uygulama)  
 > **Konum Avantajı:** Kurucu ekip Kırgızistan'da yerelde (saha, şoför, yurt ve acente anlaşmaları doğrudan yapılabilecek)
 
 ---
@@ -204,4 +204,5 @@ Ortadan yanlış gitmemek için en baştan uygulanması gereken 5 altın kural:
 * [x] **Faz 2 Modül E, F, G + Canlı Harita & 2GIS:** Tamamlandı — Yurt Kampları (CBT), Yerel Deneyimler, Kombo Paketler, ücretsiz Uydu/Topo/Sokak canlı harita ve her noktada tek tık `2GIS'te Aç`
 * [x] **Faz 2 Modül H (%100 Tamamlandı):** Sınır İzni çift seçenek (resmi link + Plus rehberi + SaparGo Concierge), 24/7 AI Seyahat Asistanı + WhatsApp (`+996 709 391 777`) canlı destek, Uygulama & Rota Yorum/Puanlama Sistemi, **6. dil Korece (`ko`)** ve **eSIM / Kırgızistan SIM Rehberi**
 * [x] **Faz 3 — Yapay Zeka Rota Planlayıcı & Kış Turizmi Modülü (Canlıda ✅):** Gün gün AI Kırgızistan rota + bütçe planlayıcı (`/[locale]/planner`) ve Aralık–Mart Kış Kayak & Kaplıca modülü — Karakol Kayak Merkezi, Çunkurçak, Ak-Suu kaplıcaları & Ala-Arça kış turları (`/[locale]/winter`)
-* [ ] **Faz 3 (Sırada):** Expo Mobil Uygulama (`apps/mobile`) son özelliklerle güncelleme & mağaza yayını, Tedarikçi Mobil Ekranı ve Orta Asya Genişlemesi (Kazakistan / Pamir)
+* [x] **Faz 3 — Expo Mobil Uygulama, Tedarikçi Ekranı & Orta Asya Genişlemesi (Tamamlandı ✅):** Expo iOS/Android mobil uygulaması (`apps/mobile` — karanlık alp teması, 6 dil + RTL, Yurtlar, Kış, Pamir/Kazakistan, 2GIS, eSIM, AI Planlayıcı, iPhone Simulator doğrulandı), mobil öncelikli **Tedarikçi Portalı** (`/[locale]/partner` — 4x4 şoför & yurt sahipleri için sipariş onay, 14 günlük takvim, MBank/ELQR Som hakedişi ve Telegram başvuru) ve **Orta Asya Genişlemesi** (`/[locale]/central-asia` — Kazakistan Almatı/Kolsay/Çarın + Tacikistan Oş→Pamir Otoyolu M41 paylaşımlı 4x4)
+* [ ] **Operasyonel / Saha Adımları (Sırada):** Özel domain (`sapargo.kg`), Kırgızistan IP/OSOO + FreedomPay/Stripe canlı ödeme geçişi, Bişkek/Karakol ilk 10–15 4x4 şoför & yurt kampı sözleşmeleri ve App Store / Google Play EAS yayını
