@@ -155,7 +155,18 @@
     "switchToSignUp": "Аккаунтуңуз жокпу? Катталыңыз",
     "switchToSignIn": "Аккаунтуңуз барбы? Кириңиз",
     "signInRequired": "Арызды өз аккаунтуңузга сактоо жана паспорт жүктөө үчүн кириңиз.",
-    "checkEmailHint": "Аккаунт ачылды! Почтаңызды текшериңиз же дароо кириңиз."
+    "checkEmailHint": "Аккаунт ачылды! Почтаңызды текшериңиз же дароо кириңиз.",
+    "continueWithGoogle": "Google аркылуу тез кирүү",
+    "continueWithApple": "Apple / iCloud аркылуу кирүү",
+    "orDivider": "же төмөнкү аркылуу",
+    "tabEmail": "Почта",
+    "tabPhone": "Телефон (SMS)",
+    "phoneLabel": "Телефон номери (өлкө коду менен)",
+    "sendSmsCode": "SMS код жөнөтүү",
+    "otpLabel": "6 орундуу SMS ырастоо коду",
+    "otpSentHint": "Номериңизге 6 орундуу SMS код жөнөттүк. Кирүү үчүн кодду жазыңыз.",
+    "verifyAndSignIn": "Ырастоо жана кирүү",
+    "changePhone": "Номерди өзгөртүү"
   },
   "sprint3": {
     "passportUploadLabel": "Паспорт сүрөтү же PDF (жабык сактагыч)",

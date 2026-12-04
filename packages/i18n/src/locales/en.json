@@ -155,7 +155,18 @@
     "switchToSignUp": "New to SaparGo? Create account",
     "switchToSignIn": "Already have an account? Sign in",
     "signInRequired": "Sign in to save your application securely and upload encrypted passport files.",
-    "checkEmailHint": "Account created! Check your email if confirmation is enabled, or sign in right away."
+    "checkEmailHint": "Account created! Check your email if confirmation is enabled, or sign in right away.",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple / iCloud",
+    "orDivider": "or continue with",
+    "tabEmail": "Email",
+    "tabPhone": "Phone (SMS)",
+    "phoneLabel": "Phone Number (with country code)",
+    "sendSmsCode": "Send SMS Code",
+    "otpLabel": "6-Digit SMS Verification Code",
+    "otpSentHint": "We sent a 6-digit code via SMS. Paste it below to sign in.",
+    "verifyAndSignIn": "Verify & Sign In",
+    "changePhone": "Change number"
   },
   "sprint3": {
     "passportUploadLabel": "Passport Photo / Scan (Private Encrypted Bucket)",

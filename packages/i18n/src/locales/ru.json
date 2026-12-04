@@ -155,7 +155,18 @@
     "switchToSignUp": "Впервые здесь? Зарегистрироваться",
     "switchToSignIn": "Уже есть аккаунт? Войти",
     "signInRequired": "Войдите в аккаунт, чтобы сохранить заявку в базе и загрузить фото паспорта.",
-    "checkEmailHint": "Аккаунт создан! Проверьте почту для подтверждения или войдите сразу."
+    "checkEmailHint": "Аккаунт создан! Проверьте почту для подтверждения или войдите сразу.",
+    "continueWithGoogle": "Войти через Google",
+    "continueWithApple": "Войти через Apple / iCloud",
+    "orDivider": "или войдите с помощью",
+    "tabEmail": "Email",
+    "tabPhone": "Телефон (SMS)",
+    "phoneLabel": "Номер телефона (с кодом страны)",
+    "sendSmsCode": "Отправить SMS-код",
+    "otpLabel": "6-значный код из SMS",
+    "otpSentHint": "Мы отправили 6-значный код по SMS. Вставьте его ниже для входа.",
+    "verifyAndSignIn": "Подтвердить и войти",
+    "changePhone": "Изменить номер"
   },
   "sprint3": {
     "passportUploadLabel": "Фото или скан паспорта (закрытое хранилище)",

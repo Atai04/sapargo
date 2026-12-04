@@ -155,7 +155,18 @@
     "switchToSignUp": "Hesabın yok mu? Hemen oluştur",
     "switchToSignIn": "Zaten hesabın var mı? Giriş yap",
     "signInRequired": "Başvuruyu hesabına güvenle kaydetmek ve şifreli pasaport yüklemek için giriş yap.",
-    "checkEmailHint": "Hesabın oluşturuldu! E-posta onayı açıksa kutunu kontrol edebilir veya hemen giriş yapabilirsin."
+    "checkEmailHint": "Hesabın oluşturuldu! E-posta onayı açıksa kutunu kontrol edebilir veya hemen giriş yapabilirsin.",
+    "continueWithGoogle": "Google ile Hızlı Giriş",
+    "continueWithApple": "Apple / iCloud ile Giriş",
+    "orDivider": "veya şununla devam et",
+    "tabEmail": "E-posta",
+    "tabPhone": "Telefon (SMS)",
+    "phoneLabel": "Telefon Numarası (ülke koduyla)",
+    "sendSmsCode": "SMS Kodu Gönder",
+    "otpLabel": "6 Haneli SMS Doğrulama Kodu",
+    "otpSentHint": "Telefonuna 6 haneli doğrulama kodu gönderdik. Kodu yapıştırıp giriş yap.",
+    "verifyAndSignIn": "Kodu Doğrula ve Giriş Yap",
+    "changePhone": "Numarayı değiştir"
   },
   "sprint3": {
     "passportUploadLabel": "Pasaport Fotoğrafı / PDF (Özel Şifreli Alan)",

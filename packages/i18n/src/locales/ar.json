@@ -155,7 +155,18 @@
     "switchToSignUp": "جديد في SaparGo؟ أنشئ حساباً",
     "switchToSignIn": "لديك حساب بالفعل؟ سجّل الدخول",
     "signInRequired": "سجّل الدخول لحفظ الطلب في حسابك بأمان ورفع صورة جواز السفر المشفّرة.",
-    "checkEmailHint": "تم إنشاء الحساب! تحقق من بريدك الإلكتروني أو سجّل الدخول مباشرة."
+    "checkEmailHint": "تم إنشاء الحساب! تحقق من بريدك الإلكتروني أو سجّل الدخول مباشرة.",
+    "continueWithGoogle": "المتابعة عبر Google",
+    "continueWithApple": "المتابعة عبر Apple / iCloud",
+    "orDivider": "أو المتابعة عبر",
+    "tabEmail": "البريد الإلكتروني",
+    "tabPhone": "الهاتف (SMS)",
+    "phoneLabel": "رقم الهاتف (مع رمز الدولة)",
+    "sendSmsCode": "إرسال رمز SMS",
+    "otpLabel": "رمز التحقق المكون من 6 أرقام",
+    "otpSentHint": "أرسلنا رمز تحقق عبر رسالة نصية. الصقه أدناه لتسجيل الدخول.",
+    "verifyAndSignIn": "تحقق وسجّل الدخول",
+    "changePhone": "تغيير الرقم"
   },
   "sprint3": {
     "passportUploadLabel": "صورة جواز السفر / PDF (تخزين خاص مشفر)",

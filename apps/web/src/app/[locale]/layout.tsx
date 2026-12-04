@@ -52,7 +52,7 @@ export default async function LocaleLayout({
             </Link>
 
             {/* Unified Single-Line Desktop Navigation Capsule */}
-            <nav className="hidden h-9 items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.06] p-1 backdrop-blur-xl xl:flex">
+            <nav className="hidden h-9 items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.06] p-1 backdrop-blur-xl lg:flex">
               <Link
                 href={`/${locale}#destinations`}
                 className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
@@ -98,8 +98,8 @@ export default async function LocaleLayout({
             </div>
           </div>
 
-          {/* Uniform Single-Line Scrollable Navigation Strip for Laptop/Tablet/Mobile */}
-          <nav className="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2 text-xs font-semibold text-slate-200 xl:hidden">
+          {/* Uniform Single-Line Scrollable Navigation Strip for Tablet/Mobile */}
+          <nav className="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2 text-xs font-semibold text-slate-200 lg:hidden">
             <Link
               href={`/${locale}#destinations`}
               className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
