@@ -98,10 +98,9 @@ Kırgızistan'da ana turizm sezonu **Mayıs – Eylül** arasındadır. Bu takvi
   * Offline indirilebilir vektör harita & GPX yürüyüş rotaları (kamp yerleri, su kaynakları, 4x4 yol uyarıları)
   * "Adil Fiyat Rehberi" (Bişkek havalimanı taksi, marshrutka, at kiralama ortalama som fiyatları)
   * Offline sesli/yazılı Kırgızca & Rusça temel iletişim kartları
-* **Modül B — Tek Tıkla Sınır İzni (Border Permit):**
-  * Bölge seçimi (Kel-Suu / Naryn, Karakol / Engilçek, Batken vb.)
-  * Tarih aralığı + pasaport fotoğrafı yükleme (şifreli saklama)
-  * Online ödeme + durum takibi (`Başvuruldu` → `İşlemde` → `Onaylandı / PDF İndir`)
+* **Modül B — Çift Seçenekli Şeffaf Sınır İzni (Border Permit):**
+  * **Seçenek 1 — Resmi Portaldan Kendin Başvur (Ücretsiz Rehber):** Kırgızistan'ın resmi devlet/e-hizmet sınır izni portalının doğrudan linki + adım adım nasıl alınacağına dair açık rehber *(turistte maksimum güven oluşturur)*
+  * **Seçenek 2 — SaparGo Concierge / Plus ile Biz Halledelim:** Zamanı olmayan veya süreçle uğraşmak istemeyenler (ve **Plus** üyeler) için 2 dakikada pasaport yükleme (şifreli saklama), online ödeme ve durum takibi (`Başvuruldu` → `İşlemde` → `Onaylandı / PDF İndir`)
 * **Modül C — Ortak 4x4 & Araç Paylaşımı (Ride-Share):**
   * Popüler güzergâhlarda hazır seferler ve kalan koltuk sayısı
   * **"Grup Başlat" özelliği:** Turist tarih ve rota seçer, kendi koltuğu için kapora öder; diğer turistler aynı araca katılınca kişi başı fiyat düşer
@@ -110,22 +109,28 @@ Kırgızistan'da ana turizm sezonu **Mayıs – Eylül** arasındadır. Bu takvi
 * **Modül D — SEO Odaklı Web Sitesi + Admin Paneli:**
   * Turistlerin Google'da *"Kyrgyzstan border permit"*, *"shared 4x4 Son-Kul"*, *"Kel-Suu tour"* aramalarında doğrudan seni bulması için hızlı web sayfaları + mobil uygulamaya yönlendirme
 
-### Faz 2: Yurt Kampları, Deneyimler ve Kombo Paketler *(4–6 Hafta)*
-*Amaç: Turist başına harcamayı (sepet tutarını) 2–3 katına çıkarmak.*
+### Faz 2: Yurt Kampları, Deneyimler, Canlı Destek ve Güven Sistemi *(4–6 Hafta)*
+*Amaç: Turist başına harcamayı (sepet tutarını) 2–3 katına çıkarmak ve turistlerin her konuda yanında olan tam güven platformuna dönüşmek.*
 
-* **Modül E — Yurt Kampları & Köy Evleri (CBT):**
+* **Modül E — Yurt Kampları & Köy Evleri (CBT) + Canlı Harita / 2GIS:** *(Canlıda ✅)*
   * İlk aşamada en yüksek talep gören 3 bölge: **Son-Köl, Kel-Suu, Issık-Göl Güney (Bokonbayevo / Karakol)**
-  * 25–40 doğrulanmış yurt kampı (gerçek fotoğraflar, yemek dahil/hariç, tuvalet/duş/elektrik bilgisi — turistler bunu çok sorar!)
-  * Telegram/WhatsApp botu ile anlık müsaitlik onayı
-* **Modül F — Yerel Deneyimler:**
+  * Doğrulanmış yurt kampları (gerçek fotoğraflar, yemek dahil/hariç, tuvalet/sıcak su/soba/elektrik bilgileri dürüstçe listeli)
+  * Canlı yakınlaştırılabilir **Uydu / Dağ Topo / Sokak Haritası** + her yurt ve rotada tek tık **`2GIS'te Aç`** (`2gis.kg`) yol tarifi
+  * Telegram Botu (`@sapargokg_bot`) ile anlık müsaitlik onayı
+* **Modül F — Yerel Deneyimler:** *(Canlıda ✅)*
   * At turları (1 günlük / çok günlük + yerel rehber)
   * Kartal avı gösterisi (Bokonbayevo), geleneksel keçe (Şırdak) atölyesi, yerel ailede akşam yemeği
-* **Modül G — Kombo Paketler (En Yüksek Kâr):**
+* **Modül G — Kombo Paketler (En Yüksek Kâr):** *(Canlıda ✅)*
   * Örn: *"3 Günlük Kel-Suu Paketi = Sınır İzni + Paylaşımlı 4x4 + 2 Gece Yurt + Yemekler"*
-* **Modül H — Genişleme:**
-  * **Arapça (RTL)** ve **Korece** dil desteği
+* **Modül H — 24/7 AI Canlı Destek, Yorum/Puanlama & Genişleme:** *(Sırada 🚧)*
+  * **Sınır İzni Çift Seçenek & Plus Rehberi:** Resmi başvuru linki + adım adım kendi kendine alma rehberi + SaparGo Plus / Concierge hızlı başvuru seçeneği
+  * **24/7 Canlı Destek & SaparGo AI Seyahat Asistanı (Chatbot):**
+    * Her sayfada 7/24 erişilebilir çok dilli AI sohbet asistanı (yol durumu, sınır izni, adil fiyat, 4x4, yurt seçimi, acil durum 112)
+    * **İnsana Aktarım (Escalation):** Turist doğrudan ekibimizle görüşmek istediğinde tek tıkla **WhatsApp** numarasına veya **Telegram** hattına (`@sapargokg_bot`) bağlanma
+  * **Kullanıcı Yorumları ve Puanlama Sistemi (Reviews & Ratings):**
+    * Giriş yapan kullanıcıların hem **SaparGo uygulamasını**, hem **gittikleri yerleri (Kel-Suu, Son-Köl vb.)**, hem de **yurt kampları ve 4x4 şoförlerini** 1–5 yıldızla puanlayıp yorum yazabilmesi (Supabase `reviews` tablosu + RLS + Admin moderasyon)
+  * **Korece (`ko`)** dil desteği *(Arapça RTL tamamlandı ✅)*
   * Uygulama içi **eSIM** satışı (affiliate/API)
-  * Gerçek rezervasyon yapanların puan ve yorum sistemi
 
 ### Faz 3: Ölçeklenme, Kış Sezonu ve Orta Asya Genişlemesi *(Sezon Sonrası)*
 * **Kış Turizmi Modülü (Aralık – Mart):** Karakol Kayak Merkezi transferleri, kaplıcalar, Bişkek–Çunkurçak–Ala-Arça kış turları *(geliri 12 aya yaymak için)*
@@ -195,4 +200,6 @@ Ortadan yanlış gitmemek için en baştan uygulanması gereken 5 altın kural:
 * [x] **Ödeme Stratejisi:** Sağlayıcıdan bağımsız güvenli Adapter (Fiziksel hizmetler: FreedomPay / Stripe 3DS; Dijital Pro Kit: RevenueCat IAP)
 * [x] **Uygulama Adı:** **SaparGo**
 * [x] **Mimari & Ekran Akışları:** [ARCHITECTURE.md](./ARCHITECTURE.md) içinde oluşturuldu
-* [x] **Faz 1 MVP Kodlama (Sprint 1–4):** Tamamlandı — Monorepo, 5 dil + RTL, 12 rota (24 gerçek fotoğraf), 3D Glassmorphism web vitrin, Offline Harita & GPX Kiti, Supabase Auth + şifreli pasaportlu Sınır İzni, atomik Ortak 4x4 + Telegram Bot webhook, 5 sekmeli Operasyon Admin Paneli, SEO (`sitemap.xml`, `robots.txt`, `hreflang`) ve Expo mobil uygulama
+* [x] **Faz 1 MVP Kodlama & Canlı Aktivasyon:** Tamamlandı — `https://sapargo-kg.vercel.app`, 5 dil + RTL, 12 rota (24 gerçek fotoğraf), ElevenLabs `eleven_v3` 20 stüdyo MP3 sesli kart, rol kilitli Admin + gerçek Gmail kullanıcı sayacı, canlı Telegram Bot (`@sapargokg_bot`)
+* [x] **Faz 2 Modül E, F, G + Canlı Harita & 2GIS:** Tamamlandı — Yurt Kampları (CBT), Yerel Deneyimler, Kombo Paketler, ücretsiz Uydu/Topo/Sokak canlı harita ve her noktada tek tık `2GIS'te Aç`
+* [ ] **Faz 2 Modül H (Sıradaki Sprint):** Sınır İzni çift seçenek (resmi link + adım adım Plus rehberi + SaparGo Concierge), 24/7 AI Seyahat Asistanı → WhatsApp / Telegram canlı destek, Uygulama & Mekan Yorum/Puanlama Sistemi, Korece (`ko`) & eSIM
