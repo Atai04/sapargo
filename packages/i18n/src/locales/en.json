@@ -12,7 +12,8 @@
   },
   "nav": {
     "destinations": "Destinations",
-    "offlineKit": "Offline Map & Kit",
+    "phrases": "Phrases",
+    "offlineKit": "Offline Map",
     "borderPermit": "Border Permit",
     "shared4x4": "Shared 4x4",
     "stays": "Yurts & Combos",
@@ -216,5 +217,45 @@
     "guests": "Guests",
     "sendHostRequest": "Reserve & Notify Host (Telegram)",
     "hostNotified": "Availability request sent to host via SaparGo Telegram Bot!"
+  },
+  "permitDual": {
+    "modeConcierge": "SaparGo Concierge (We Handle It)",
+    "modeDiy": "Apply Yourself (Official Portal + Guide)",
+    "diyTitle": "Apply Directly via Official Portal (Free Guide)",
+    "diySubtitle": "Prefer to handle the paperwork yourself? Use the official Kyrgyzstan government portals below, or switch to SaparGo Concierge if you want us to submit & track everything in 2 minutes.",
+    "officialPortalBtn": "Open Official Portal (Tunduk / e-Gov)",
+    "evisaPortalBtn": "Kyrgyzstan e-Visa Portal",
+    "plusBadge": "SaparGo Plus Guide",
+    "step1Title": "1. Check Required Zones",
+    "step1Desc": "Permits are mandatory for Kel-Suu (Naryn), Engilchek / Khan Tengri (Karakol), Lenin Peak (Osh), and Karavshin (Batken). Not needed for Son-Köl, Ala-Köl, or Issyk-Kul.",
+    "step2Title": "2. Prepare Documents",
+    "step2Desc": "Clear color scan of your passport photo page, exact entry/exit dates, and region name. Processing takes 5–10 working days.",
+    "step3Title": "3. Print Physical Copy",
+    "step3Desc": "Military border checkpoints in Kok-Kiya and Karakol require a printed paper copy plus your original passport (zero signal at checkpoints).",
+    "plusTip": "Plus Tip: Need urgent processing or don't have a local Kyrgyzstan agency sponsor? Switch to SaparGo Concierge or message our 24/7 WhatsApp support."
+  },
+  "support": {
+    "buttonLabel": "24/7 AI Help",
+    "title": "SaparGo 24/7 Travel Assistant",
+    "subtitle": "Instant AI answers on roads, permits, prices & 4x4 • Live WhatsApp escalation",
+    "welcome": "Hello! I'm your 24/7 SaparGo Kyrgyzstan assistant. Ask me about Border Permits, 4x4 rides, yurt camps, fair taxi prices, or tap WhatsApp below to talk directly with our team.",
+    "placeholder": "Ask about Kel-Suu, permits, 4x4, yurts...",
+    "whatsappCta": "Chat on WhatsApp (Human Support)",
+    "quickPermit": "Border Permit?",
+    "quick4x4": "Shared 4x4 prices",
+    "quickYurts": "Best yurt camps",
+    "quickPrices": "Fair taxi prices"
+  },
+  "reviews": {
+    "appTitle": "Traveler Reviews & App Ratings",
+    "placeTitle": "Traveler Reviews for This Route",
+    "subtitle": "Honest ratings from signed-in travelers who explored Kyrgyzstan with SaparGo.",
+    "writeReview": "Write a Review",
+    "yourRating": "Your Rating",
+    "placeholder": "Share your experience, road tips, or feedback...",
+    "submit": "Publish Review",
+    "signInToReview": "Sign in to rate and leave a review",
+    "thankYou": "Thank you! Your review has been published.",
+    "verifiedUser": "Verified Traveler"
   }
 }

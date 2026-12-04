@@ -312,6 +312,31 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["site_visits"]["Insert"]>;
         Relationships: [];
       };
+      reviews: {
+        Row: {
+          id: string;
+          user_id: string;
+          target_type: "app" | "destination" | "stay" | "driver";
+          target_slug: string;
+          rating: number;
+          comment: string;
+          author_name: string;
+          locale: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          target_type: "app" | "destination" | "stay" | "driver";
+          target_slug: string;
+          rating: number;
+          comment: string;
+          author_name?: string;
+          locale?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["reviews"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

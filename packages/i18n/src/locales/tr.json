@@ -12,7 +12,8 @@
   },
   "nav": {
     "destinations": "Rotalar",
-    "offlineKit": "Offline Harita & Kit",
+    "phrases": "Sesli Kartlar",
+    "offlineKit": "Harita & Kit",
     "borderPermit": "Sınır İzni",
     "shared4x4": "Ortak 4x4",
     "stays": "Yurt & Turlar",
@@ -216,5 +217,45 @@
     "guests": "Kişi",
     "sendHostRequest": "Ayırt ve Ev Sahibine Telegram Gönder",
     "hostNotified": "Müsaitlik talebi SaparGo Telegram Botu ile ev sahibine iletildi!"
+  },
+  "permitDual": {
+    "modeConcierge": "SaparGo ile Hızlı Al (Biz Halledelim)",
+    "modeDiy": "Kendin Başvur (Resmi Site + Rehber)",
+    "diyTitle": "Resmi Portaldan Kendin Başvur (Ücretsiz Rehber)",
+    "diySubtitle": "İstersen aşağıdaki resmi Kırgızistan devlet portallarından kendin başvurabilir, istersen hiç uğraşmadan 2 dakikada SaparGo ekibimize devredebilirsin.",
+    "officialPortalBtn": "Resmi Devlet Portalı (Tunduk / e-Gov)",
+    "evisaPortalBtn": "Kırgızistan e-Visa Portalı",
+    "plusBadge": "SaparGo Plus Rehberi",
+    "step1Title": "1. Hangi Bölgeler İzin İster?",
+    "step1Desc": "Kel-Suu (Narın), Engilçek / Han Tengri (Karakol), Lenin Zirvesi (Oş) ve Karavşin (Batken) için zorunludur. Son-Köl, Ala-Köl ve Issık-Göl için gerekmez.",
+    "step2Title": "2. Belgeleri Hazırla",
+    "step2Desc": "Net pasaport fotoğrafı, kesin giriş/çıkış tarihleri ve bölge adı gerekir. Onay süresi 5–10 iş günüdür.",
+    "step3Title": "3. Kağıt Çıktısını Yanına Al",
+    "step3Desc": "Kök-Kıya ve Karakol askeri kontrol noktalarında internet çekmez; ıslak/kağıt çıktı + orijinal pasaport şarttır.",
+    "plusTip": "Plus İpucu: Acil izin gerekiyorsa veya yerel davet/acente bulamıyorsan SaparGo Hızlı Başvuru'yu seç ya da 24/7 WhatsApp desteğimize yaz."
+  },
+  "support": {
+    "buttonLabel": "24/7 Canlı Destek",
+    "title": "SaparGo 24/7 AI Asistan",
+    "subtitle": "Rota, sınır izni, 4x4 ve fiyatlara anında AI yanıtı • Canlı WhatsApp",
+    "welcome": "Merhaba! Ben SaparGo 24/7 Kırgızistan seyahat asistanınım. Sınır izni, 4x4, yurt kampları veya adil fiyatlar hakkında sorabilir, ya da doğrudan bizimle konuşmak için WhatsApp butonuna basabilirsin.",
+    "placeholder": "Kel-Suu, sınır izni, 4x4 veya yurt sor...",
+    "whatsappCta": "WhatsApp ile Bize Ulaş (Canlı)",
+    "quickPermit": "Sınır izni nasıl alınır?",
+    "quick4x4": "Ortak 4x4 fiyatları",
+    "quickYurts": "En iyi yurt kampları",
+    "quickPrices": "Adil taksi fiyatları"
+  },
+  "reviews": {
+    "appTitle": "Kullanıcı Yorumları ve Puanlar",
+    "placeTitle": "Bu Rota Hakkında Gezgin Yorumları",
+    "subtitle": "SaparGo ile Kırgızistan'ı gezen gerçek kullanıcıların dürüst puan ve deneyimleri.",
+    "writeReview": "Yorum & Puan Ekle",
+    "yourRating": "Puanın",
+    "placeholder": "Deneyimini, yol durumunu veya tavsiyeni paylaş...",
+    "submit": "Yorumu Yayınla",
+    "signInToReview": "Puan vermek ve yorum yazmak için giriş yap",
+    "thankYou": "Teşekkürler! Yorumun yayınlandı.",
+    "verifiedUser": "Doğrulanmış Gezgin"
   }
 }

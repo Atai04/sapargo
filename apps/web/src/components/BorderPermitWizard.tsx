@@ -14,12 +14,16 @@ import {
 } from "@sapargo/shared";
 import {
   ArrowRight,
+  BookOpen,
   Calendar,
   CheckCircle2,
   CreditCard,
+  ExternalLink,
   FileCheck2,
   Lock,
   LogIn,
+  MessageCircle,
+  Sparkles,
   Upload,
   Users,
 } from "lucide-react";
@@ -49,6 +53,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
   const dict = getDictionary(locale);
   const { user, openAuthModal } = useAuth();
 
+  const [permitMode, setPermitMode] = useState<"concierge" | "diy">("concierge");
   const [selectedCode, setSelectedCode] = useState<BorderPermitZoneCode>("NARYN_KELSUU");
   const [travelersCount, setTravelersCount] = useState(2);
   const [entryDate, setEntryDate] = useState("2026-07-15");
@@ -240,6 +245,124 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
           {dict.permit.subtitle}
         </p>
 
+        {/* Dual Option Mode Switcher: SaparGo Concierge vs. Official DIY Portal + Plus Guide */}
+        <div className="mt-6 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-white/15 bg-white/[0.06] p-1.5 backdrop-blur-xl sm:rounded-full">
+          <button
+            type="button"
+            onClick={() => setPermitMode("concierge")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+              permitMode === "concierge"
+                ? "bg-brand-accent text-white shadow-md shadow-brand-accent/30"
+                : "text-slate-200 hover:bg-white/10"
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {dict.permitDual.modeConcierge}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPermitMode("diy")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+              permitMode === "diy"
+                ? "bg-teal-500 text-slate-950 shadow-md shadow-teal-500/30"
+                : "text-slate-200 hover:bg-white/10"
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            {dict.permitDual.modeDiy}
+          </button>
+        </div>
+
+        {permitMode === "diy" ? (
+          <div className="mt-8 space-y-6">
+            <div className="glass-panel rounded-[28px] p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/35 bg-teal-500/15 px-3 py-1 text-xs font-bold text-teal-200">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {dict.permitDual.plusBadge}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href="https://portal.tunduk.kg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md transition hover:bg-emerald-400"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {dict.permitDual.officialPortalBtn}
+                  </a>
+                  <a
+                    href="https://www.evisa.e-gov.kg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 text-teal-300" />
+                    {dict.permitDual.evisaPortalBtn}
+                  </a>
+                </div>
+              </div>
+
+              <h2 className="mt-4 text-2xl font-black text-white">
+                {dict.permitDual.diyTitle}
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">
+                {dict.permitDual.diySubtitle}
+              </p>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-3">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                  <h3 className="text-sm font-extrabold text-teal-200">
+                    {dict.permitDual.step1Title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                    {dict.permitDual.step1Desc}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                  <h3 className="text-sm font-extrabold text-orange-200">
+                    {dict.permitDual.step2Title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                    {dict.permitDual.step2Desc}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                  <h3 className="text-sm font-extrabold text-emerald-200">
+                    {dict.permitDual.step3Title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                    {dict.permitDual.step3Desc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-orange-400/30 bg-orange-500/10 p-5 sm:flex-row sm:items-center">
+                <p className="text-xs leading-relaxed text-orange-100">
+                  {dict.permitDual.plusTip}
+                </p>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPermitMode("concierge")}
+                    className="rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-white hover:bg-brand-accent-dark"
+                  >
+                    {dict.permitDual.modeConcierge}
+                  </button>
+                  <a
+                    href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "90538416622"}?text=${encodeURIComponent("SaparGo Border Permit Help")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
           {/* Left: Clickable Border Zones */}
           <div className="space-y-3 lg:col-span-6">
@@ -534,6 +657,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
             )}
           </div>
         </div>
+        )}
 
         <div className="mt-8 flex items-center gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 text-xs text-emerald-200 backdrop-blur-xl">
           <Lock className="h-4 w-4 shrink-0" />

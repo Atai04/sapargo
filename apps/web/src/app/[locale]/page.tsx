@@ -3,6 +3,7 @@ import { Car, Compass, FileCheck2, Tent } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeAudioPhrasesSection } from "@/components/HomeAudioPhrasesSection";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { SpatialGlassShowcase } from "@/components/SpatialGlassShowcase";
 import { SpatialHeroExplorer } from "@/components/SpatialHeroExplorer";
 import { loadDestinations } from "@/lib/destinations";
@@ -35,7 +36,7 @@ export default async function HomePage({
       <SpatialGlassShowcase locale={locale} destinations={destinations} />
 
       {/* 4. Four-Module Conversion Funnel (Frosted Glass Cards) */}
-      <section className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href={`/${locale}/offline-kit`}
@@ -98,6 +99,9 @@ export default async function HomePage({
           </Link>
         </div>
       </section>
+
+      {/* 5. Verified Traveler Reviews & App Ratings */}
+      <ReviewsSection locale={locale} targetType="app" targetSlug="sapargo-app" />
     </div>
   );
 }

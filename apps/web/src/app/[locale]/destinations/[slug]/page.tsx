@@ -25,6 +25,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DownloadGpxButton } from "@/components/DownloadGpxButton";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { loadDestinations } from "@/lib/destinations";
 
 export async function generateMetadata({
@@ -257,6 +258,13 @@ export default async function DestinationDetailPage({
           </div>
         </div>
       </section>
+
+      {/* Traveler Reviews & Ratings for this Destination */}
+      <ReviewsSection
+        locale={locale}
+        targetType="destination"
+        targetSlug={destination.slug}
+      />
     </div>
   );
 }
