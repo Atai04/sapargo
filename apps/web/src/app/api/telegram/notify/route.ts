@@ -24,7 +24,10 @@ export async function POST(request: Request) {
     }
 
     const result = await sendDriverOrderNotification(
-      parsed.data,
+      {
+        ...parsed.data,
+        driverChatId: parsed.data.driverChatId ?? process.env.TELEGRAM_ADMIN_CHAT_ID,
+      },
       process.env.TELEGRAM_BOT_TOKEN,
     );
 

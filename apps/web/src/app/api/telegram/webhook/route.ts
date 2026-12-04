@@ -2,6 +2,10 @@ import { createSaparGoClient, parseDriverCallbackData } from "@sapargo/db";
 import { NextResponse } from "next/server";
 
 interface TelegramUpdate {
+  message?: {
+    text?: string;
+    chat?: { id: number; first_name?: string; username?: string };
+  };
   callback_query?: {
     id: string;
     data?: string;
@@ -29,6 +33,36 @@ export async function POST(request: Request) {
     update = (await request.json()) as TelegramUpdate;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Handle /start so drivers, yurt hosts, and admins can get their Telegram Chat ID in 1 tap
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  if (update.message?.chat?.id && update.message.text?.startsWith("/start")) {
+    const chatId = update.message.chat.id;
+    const firstName = update.message.chat.first_name ?? "Достум";
+    if (botToken) {
+      const welcome = [
+        `🏔 <b>Саламатсызбы, ${firstName}! SaparGo Bot иштеп жатат ✅</b>`,
+        `Привет! Бот SaparGo активен.`,
+        ``,
+        `🆔 <b>Сиздин Telegram Chat ID / Ваш Chat ID:</b> <code>${chatId}</code>`,
+        ``,
+        `Бул номерди SaparGo администраторуна жөнөтүңүз — жаңы 4x4 жана боз үй буйрутмалары түз ушул жерге келет.`,
+        `Отправьте этот номер администратору SaparGo, чтобы получать заказы 4x4 и юрт напрямую сюда.`,
+      ].join("\n");
+
+      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: welcome,
+          parse_mode: "HTML",
+        }),
+      }).catch(() => undefined);
+    }
+
+    return NextResponse.json({ ok: true, handled: "start", chatId });
   }
 
   const callback = update.callback_query;
@@ -65,7 +99,6 @@ export async function POST(request: Request) {
   }
 
   // Acknowledge Telegram callback button press so spinner stops on driver's phone
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (botToken) {
     const answerText =
       parsed.action === "accept"

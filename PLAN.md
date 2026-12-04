@@ -1,7 +1,7 @@
 # SaparGo — Kırgızistan Turizm Süper Uygulaması Proje Planı
 
 > **Marka Adı:** **SaparGo** *(Kırgızca "Sapar" = Yolculuk / Türkçe "Sefer" / Arapça "Safar" + Global "Go")*  
-> **Durum:** Mimari & Tasarım Onayı (Faz 0)  
+> **Durum:** Faz 1 MVP Canlıda (`https://sapargo-kg.vercel.app`) — Canlı Aktivasyon & Faz 2 Hazırlık  
 > **Konum Avantajı:** Kurucu ekip Kırgızistan'da yerelde (saha, şoför, yurt ve acente anlaşmaları doğrudan yapılabilecek)
 
 ---
@@ -81,14 +81,14 @@ Uygulama en başından itibaren **çok dilli (multilingual)** ve **RTL (sağdan 
 Kırgızistan'da ana turizm sezonu **Mayıs – Eylül** arasındadır. Bu takvim, yüksek sezona eksiksiz ve test edilmiş bir ürünle girmek için kurgulanmıştır.
 
 ### Faz 0: Hazırlık, Kararlar ve Saha Temeli *(2 Hafta)*
-* [ ] Uygulama adı, logo, renk paleti ve domain alımı
-* [ ] Teknik yığının (Tech Stack) ve ödeme altyapısının kesinleştirilmesi
+* [x] Uygulama adı, logo, renk paleti ve ilk canlı yayın (`sapargo-kg.vercel.app` — özel domain `sapargo.kg` sırada)
+* [x] Teknik yığının (Tech Stack) ve ödeme altyapısının kesinleştirilmesi
 * [ ] Hukuki/finansal yapı (Kırgızistan'da IP/OSOO, ödeme sağlayıcı başvurusu)
 * [ ] **Saha Anlaşmaları (İlk Çekirdek Ağ):**
   * Bişkek'te 1–2 güvenilir **Sınır İzni** acentesi (fiyat + teslim süresi anlaşması)
   * Bişkek ve Karakol'da **10–15 doğrulanmış 4x4 şoförü** (Delica / Prado / Sequoia / UAZ)
   * Pilot bölgelerde **10–15 kaliteli yurt kampı** ile ön görüşme
-* [ ] Proje reposu, veritabanı şeması ve çok dilli + RTL temel iskeletin kurulması
+* [x] Proje reposu, veritabanı şeması ve çok dilli + RTL temel iskeletin kurulması
 
 ### Faz 1: Çekirdek MVP — İlk Kullanıcı ve İlk Gelir *(5–6 Hafta)*
 *Amaç: En az operasyon yüküyle hızla yayına çıkıp gerçek turistlerden ilk ödemeleri almak.*
