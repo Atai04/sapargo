@@ -2,26 +2,35 @@
   "expo": {
     "name": "SaparGo",
     "slug": "sapargo",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "scheme": "sapargo",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "splash": {
-      "backgroundColor": "#0F4C5C"
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#060d18"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "kg.sapargo.app",
+      "buildNumber": "1",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en",
-        "CFBundleLocalizations": ["en", "ru", "tr", "ky", "ar", "ko"]
+        "CFBundleLocalizations": ["en", "ru", "tr", "ky", "ar", "ko"],
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "SaparGo uses your location to show nearby Kyrgyzstan routes, yurt camps, and offline trail guidance.",
+        "NSCameraUsageDescription": "SaparGo uses your camera only if you choose to photograph your passport for official Kyrgyzstan Border Permit processing.",
+        "NSPhotoLibraryUsageDescription": "SaparGo accesses your photo library only when you select a passport scan for official Kyrgyzstan Border Permit processing."
       }
     },
     "android": {
       "package": "kg.sapargo.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0F4C5C"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#060d18"
       }
     },
     "plugins": ["expo-router", "expo-localization"],
@@ -29,7 +38,8 @@
       "typedRoutes": true
     },
     "extra": {
-      "supportsRTL": true
+      "supportsRTL": true,
+      "privacyPolicyUrl": "https://sapargo-kg.vercel.app/en/legal"
     }
   }
 }

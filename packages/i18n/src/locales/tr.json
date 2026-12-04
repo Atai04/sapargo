@@ -378,5 +378,19 @@
     "regionPlaceholder": "Bölge (Bişkek, Karakol, Narın, Oş...)",
     "applyBtn": "Tedarikçi Başvurusu Gönder (Telegram)",
     "applySuccess": "Başvurunuz alındı! Bişkek ekibimiz WhatsApp/Telegram üzerinden sizinle iletişime geçecek."
+  },
+  "legalPage": {
+    "linkLabel": "Gizlilik & Koşullar",
+    "badge": "App Store, Google Play & KVKK / GDPR Uyumlu",
+    "title": "Gizlilik Politikası, Kullanım Koşulları & Dağ İade Politikası",
+    "updated": "Son Güncelleme: Aralık 2026 • Bişkek, Kırgızistan",
+    "privacyTitle": "1. Gizlilik Politikası & 14 Günde Otomatik Pasaport Silme",
+    "privacyBody": "SaparGo yalnızca rezervasyonunuzu gerçekleştirmek için gereken asgari bilgileri (e-posta/ad ve seyahat tarihleri) toplar. Resmi Kırgızistan Sınır İzni için SaparGo Concierge kullandığınızda pasaport görüntünüz şifreli özel depoda (RLS) saklanır ve izin onaylandıktan 14 gün sonra kalıcı olarak otomatik silinir.",
+    "refundTitle": "2. Yüksek Rakım Hava Durumu & Yol Kapanması İade Politikası",
+    "refundBody": "Son-Köl ve Kel-Suu gibi 3.000–4.655 m geçitlerde ani kar veya yol kapanması yaşanabilir. Yolun kapalı olduğu teyit edildiğinde şu 3 haktan birini seçebilirsiniz: (a) ücretsiz tarih erteleme, (b) eşit değerde açık bir rotaya anında geçiş veya (c) %15 online kapora tutarının %100 iadesi.",
+    "paymentTitle": "3. Şeffaf %15 Kapora & Yerinde Kalan Ödeme",
+    "paymentBody": "Fiziksel seyahat hizmetleri (paylaşımlı 4x4, yurt kampı, yerel deneyimler) için %15 kapora PCI-DSS lisanslı ödeme altyapısından geçer; kart bilgileriniz asla sunucularımızda tutulmaz. Kapora onaylandığında şoför/yurt sahibi telefonu açılır, kalan %85 doğrudan buluşmada ödenir.",
+    "deletionTitle": "4. Hesap ve Veri Silme Talebi",
+    "deletionBody": "SaparGo hesabınızın, yorumlarınızın ve yüklediğiniz tüm belgelerin kalıcı olarak silinmesini istediğiniz an talep edebilirsiniz. Bişkek destek hattımıza WhatsApp (+996 709 391 777) üzerinden yazmanız yeterlidir; tüm kayıtlar 48 saat içinde silinir."
   }
 }

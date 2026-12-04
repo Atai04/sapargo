@@ -58,6 +58,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly",
         priority: 0.75,
       },
+      {
+        url: `${baseUrl}/${locale}/legal`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.5,
+      },
     );
 
     for (const dest of FEATURED_DESTINATIONS) {

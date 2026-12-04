@@ -188,6 +188,12 @@ export default async function LocaleLayout({
               >
                 🚙 {dict.partnerPage.roleDriver} / {dict.partnerPage.roleHost}
               </Link>
+              <Link
+                href={`/${locale}/legal`}
+                className="text-slate-300 transition hover:text-white"
+              >
+                🛡️ {dict.legalPage.linkLabel}
+              </Link>
               <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
                 RTL-Ready ({dir.toUpperCase()})
               </span>

@@ -183,6 +183,17 @@ export default function PlannerAndSettingsScreen() {
           <Text style={styles.waBtnText}>💬 {dict.support.whatsappCta}</Text>
         </Pressable>
 
+        <Pressable
+          onPress={() =>
+            void Linking.openURL(`https://sapargo-kg.vercel.app/${locale}/legal`)
+          }
+          style={{ marginTop: 10, alignItems: "center", paddingVertical: 6 }}
+        >
+          <Text style={{ color: "#94A3B8", fontSize: 12, fontWeight: "700" }}>
+            🛡️ {dict.legalPage.linkLabel} →
+          </Text>
+        </Pressable>
+
         <Text style={[styles.envStatus, { textAlign }]}>
           Supabase: {hasMobileSupabaseEnv() ? "Connected ✅" : "Offline Demo Mode"}
         </Text>

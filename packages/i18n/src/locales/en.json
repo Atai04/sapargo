@@ -378,5 +378,19 @@
     "regionPlaceholder": "Base Region (Bishkek, Karakol, Naryn, Osh...)",
     "applyBtn": "Submit Partner Application (Telegram)",
     "applySuccess": "Application received! Our Bishkek team will contact you shortly on WhatsApp/Telegram."
+  },
+  "legalPage": {
+    "linkLabel": "Privacy & Terms",
+    "badge": "App Store, Play Store & GDPR / KVKK Compliant",
+    "title": "Privacy Policy, Terms of Service & Mountain Refund Policy",
+    "updated": "Last Updated: December 2026 • Bishkek, Kyrgyzstan",
+    "privacyTitle": "1. Privacy Policy & 14-Day Passport Auto-Deletion",
+    "privacyBody": "SaparGo collects only the minimum data required to fulfill your travel request (email/name via Google, Apple, or Email sign-in, and booking dates). If you use SaparGo Concierge for an official Kyrgyzstan Border Permit, your passport scan is stored exclusively in an encrypted private bucket with Row-Level Security and is permanently auto-deleted 14 days after permit approval.",
+    "refundTitle": "2. High-Altitude Weather & Road Closure Policy (Son-Köl / Kel-Suu)",
+    "refundBody": "High mountain passes in Kyrgyzstan (3,000–4,655 m) can experience sudden snow or road closures. If local authorities or your verified 4x4 driver confirm a pass is impassable due to weather, you may choose: (a) a free date reschedule, (b) an instant switch to an open scenic route of equal value, or (c) a 100% refund of your 15% online deposit.",
+    "paymentTitle": "3. Transparent 15% Deposit & Local Cash Balance",
+    "paymentBody": "For physical travel services (shared 4x4 seats, yurt camps, local experiences), your 15% booking deposit is processed via PCI-DSS certified payment partners — SaparGo never stores card numbers. Driver/host contact details unlock immediately upon deposit confirmation. The remaining 85% balance is paid directly to your verified local driver or yurt host upon meetup.",
+    "deletionTitle": "4. Account & Data Deletion Request",
+    "deletionBody": "You may request permanent deletion of your SaparGo account, reviews, and any stored travel documents at any time. Message our Bishkek support team on WhatsApp (+996 709 391 777) from your registered contact or email us — all personal records are erased within 48 hours."
   }
 }
