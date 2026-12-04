@@ -11,17 +11,17 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerStyle: {
-          backgroundColor: BRAND_COLORS.primary,
+          backgroundColor: "#060d18",
         },
         headerTintColor: "#FFFFFF",
         headerTitleStyle: {
-          fontWeight: "700",
+          fontWeight: "800",
         },
-        tabBarActiveTintColor: BRAND_COLORS.primary,
-        tabBarInactiveTintColor: "#64748B",
+        tabBarActiveTintColor: BRAND_COLORS.accent,
+        tabBarInactiveTintColor: "#94A3B8",
         tabBarStyle: {
-          backgroundColor: BRAND_COLORS.surfaceLight,
-          borderTopColor: BRAND_COLORS.borderLight,
+          backgroundColor: "#060d18",
+          borderTopColor: "rgba(255,255,255,0.12)",
         },
       }}
     >
@@ -57,16 +57,16 @@ export default function TabsLayout() {
         options={{
           title: dict.tabs.stays,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="document-text-outline" size={size} color={color} />
+            <Ionicons name="bonfire-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="trips"
         options={{
-          title: dict.tabs.trips,
+          title: dict.nav.planner,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="briefcase-outline" size={size} color={color} />
+            <Ionicons name="sparkles-outline" size={size} color={color} />
           ),
         }}
       />

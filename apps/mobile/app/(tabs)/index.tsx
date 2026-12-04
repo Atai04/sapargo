@@ -1,16 +1,19 @@
 import { fetchDestinationsWithFallback } from "@sapargo/db";
-import { pickLocalizedField } from "@sapargo/i18n";
+import { localizeRegion, pickLocalizedField } from "@sapargo/i18n";
 import {
   BRAND_COLORS,
   FEATURED_DESTINATIONS,
+  build2GisUrl,
   type DestinationPreview,
 } from "@sapargo/shared";
+import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { getMobileSupabaseClient } from "@/lib/supabase";
 
 export default function ExploreScreen() {
+  const router = useRouter();
   const { locale, dict, isRtl, t } = useLocale();
   const rowDir = isRtl ? "row-reverse" : "row";
   const textAlign = isRtl ? "right" : "left";
@@ -45,15 +48,32 @@ export default function ExploreScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
+      {/* Hero Card */}
       <View style={styles.heroCard}>
         <View style={[styles.badgeRow, { flexDirection: rowDir }]}>
           <Text style={styles.badge}>{dict.hero.badge}</Text>
           <Text style={styles.liveChip}>
-            {dataSource === "supabase" ? "● LIVE DB" : "● OFFLINE"}
+            {dataSource === "supabase" ? "● LIVE" : "● OFFLINE"}
           </Text>
         </View>
         <Text style={[styles.heroTitle, { textAlign }]}>{dict.hero.title}</Text>
         <Text style={[styles.heroSubtitle, { textAlign }]}>{dict.hero.subtitle}</Text>
+
+        {/* Quick Phase 2 & 3 Action Shortcuts */}
+        <View style={[styles.quickActions, { flexDirection: rowDir }]}>
+          <Pressable
+            onPress={() => router.push("/(tabs)/trips")}
+            style={styles.quickBtnPrimary}
+          >
+            <Text style={styles.quickBtnPrimaryText}>✨ {dict.nav.planner}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push("/(tabs)/stays")}
+            style={styles.quickBtnSecondary}
+          >
+            <Text style={styles.quickBtnSecondaryText}>⛺ {dict.nav.stays}</Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Region Filter Chips */}
@@ -70,10 +90,10 @@ export default function ExploreScreen() {
               onPress={() => setRegionFilter(region)}
               style={[styles.filterChip, active && styles.filterChipActive]}
             >
-              <Text
-                style={[styles.filterChipText, active && styles.filterChipTextActive]}
-              >
-                {region === "ALL" ? `${dict.explorer.viewAll} (${destinations.length})` : region}
+              <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
+                {region === "ALL"
+                  ? `${dict.explorer.viewAll} (${destinations.length})`
+                  : localizeRegion(region, locale)}
               </Text>
             </Pressable>
           );
@@ -88,7 +108,7 @@ export default function ExploreScreen() {
         <View key={dest.slug} style={styles.card}>
           <View style={[styles.cardHeader, { flexDirection: rowDir }]}>
             <Text style={styles.regionText}>
-              {dest.region} • {dest.elevationMeters} m
+              {localizeRegion(dest.region, locale)} • {dest.elevationMeters} m
             </Text>
             <View
               style={[
@@ -99,9 +119,7 @@ export default function ExploreScreen() {
               <Text
                 style={[
                   styles.pillText,
-                  dest.roadStatus === "open"
-                    ? styles.pillTextGreen
-                    : styles.pillTextAmber,
+                  dest.roadStatus === "open" ? styles.pillTextGreen : styles.pillTextAmber,
                 ]}
               >
                 {dict.destinations.roadStatus[dest.roadStatus]}
@@ -121,11 +139,15 @@ export default function ExploreScreen() {
 
           <View style={[styles.cardFooter, { flexDirection: rowDir }]}>
             <Text style={styles.metaText}>
-              {dict.destinations.vehicle[dest.vehicleRequirement]} • {dest.waypoints.length} GPX pts
-            </Text>
-            <Text style={styles.offlineText}>
+              {dict.destinations.vehicle[dest.vehicleRequirement]} •{" "}
               {t("destinations.offlineSize", { size: dest.offlineBundleSizeMb })}
             </Text>
+            <Pressable
+              onPress={() => void Linking.openURL(build2GisUrl(dest.latitude, dest.longitude))}
+              style={styles.dgisBtn}
+            >
+              <Text style={styles.dgisBtnText}>📍 {dict.staysPage.open2Gis}</Text>
+            </Pressable>
           </View>
 
           {dest.requiresBorderPermit ? (
@@ -135,9 +157,7 @@ export default function ExploreScreen() {
                 { alignSelf: isRtl ? "flex-end" : "flex-start" },
               ]}
             >
-              <Text style={styles.permitBannerText}>
-                {dict.destinations.requiresPermit}
-              </Text>
+              <Text style={styles.permitBannerText}>{dict.destinations.requiresPermit}</Text>
             </View>
           ) : null}
         </View>
@@ -149,16 +169,19 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BRAND_COLORS.backgroundLight,
+    backgroundColor: "#060d18",
   },
   content: {
     padding: 16,
     gap: 12,
+    paddingBottom: 32,
   },
   heroCard: {
-    backgroundColor: BRAND_COLORS.primary,
-    borderRadius: 20,
+    backgroundColor: "#0F4C5C",
+    borderRadius: 22,
     padding: 20,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
   },
   badgeRow: {
     justifyContent: "space-between",
@@ -169,14 +192,14 @@ const styles = StyleSheet.create({
   badge: {
     color: "#CCFBF1",
     fontSize: 11,
-    fontWeight: "600",
+    fontWeight: "700",
     flex: 1,
   },
   liveChip: {
     color: "#6EE7B7",
     fontSize: 10,
     fontWeight: "800",
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: "rgba(255,255,255,0.14)",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
@@ -184,7 +207,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: "#FFFFFF",
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "900",
     lineHeight: 28,
   },
   heroSubtitle: {
@@ -193,42 +216,72 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     marginTop: 8,
   },
+  quickActions: {
+    gap: 8,
+    marginTop: 14,
+  },
+  quickBtnPrimary: {
+    flex: 1,
+    backgroundColor: BRAND_COLORS.accent,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    alignItems: "center",
+  },
+  quickBtnPrimaryText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  quickBtnSecondary: {
+    flex: 1,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    alignItems: "center",
+  },
+  quickBtnSecondaryText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
+  },
   filterRow: {
     gap: 8,
     paddingVertical: 4,
   },
   filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: BRAND_COLORS.surfaceLight,
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
-    borderColor: BRAND_COLORS.borderLight,
+    borderColor: "rgba(255,255,255,0.14)",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
   filterChipActive: {
-    backgroundColor: BRAND_COLORS.primary,
-    borderColor: BRAND_COLORS.primary,
+    backgroundColor: BRAND_COLORS.accent,
+    borderColor: BRAND_COLORS.accent,
   },
   filterChipText: {
+    color: "#CBD5E1",
     fontSize: 12,
     fontWeight: "700",
-    color: BRAND_COLORS.textSecondaryLight,
   },
   filterChipTextActive: {
     color: "#FFFFFF",
   },
   sectionTitle: {
+    color: "#FFFFFF",
     fontSize: 18,
     fontWeight: "800",
-    color: BRAND_COLORS.textPrimaryLight,
-    marginTop: 2,
+    marginTop: 4,
   },
   card: {
-    backgroundColor: BRAND_COLORS.surfaceLight,
-    borderRadius: 16,
+    backgroundColor: "#0c1829",
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: BRAND_COLORS.borderLight,
+    borderColor: "rgba(255,255,255,0.1)",
   },
   cardHeader: {
     justifyContent: "space-between",
@@ -236,75 +289,85 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   regionText: {
-    fontSize: 12,
+    color: "#5EEAD4",
+    fontSize: 11,
     fontWeight: "700",
-    color: BRAND_COLORS.primary,
   },
   pill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: 999,
   },
   pillGreen: {
-    backgroundColor: "#ECFDF5",
+    backgroundColor: "rgba(16,185,129,0.2)",
   },
   pillAmber: {
-    backgroundColor: "#FFFBEB",
+    backgroundColor: "rgba(245,158,11,0.2)",
   },
   pillText: {
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "800",
   },
   pillTextGreen: {
-    color: BRAND_COLORS.secondary,
+    color: "#6EE7B7",
   },
   pillTextAmber: {
-    color: BRAND_COLORS.warning,
+    color: "#FCD34D",
   },
   cardTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: BRAND_COLORS.textPrimaryLight,
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "900",
   },
   cardTagline: {
+    color: "#FDBA74",
     fontSize: 12,
-    fontWeight: "600",
-    color: BRAND_COLORS.accent,
+    fontWeight: "700",
     marginTop: 2,
   },
   cardSummary: {
+    color: "#CBD5E1",
     fontSize: 13,
     lineHeight: 19,
-    color: BRAND_COLORS.textSecondaryLight,
     marginTop: 6,
   },
   cardFooter: {
-    justifyContent: "space-between",
-    alignItems: "center",
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "rgba(255,255,255,0.1)",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
   },
   metaText: {
+    color: "#94A3B8",
     fontSize: 11,
-    color: BRAND_COLORS.textSecondaryLight,
+    flex: 1,
   },
-  offlineText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: BRAND_COLORS.primary,
+  dgisBtn: {
+    backgroundColor: "#10B981",
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  dgisBtnText: {
+    color: "#020617",
+    fontSize: 11,
+    fontWeight: "900",
   },
   permitBanner: {
     marginTop: 10,
-    backgroundColor: "#FFF7ED",
+    backgroundColor: "rgba(227,100,20,0.2)",
+    borderColor: "rgba(251,146,60,0.4)",
+    borderWidth: 1,
+    borderRadius: 999,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    paddingVertical: 4,
   },
   permitBannerText: {
+    color: "#FDBA74",
     fontSize: 11,
     fontWeight: "700",
-    color: BRAND_COLORS.accent,
   },
 });

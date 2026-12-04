@@ -15,7 +15,7 @@
       "bundleIdentifier": "kg.sapargo.app",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en",
-        "CFBundleLocalizations": ["en", "ru", "tr", "ky", "ar"]
+        "CFBundleLocalizations": ["en", "ru", "tr", "ky", "ar", "ko"]
       }
     },
     "android": {

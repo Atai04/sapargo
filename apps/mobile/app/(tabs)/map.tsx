@@ -1,16 +1,18 @@
-import { pickLocalizedField } from "@sapargo/i18n";
+import { localizeRegion, pickLocalizedField } from "@sapargo/i18n";
 import {
   BRAND_COLORS,
   DEFAULT_USD_TO_KGS_RATE,
+  ESIM_PLANS,
   FAIR_PRICE_GUIDE,
+  LOCAL_SIM_CARRIERS,
   OFFLINE_REGIONAL_PACKS,
   PHRASE_CARDS,
 } from "@sapargo/shared";
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocale } from "@/i18n/LocaleProvider";
 
-type MobileKitTab = "packs" | "prices" | "phrases";
+type MobileKitTab = "packs" | "prices" | "phrases" | "esim";
 
 export default function OfflineMapKitScreen() {
   const { locale, dict, isRtl, t } = useLocale();
@@ -33,7 +35,11 @@ export default function OfflineMapKitScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Header Banner */}
       <View style={styles.headerCard}>
         <Text style={[styles.badge, { textAlign }]}>{dict.offlineKit.badge}</Text>
@@ -43,13 +49,18 @@ export default function OfflineMapKitScreen() {
         </Text>
       </View>
 
-      {/* Segmented Sub-Tabs */}
-      <View style={[styles.segmentBar, { flexDirection: rowDir }]}>
+      {/* Segmented Sub-Tabs (Horizontal scroll for 6 languages + 4 tabs) */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[styles.segmentBar, { flexDirection: rowDir }]}
+      >
         {(
           [
-            { id: "packs", label: dict.offlineKit.tabPacks },
-            { id: "prices", label: dict.offlineKit.tabPrices },
-            { id: "phrases", label: dict.offlineKit.tabPhrases },
+            { id: "packs", label: `🗺️ ${dict.offlineKit.tabPacks}` },
+            { id: "prices", label: `💰 ${dict.offlineKit.tabPrices}` },
+            { id: "phrases", label: `🗣️ ${dict.offlineKit.tabPhrases}` },
+            { id: "esim", label: `📶 ${dict.offlineKit.tabEsim}` },
           ] as const
         ).map((item) => {
           const active = tab === item.id;
@@ -65,7 +76,7 @@ export default function OfflineMapKitScreen() {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
 
       {/* TAB 1: Offline Regional Map & GPX Packs */}
       {tab === "packs" &&
@@ -74,7 +85,7 @@ export default function OfflineMapKitScreen() {
           return (
             <View key={pack.id} style={styles.card}>
               <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
-                <Text style={styles.region}>{pack.region}</Text>
+                <Text style={styles.region}>{localizeRegion(pack.region, locale)}</Text>
                 <Text style={styles.sizeTag}>
                   {pack.sizeMb} MB • {t("offlineKit.trailsCount", { count: pack.trailCount })}
                 </Text>
@@ -89,7 +100,7 @@ export default function OfflineMapKitScreen() {
 
               <View style={[styles.footerRow, { flexDirection: rowDir }]}>
                 <Text style={isSaved ? styles.savedLabel : styles.unsavedLabel}>
-                  {isSaved ? dict.offlineKit.packSaved : dict.common.offlineBadge}
+                  {isSaved ? `✓ ${dict.offlineKit.packSaved}` : dict.common.offlineBadge}
                 </Text>
                 <Pressable
                   onPress={() => togglePack(pack.id)}
@@ -175,6 +186,62 @@ export default function OfflineMapKitScreen() {
           ))}
         </>
       )}
+
+      {/* TAB 4: Instant eSIM & Local Kyrgyzstan SIM Cards */}
+      {tab === "esim" && (
+        <>
+          <View style={styles.warningCard}>
+            <Text style={[styles.warningText, { textAlign }]}>
+              ⚠️ {dict.esim.mountainWarning}
+            </Text>
+          </View>
+
+          <Text style={[styles.sectionHeader, { textAlign }]}>{dict.esim.instantTitle}</Text>
+          {ESIM_PLANS.map((plan) => (
+            <View key={plan.id} style={styles.card}>
+              <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
+                <Text style={styles.region}>{pickLocalizedField(plan.badgeI18n, locale)}</Text>
+                <Text style={styles.esimPrice}>${plan.priceUsd}</Text>
+              </View>
+              <Text style={[styles.cardTitle, { textAlign }]}>{plan.provider}</Text>
+              <Text style={[styles.sizeTag, { textAlign, marginTop: 4 }]}>
+                {plan.dataLabel} • {plan.validityDays}d
+              </Text>
+              <Text style={[styles.cardDesc, { textAlign }]}>
+                {pickLocalizedField(plan.highlightsI18n, locale)}
+              </Text>
+              <Pressable
+                onPress={() => Linking.openURL(plan.affiliateUrl)}
+                style={styles.esimBtn}
+              >
+                <Text style={styles.esimBtnText}>📶 {dict.esim.getEsim} →</Text>
+              </Pressable>
+            </View>
+          ))}
+
+          <Text style={[styles.sectionHeader, { textAlign, marginTop: 6 }]}>
+            {dict.esim.localTitle}
+          </Text>
+          {LOCAL_SIM_CARRIERS.map((carrier) => (
+            <View key={carrier.id} style={styles.card}>
+              <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
+                <Text style={styles.cardTitle}>{carrier.name}</Text>
+                <Text style={styles.fairPriceSmall}>{carrier.fairPriceKgs}</Text>
+              </View>
+              <Text style={[styles.region, { textAlign, marginTop: 2 }]}>
+                {carrier.dataIncluded} • {"★".repeat(carrier.ruralCoverageScore)}
+                {"☆".repeat(5 - carrier.ruralCoverageScore)}
+              </Text>
+              <Text style={[styles.cardDesc, { textAlign }]}>
+                {pickLocalizedField(carrier.bestRegionsI18n, locale)}
+              </Text>
+              <Text style={[styles.tipText, { textAlign }]}>
+                {pickLocalizedField(carrier.tipI18n, locale)}
+              </Text>
+            </View>
+          ))}
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -182,106 +249,129 @@ export default function OfflineMapKitScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BRAND_COLORS.backgroundLight,
+    backgroundColor: "#060d18",
   },
   content: {
     padding: 16,
     gap: 12,
+    paddingBottom: 32,
   },
   headerCard: {
-    backgroundColor: BRAND_COLORS.primary,
-    borderRadius: 20,
+    backgroundColor: "#0e2238",
+    borderRadius: 22,
     padding: 18,
+    borderWidth: 1,
+    borderColor: "rgba(94,234,212,0.22)",
   },
   badge: {
-    color: "#A7F3D0",
+    color: "#5EEAD4",
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 4,
   },
   title: {
     color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "800",
+    fontSize: 21,
+    fontWeight: "900",
   },
   savedInfo: {
-    color: "#CCFBF1",
+    color: "#99F6E4",
     fontSize: 12,
     marginTop: 8,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   segmentBar: {
-    backgroundColor: "#E2E8F0",
-    borderRadius: 12,
-    padding: 4,
-    gap: 4,
+    gap: 8,
+    paddingVertical: 2,
   },
   segmentBtn: {
-    flex: 1,
+    paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 9,
-    alignItems: "center",
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.14)",
   },
   segmentBtnActive: {
-    backgroundColor: BRAND_COLORS.surfaceLight,
+    backgroundColor: BRAND_COLORS.accent,
+    borderColor: BRAND_COLORS.accent,
   },
   segmentText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#CBD5E1",
   },
   segmentTextActive: {
-    color: BRAND_COLORS.primary,
+    color: "#FFFFFF",
+  },
+  sectionHeader: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "800",
+  },
+  warningCard: {
+    backgroundColor: "rgba(245,158,11,0.14)",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "rgba(251,191,36,0.35)",
+  },
+  warningText: {
+    color: "#FDE68A",
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: "600",
   },
   card: {
-    backgroundColor: BRAND_COLORS.surfaceLight,
-    borderRadius: 16,
+    backgroundColor: "#0c1829",
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: BRAND_COLORS.borderLight,
+    borderColor: "rgba(255,255,255,0.1)",
   },
   rowBetween: {
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 6,
+    gap: 8,
   },
   region: {
     fontSize: 12,
     fontWeight: "700",
-    color: BRAND_COLORS.primary,
+    color: "#5EEAD4",
   },
   sizeTag: {
     fontSize: 11,
     fontWeight: "600",
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#94A3B8",
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: "800",
-    color: BRAND_COLORS.textPrimaryLight,
+    color: "#FFFFFF",
   },
   cardDesc: {
     marginTop: 6,
     fontSize: 13,
     lineHeight: 19,
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#CBD5E1",
   },
   footerRow: {
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "rgba(255,255,255,0.08)",
     justifyContent: "space-between",
     alignItems: "center",
   },
   savedLabel: {
     fontSize: 12,
     fontWeight: "700",
-    color: BRAND_COLORS.secondary,
+    color: "#34D399",
   },
   unsavedLabel: {
     fontSize: 12,
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#94A3B8",
   },
   actionBtn: {
     backgroundColor: BRAND_COLORS.accent,
@@ -290,9 +380,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   actionBtnOutline: {
-    backgroundColor: "transparent",
+    backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
-    borderColor: BRAND_COLORS.borderLight,
+    borderColor: "rgba(255,255,255,0.18)",
   },
   actionBtnText: {
     color: "#FFFFFF",
@@ -300,18 +390,18 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   actionBtnTextOutline: {
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#CBD5E1",
   },
   currencyRow: {
     gap: 8,
   },
   currBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: BRAND_COLORS.surfaceLight,
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
-    borderColor: BRAND_COLORS.borderLight,
+    borderColor: "rgba(255,255,255,0.14)",
   },
   currBtnActive: {
     backgroundColor: BRAND_COLORS.accent,
@@ -319,8 +409,8 @@ const styles = StyleSheet.create({
   },
   currText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: BRAND_COLORS.textPrimaryLight,
+    fontWeight: "800",
+    color: "#CBD5E1",
   },
   currTextActive: {
     color: "#FFFFFF",
@@ -332,58 +422,82 @@ const styles = StyleSheet.create({
   },
   fairPrice: {
     fontSize: 18,
+    fontWeight: "900",
+    color: "#34D399",
+  },
+  fairPriceSmall: {
+    fontSize: 12,
     fontWeight: "800",
-    color: BRAND_COLORS.secondary,
+    color: "#34D399",
+  },
+  esimPrice: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#FDBA74",
+  },
+  esimBtn: {
+    marginTop: 12,
+    backgroundColor: "#10B981",
+    borderRadius: 999,
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  esimBtnText: {
+    color: "#020617",
+    fontSize: 12,
+    fontWeight: "900",
   },
   unitText: {
     fontSize: 11,
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#94A3B8",
   },
   tipText: {
     marginTop: 8,
     fontSize: 12,
     lineHeight: 18,
-    color: BRAND_COLORS.textSecondaryLight,
-    backgroundColor: "#F8FAFC",
+    color: "#CBD5E1",
+    backgroundColor: "rgba(255,255,255,0.05)",
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   phraseHint: {
     fontSize: 12,
     fontWeight: "600",
-    color: BRAND_COLORS.primary,
+    color: "#5EEAD4",
   },
   phraseMeaning: {
     fontSize: 14,
-    fontWeight: "700",
-    color: BRAND_COLORS.accent,
+    fontWeight: "800",
+    color: "#FDBA74",
     marginBottom: 10,
   },
   langBox: {
-    backgroundColor: "#F8FAFC",
-    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderRadius: 14,
     padding: 12,
     marginTop: 8,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
   },
   langTag: {
     fontSize: 10,
-    fontWeight: "700",
-    color: BRAND_COLORS.primary,
+    fontWeight: "800",
+    color: "#5EEAD4",
   },
   langTagRu: {
     fontSize: 10,
-    fontWeight: "700",
-    color: BRAND_COLORS.info,
+    fontWeight: "800",
+    color: "#60A5FA",
   },
   nativePhrase: {
     fontSize: 18,
     fontWeight: "800",
-    color: BRAND_COLORS.textPrimaryLight,
+    color: "#FFFFFF",
     marginTop: 2,
   },
   phonetic: {
     fontSize: 12,
-    color: BRAND_COLORS.textSecondaryLight,
+    color: "#94A3B8",
     marginTop: 2,
   },
 });
