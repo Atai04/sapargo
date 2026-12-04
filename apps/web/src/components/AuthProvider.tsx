@@ -55,10 +55,12 @@ export function AuthProvider({
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [authTab, setAuthTab] = useState<"magic" | "email" | "phone">("magic");
 
-  // Email & Magic Link auth fields
+  // Email & 6-Digit Email OTP auth fields
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailOtpCode, setEmailOtpCode] = useState("");
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
 
   // Phone SMS OTP fields
   const [phone, setPhone] = useState("+996");
@@ -174,19 +176,33 @@ export function AuthProvider({
 
     setSubmitting(true);
     try {
-      const emailRedirectTo =
-        typeof window !== "undefined" ? window.location.href : `/${locale}`;
-      const { error } = await supabase.auth.signInWithOtp({
-        email: cleanEmail,
-        options: {
-          emailRedirectTo,
-          data: { preferred_locale: locale },
-        },
-      });
-      if (error) {
-        setErrorMsg(error.message);
+      if (!emailOtpSent) {
+        const { error } = await supabase.auth.signInWithOtp({
+          email: cleanEmail,
+          options: {
+            shouldCreateUser: true,
+            data: { preferred_locale: locale },
+          },
+        });
+        if (error) {
+          setErrorMsg(error.message);
+        } else {
+          setEmailOtpSent(true);
+          setInfoMsg(dict.auth.magicSentHint);
+        }
       } else {
-        setInfoMsg(dict.auth.magicSentHint);
+        const { error } = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: emailOtpCode.trim(),
+          type: "email",
+        });
+        if (error) {
+          setErrorMsg(error.message);
+        } else {
+          setModalOpen(false);
+          setEmailOtpCode("");
+          setEmailOtpSent(false);
+        }
       }
     } finally {
       setSubmitting(false);
@@ -305,6 +321,8 @@ export function AuthProvider({
         setInfoMsg(null);
         setOtpSent(false);
         setOtpCode("");
+        setEmailOtpSent(false);
+        setEmailOtpCode("");
         setModalOpen(true);
       },
       closeAuthModal: () => setModalOpen(false),
@@ -439,37 +457,80 @@ export function AuthProvider({
                   <input
                     type="email"
                     required
+                    disabled={emailOtpSent}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@icloud.com"
-                    className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs text-white outline-none focus:border-brand-accent"
+                    className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs text-white outline-none focus:border-brand-accent disabled:opacity-60"
                   />
                 </label>
 
-                {/* 1-Tap Quick Domain Helper Chips for iCloud / Yandex / Mail.ru / Gmail */}
-                <div className="flex flex-wrap gap-1.5">
-                  {["icloud.com", "yandex.ru", "yandex.com", "mail.ru", "gmail.com"].map(
-                    (domain) => (
-                      <button
-                        key={domain}
-                        type="button"
-                        onClick={() => applyEmailDomain(domain)}
-                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-teal-200 transition hover:border-teal-300/50 hover:bg-teal-500/15"
-                      >
-                        @{domain}
-                      </button>
-                    ),
-                  )}
-                </div>
+                {!emailOtpSent && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {["icloud.com", "yandex.ru", "yandex.com", "mail.ru", "gmail.com"].map(
+                      (domain) => (
+                        <button
+                          key={domain}
+                          type="button"
+                          onClick={() => applyEmailDomain(domain)}
+                          className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-teal-200 transition hover:border-teal-300/50 hover:bg-teal-500/15"
+                        >
+                          @{domain}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                )}
+
+                {emailOtpSent && (
+                  <label className="block text-xs">
+                    <span className="mb-1 flex items-center gap-1.5 text-slate-300">
+                      <KeyRound className="h-3.5 w-3.5 text-orange-300" />
+                      {dict.auth.emailOtpLabel}
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      required
+                      maxLength={8}
+                      value={emailOtpCode}
+                      onChange={(e) => setEmailOtpCode(e.target.value)}
+                      placeholder="123456"
+                      className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 font-mono text-base tracking-[0.35em] text-white outline-none focus:border-brand-accent"
+                    />
+                  </label>
+                )}
 
                 <button
                   type="submit"
                   disabled={submitting}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-accent py-3 text-sm font-bold text-white shadow-lg shadow-brand-accent/30 transition hover:bg-brand-accent-dark disabled:opacity-60"
                 >
-                  <Sparkles className="h-4 w-4" />
-                  {submitting ? "..." : dict.auth.sendMagicLink}
+                  <KeyRound className="h-4 w-4" />
+                  {submitting
+                    ? "..."
+                    : emailOtpSent
+                      ? dict.auth.verifyAndSignIn
+                      : dict.auth.sendMagicLink}
                 </button>
+
+                {emailOtpSent && (
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmailOtpSent(false);
+                        setEmailOtpCode("");
+                        setErrorMsg(null);
+                        setInfoMsg(null);
+                      }}
+                      className="text-xs font-semibold text-teal-200 hover:underline"
+                    >
+                      {dict.auth.changeEmail}
+                    </button>
+                  </div>
+                )}
               </form>
             ) : authTab === "email" ? (
               <>
