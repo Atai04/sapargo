@@ -320,5 +320,18 @@
     "sendTelegram": "텔레그램으로 4x4·유르트 가능 여부 요청",
     "telegramSent": "맞춤 일정 요청이 SaparGo 현지 팀 텔레그램으로 전송되었습니다!",
     "routeMapTitle": "내 일정 실시간 지도 (위성 / 지형 / 2GIS)"
+  },
+  "winterPage": {
+    "badge": "겨울 시즌 (12~3월) • 스노우타이어 4x4 픽업",
+    "title": "키르기스스탄 겨울 스키 & 설원 온천 투어",
+    "subtitle": "카라콜·춘쿠르착 파우더 스키, 눈 내리는 아크수 천연 온천욕, 겨울 알라 아르차 설경 트레킹을 안전한 4x4 차량으로 즐기세요.",
+    "filterAll": "전체",
+    "filterSki": "스키 리조트",
+    "filterSprings": "천연 온천",
+    "filterTours": "설경 투어",
+    "skipassNote": "리프트권 약",
+    "bookWinter": "겨울 투어 예약",
+    "whatsappAsk": "WhatsApp 문의",
+    "mapTitle": "스키장 & 온천 실시간 지도 (2GIS)"
   }
 }

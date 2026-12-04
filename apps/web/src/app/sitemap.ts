@@ -40,6 +40,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "weekly",
         priority: 0.95,
       },
+      {
+        url: `${baseUrl}/${locale}/winter`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.9,
+      },
     );
 
     for (const dest of FEATURED_DESTINATIONS) {

@@ -320,5 +320,18 @@
     "sendTelegram": "Telegram'dan 4x4 & Yurt Müsaitliği İste",
     "telegramSent": "Özel rota talebin SaparGo operasyon ekibine Telegram'dan iletildi!",
     "routeMapTitle": "Rotanın Canlı Haritası (Uydu / Topo / 2GIS)"
+  },
+  "winterPage": {
+    "badge": "Kış Sezonu (Aralık – Mart) • Kış Lastikli 4x4",
+    "title": "Kırgızistan Kış Kayak & Kaplıca Turları",
+    "subtitle": "Karakol ve Çunkurçak pistlerinde kayak yap, kar yağarken Ak-Suu termal havuzlarında ısın ve kışlık Ala-Arça buz vadisini güvenli 4x4 araçlarla keşfet.",
+    "filterAll": "Tüm Kış",
+    "filterSki": "Kayak Merkezleri",
+    "filterSprings": "Kaplıcalar",
+    "filterTours": "Kar Turları",
+    "skipassNote": "Skipass tahmini",
+    "bookWinter": "Kış Transferi Ayırt",
+    "whatsappAsk": "WhatsApp'tan Sor",
+    "mapTitle": "Kayak Merkezleri & Kaplıcalar Canlı Harita (2GIS)"
   }
 }

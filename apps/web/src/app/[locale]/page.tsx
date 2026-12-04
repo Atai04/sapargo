@@ -1,5 +1,13 @@
 import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18n";
-import { ArrowUpRight, Car, Compass, FileCheck2, Sparkles, Tent } from "lucide-react";
+import {
+  ArrowUpRight,
+  Car,
+  Compass,
+  FileCheck2,
+  Snowflake,
+  Sparkles,
+  Tent,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeAudioPhrasesSection } from "@/components/HomeAudioPhrasesSection";
@@ -100,30 +108,55 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 4.5 AI Trip Planner Spotlight Banner */}
+      {/* 4.5 Phase 3 Spotlight Row: AI Trip Planner + Winter Ski & Hot Springs */}
       <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
-        <Link
-          href={`/${locale}/planner`}
-          className="glass-panel group flex flex-col items-start justify-between gap-5 rounded-[28px] border-orange-400/30 bg-gradient-to-r from-[#0F4C5C]/40 via-[#071525]/80 to-[#E36414]/20 p-6 text-start transition hover:-translate-y-0.5 hover:border-brand-accent/60 sm:flex-row sm:items-center sm:p-8"
-        >
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/35 bg-orange-500/15 px-3 py-1 text-[11px] font-bold text-orange-200">
-              <Sparkles className="h-3.5 w-3.5 text-brand-accent" />
-              {dict.plannerPage.badge}
-            </span>
-            <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">
-              {dict.plannerPage.title}
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              {dict.plannerPage.subtitle}
-            </p>
-          </div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Link
+            href={`/${locale}/planner`}
+            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-orange-400/30 bg-gradient-to-br from-[#0F4C5C]/45 via-[#071525]/85 to-[#E36414]/20 p-6 text-start transition hover:-translate-y-0.5 hover:border-brand-accent/60 sm:p-7"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/35 bg-orange-500/15 px-3 py-1 text-[11px] font-bold text-orange-200">
+                <Sparkles className="h-3.5 w-3.5 text-brand-accent" />
+                {dict.plannerPage.badge}
+              </span>
+              <h2 className="mt-3 text-2xl font-black text-white">
+                {dict.plannerPage.title}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {dict.plannerPage.subtitle}
+              </p>
+            </div>
 
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-accent px-5 py-3 text-xs font-extrabold text-white shadow-lg shadow-brand-accent/30 transition group-hover:bg-brand-accent-dark">
-            {dict.plannerPage.generateBtn}
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
-        </Link>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-brand-accent/30 transition group-hover:bg-brand-accent-dark">
+              {dict.plannerPage.generateBtn}
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </Link>
+
+          <Link
+            href={`/${locale}/winter`}
+            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-sky-400/30 bg-gradient-to-br from-[#0C2D48]/60 via-[#071525]/85 to-[#38BDF8]/15 p-6 text-start transition hover:-translate-y-0.5 hover:border-sky-300/60 sm:p-7"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 text-[11px] font-bold text-sky-200">
+                <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+                {dict.winterPage.badge}
+              </span>
+              <h2 className="mt-3 text-2xl font-black text-white">
+                {dict.winterPage.title}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {dict.winterPage.subtitle}
+              </p>
+            </div>
+
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-sky-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-400/25 transition group-hover:bg-sky-300">
+              {dict.winterPage.bookWinter}
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </div>
       </section>
 
       {/* 5. Verified Traveler Reviews & App Ratings */}

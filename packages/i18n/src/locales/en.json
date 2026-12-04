@@ -320,5 +320,18 @@
     "sendTelegram": "Request Live 4x4 & Yurt Availability (Telegram)",
     "telegramSent": "Your itinerary request was sent to our SaparGo operations team via Telegram!",
     "routeMapTitle": "Your Live Route Map (Satellite / Topo / 2GIS)"
+  },
+  "winterPage": {
+    "badge": "Winter Season (Dec – Mar) • Heated 4x4 Transfers",
+    "title": "Kyrgyzstan Winter Ski & Hot Springs",
+    "subtitle": "Ski Karakol & Chunkurchak powder slopes, soak in steaming snow-ringed geothermal pools at Ak-Suu, and explore frozen Ala-Archa Gorge with winter-tire 4x4 drivers.",
+    "filterAll": "All Winter",
+    "filterSki": "Ski Resorts",
+    "filterSprings": "Hot Springs",
+    "filterTours": "Snow Tours",
+    "skipassNote": "Skipass est.",
+    "bookWinter": "Reserve Winter Transfer",
+    "whatsappAsk": "Ask on WhatsApp",
+    "mapTitle": "Winter Resorts & Hot Springs Live Map (2GIS)"
   }
 }

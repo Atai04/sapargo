@@ -6,3 +6,4 @@ export * from "./offline-kit.ts";
 export * from "./stays.ts";
 export * from "./esim.ts";
 export * from "./planner.ts";
+export * from "./winter.ts";
