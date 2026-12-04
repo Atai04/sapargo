@@ -28,6 +28,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "daily",
         priority: 0.95,
       },
+      {
+        url: `${baseUrl}/${locale}/stays`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.95,
+      },
     );
 
     for (const dest of FEATURED_DESTINATIONS) {

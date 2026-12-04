@@ -34,6 +34,7 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DownloadGpxButton } from "./DownloadGpxButton";
+import { LiveKyrgyzstanMap, type LiveMapPin } from "./LiveKyrgyzstanMap";
 
 interface OfflineKitExperienceProps {
   locale: SupportedLocale;
@@ -45,30 +46,6 @@ interface OfflineKitExperienceProps {
 type KitTab = "map" | "packs" | "prices" | "phrases";
 
 const STORAGE_KEY = "sapargo_saved_offline_packs_v1";
-
-// Accurate Kyrgyzstan bounding box for topographic GPS projection
-const KG_BOUNDS = {
-  minLon: 70.6,
-  maxLon: 80.2,
-  minLat: 39.5,
-  maxLat: 43.3,
-};
-
-function projectToMapPercent(lat: number, lon: number): { x: number; y: number } {
-  const x = ((lon - KG_BOUNDS.minLon) / (KG_BOUNDS.maxLon - KG_BOUNDS.minLon)) * 86 + 7;
-  const y = ((KG_BOUNDS.maxLat - lat) / (KG_BOUNDS.maxLat - KG_BOUNDS.minLat)) * 80 + 10;
-  return {
-    x: Math.max(5, Math.min(95, x)),
-    y: Math.max(8, Math.min(92, y)),
-  };
-}
-
-const REFERENCE_CITIES = [
-  { name: "Bishkek", lat: 42.8746, lon: 74.5698 },
-  { name: "Karakol", lat: 42.4907, lon: 78.3936 },
-  { name: "Naryn", lat: 41.4287, lon: 75.9911 },
-  { name: "Osh", lat: 40.5283, lon: 72.7985 },
-];
 
 export function OfflineKitExperience({
   locale,
@@ -333,142 +310,23 @@ export function OfflineKitExperience({
               })}
             </div>
 
-            {/* Map Canvas (Horizontally scrollable on narrow phones so 12 pins never overlap) */}
-            <div className="glass-panel relative overflow-x-auto rounded-[24px] p-3 sm:rounded-[28px] sm:p-4 lg:col-span-8">
-              {/* Topographic Grid + Stylized Kyrgyzstan Terrain & Lakes */}
-              <div className="relative h-[380px] min-w-[540px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_60%_40%,rgba(15,76,92,0.55),rgba(6,13,24,0.96))] sm:h-[460px] md:min-w-0 lg:h-[520px]">
-                {/* Topographic contour lines SVG */}
-                <svg
-                  viewBox="0 0 1000 560"
-                  className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
-                  aria-hidden="true"
-                >
-                  {/* Lat/Lon subtle grid */}
-                  {[100, 200, 300, 400, 500, 600, 700, 800, 900].map((x) => (
-                    <line
-                      key={`v-${x}`}
-                      x1={x}
-                      y1="0"
-                      x2={x}
-                      y2="560"
-                      stroke="rgba(148,163,184,0.14)"
-                      strokeDasharray="4 6"
-                    />
-                  ))}
-                  {[110, 220, 330, 440].map((y) => (
-                    <line
-                      key={`h-${y}`}
-                      x1="0"
-                      y1={y}
-                      x2="1000"
-                      y2={y}
-                      stroke="rgba(148,163,184,0.14)"
-                      strokeDasharray="4 6"
-                    />
-                  ))}
-                  {/* Simplified Kyrgyzstan outline */}
-                  <path
-                    d="M 110 380 L 185 335 L 250 325 L 285 260 L 365 215 L 445 145 L 545 135 L 675 140 L 820 165 L 915 215 L 870 295 L 770 355 L 650 405 L 520 430 L 385 450 L 250 465 L 155 440 Z"
-                    fill="rgba(26,107,128,0.16)"
-                    stroke="rgba(94,234,212,0.4)"
-                    strokeWidth="2"
-                  />
-                  {/* Lake Issyk-Kul silhouette */}
-                  <ellipse
-                    cx="685"
-                    cy="210"
-                    rx="72"
-                    ry="22"
-                    fill="rgba(56,189,248,0.38)"
-                    stroke="rgba(125,211,252,0.7)"
-                    strokeWidth="1.5"
-                  />
-                  {/* Lake Son-Köl silhouette */}
-                  <ellipse
-                    cx="478"
-                    cy="275"
-                    rx="20"
-                    ry="11"
-                    fill="rgba(56,189,248,0.35)"
-                    stroke="rgba(125,211,252,0.65)"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-
-                {/* Reference Cities */}
-                {REFERENCE_CITIES.map((city) => {
-                  const pos = projectToMapPercent(city.lat, city.lon);
-                  return (
-                    <div
-                      key={city.name}
-                      style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-                    >
-                      <span className="block h-1.5 w-1.5 rounded-full bg-slate-300/60" />
-                      <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-400/80">
-                        {city.name}
-                      </span>
-                    </div>
-                  );
-                })}
-
-                {/* Interactive 12 Destination GPS Pins */}
-                {destinations.map((dest) => {
-                  const pos = projectToMapPercent(dest.latitude, dest.longitude);
-                  const isSelected = dest.slug === selected.slug;
-                  const name = pickLocalizedField(dest.nameI18n, locale);
-
-                  const pinColor = dest.requiresBorderPermit
-                    ? "bg-brand-accent ring-orange-300/60"
-                    : dest.roadStatus === "caution"
-                      ? "bg-amber-400 ring-amber-200/60"
-                      : "bg-emerald-400 ring-emerald-200/60";
-
-                  return (
-                    <button
-                      key={dest.slug}
-                      type="button"
-                      onClick={() => setSelectedSlug(dest.slug)}
-                      style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                      className={`group absolute -translate-x-1/2 -translate-y-1/2 transition-transform duration-200 ${
-                        isSelected ? "z-30 scale-125" : "z-20 hover:z-30 hover:scale-110"
-                      }`}
-                    >
-                      {isSelected && (
-                        <span className="absolute -inset-2.5 animate-ping rounded-full bg-teal-300/40" />
-                      )}
-                      <span
-                        className={`relative block h-4 w-4 rounded-full ring-4 ${pinColor} shadow-lg`}
-                      />
-                      <span
-                        className={`pointer-events-none absolute start-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
-                          isSelected
-                            ? "bg-white text-slate-900 shadow-lg"
-                            : "bg-[#060d18]/85 text-slate-200 opacity-85 group-hover:opacity-100"
-                        }`}
-                      >
-                        {name}
-                      </span>
-                    </button>
-                  );
-                })}
-
-                {/* Map Legend */}
-                <div className="glass-pill absolute bottom-3 start-3 flex flex-wrap items-center gap-3 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-slate-200">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    {dict.destinations.roadStatus.open}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                    {dict.destinations.roadStatus.caution}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-brand-accent" />
-                    {dict.destinations.requiresPermit}
-                  </span>
-                </div>
-              </div>
+            {/* Live Interactive Zoomable Map (Mountain Topo / Satellite / Street + 2GIS) */}
+            <div className="lg:col-span-8">
+              <LiveKyrgyzstanMap
+                locale={locale}
+                selectedId={selected.slug}
+                onSelectPin={(id) => setSelectedSlug(id)}
+                pins={destinations.map<LiveMapPin>((dest) => ({
+                  id: dest.slug,
+                  title: pickLocalizedField(dest.nameI18n, locale),
+                  subtitle: pickLocalizedField(dest.taglineI18n, locale),
+                  kind: dest.requiresBorderPermit ? "yurt" : "route",
+                  latitude: dest.latitude,
+                  longitude: dest.longitude,
+                  elevationMeters: dest.elevationMeters,
+                  priceLabel: `$${dest.sampleSharedSeatUsd} 4x4`,
+                }))}
+              />
             </div>
 
             {/* Selected Route Inspector Drawer */}

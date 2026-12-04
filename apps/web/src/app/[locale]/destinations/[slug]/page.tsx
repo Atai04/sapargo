@@ -7,13 +7,18 @@ import {
   t,
   type SupportedLocale,
 } from "@sapargo/i18n";
-import { FEATURED_DESTINATIONS, calculateSharedRideQuote } from "@sapargo/shared";
+import {
+  FEATURED_DESTINATIONS,
+  build2GisUrl,
+  calculateSharedRideQuote,
+} from "@sapargo/shared";
 import {
   ArrowLeft,
   Car,
   Compass,
   MapPin,
   Mountain,
+  Navigation,
   ShieldAlert,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -220,6 +225,15 @@ export default async function DestinationDetailPage({
               )}
 
               <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={build2GisUrl(destination.latitude, destination.longitude)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  {dict.staysPage.open2Gis}
+                </a>
                 <DownloadGpxButton
                   destination={destination}
                   label={dict.offlineKit.downloadGpx}

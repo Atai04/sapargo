@@ -82,6 +82,12 @@ export default async function LocaleLayout({
               >
                 {dict.nav.shared4x4}
               </Link>
+              <Link
+                href={`/${locale}/stays`}
+                className="transition-colors hover:text-white"
+              >
+                {dict.nav.stays}
+              </Link>
             </nav>
 
             <div className="flex items-center gap-2">
@@ -122,6 +128,12 @@ export default async function LocaleLayout({
               className="shrink-0 rounded-full bg-white/10 px-3 py-1 hover:bg-white/20"
             >
               {dict.nav.shared4x4}
+            </Link>
+            <Link
+              href={`/${locale}/stays`}
+              className="shrink-0 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-bold text-emerald-200 hover:bg-emerald-500/25"
+            >
+              {dict.nav.stays}
             </Link>
             <Link
               href={`/${locale}/trips`}

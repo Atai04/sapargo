@@ -1,5 +1,5 @@
 import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18n";
-import { Car, Compass, FileCheck2 } from "lucide-react";
+import { Car, Compass, FileCheck2, Tent } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeAudioPhrasesSection } from "@/components/HomeAudioPhrasesSection";
@@ -34,9 +34,9 @@ export default async function HomePage({
       {/* 3. Doha Explorer Spatial Glassmorphism Showcase (All 12 Kyrgyzstan Routes) */}
       <SpatialGlassShowcase locale={locale} destinations={destinations} />
 
-      {/* 3. Three-Module Conversion Funnel (Frosted Glass Cards) */}
+      {/* 4. Four-Module Conversion Funnel (Frosted Glass Cards) */}
       <section className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href={`/${locale}/offline-kit`}
             className="glass-panel group rounded-3xl p-6 text-start transition duration-300 hover:-translate-y-1.5 hover:border-emerald-400/40"
@@ -79,6 +79,21 @@ export default async function HomePage({
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
               {dict.modules.ridesDesc}
+            </p>
+          </Link>
+
+          <Link
+            href={`/${locale}/stays`}
+            className="glass-panel group rounded-3xl p-6 text-start transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/50"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/30">
+              <Tent className="h-6 w-6" />
+            </div>
+            <h2 className="mt-5 text-lg font-bold text-white group-hover:text-amber-200">
+              {dict.nav.stays}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              {dict.staysPage.subtitle}
             </p>
           </Link>
         </div>
