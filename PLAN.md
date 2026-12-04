@@ -1,7 +1,7 @@
 # SaparGo — Kırgızistan Turizm Süper Uygulaması Proje Planı
 
 > **Marka Adı:** **SaparGo** *(Kırgızca "Sapar" = Yolculuk / Türkçe "Sefer" / Arapça "Safar" + Global "Go")*  
-> **Durum:** Faz 1 MVP Canlıda (`https://sapargo-kg.vercel.app`) — Canlı Aktivasyon & Faz 2 Hazırlık  
+> **Durum:** Faz 1 & Faz 2 %100 Canlıda (`https://sapargo-kg.vercel.app`) — Faz 3'e Hazır  
 > **Konum Avantajı:** Kurucu ekip Kırgızistan'da yerelde (saha, şoför, yurt ve acente anlaşmaları doğrudan yapılabilecek)
 
 ---
@@ -122,7 +122,7 @@ Kırgızistan'da ana turizm sezonu **Mayıs – Eylül** arasındadır. Bu takvi
   * Kartal avı gösterisi (Bokonbayevo), geleneksel keçe (Şırdak) atölyesi, yerel ailede akşam yemeği
 * **Modül G — Kombo Paketler (En Yüksek Kâr):** *(Canlıda ✅)*
   * Örn: *"3 Günlük Kel-Suu Paketi = Sınır İzni + Paylaşımlı 4x4 + 2 Gece Yurt + Yemekler"*
-* **Modül H — 24/7 AI Canlı Destek, Yorum/Puanlama & Genişleme:** *(Sırada 🚧)*
+* **Modül H — 24/7 AI Canlı Destek, Yorum/Puanlama & Genişleme:** *(Canlıda ✅)*
   * **Sınır İzni Çift Seçenek & Plus Rehberi:** Resmi başvuru linki + adım adım kendi kendine alma rehberi + SaparGo Plus / Concierge hızlı başvuru seçeneği
   * **24/7 Canlı Destek & SaparGo AI Seyahat Asistanı (Chatbot):**
     * Her sayfada 7/24 erişilebilir çok dilli AI sohbet asistanı (yol durumu, sınır izni, adil fiyat, 4x4, yurt seçimi, acil durum 112)
@@ -202,4 +202,5 @@ Ortadan yanlış gitmemek için en baştan uygulanması gereken 5 altın kural:
 * [x] **Mimari & Ekran Akışları:** [ARCHITECTURE.md](./ARCHITECTURE.md) içinde oluşturuldu
 * [x] **Faz 1 MVP Kodlama & Canlı Aktivasyon:** Tamamlandı — `https://sapargo-kg.vercel.app`, 5 dil + RTL, 12 rota (24 gerçek fotoğraf), ElevenLabs `eleven_v3` 20 stüdyo MP3 sesli kart, rol kilitli Admin + gerçek Gmail kullanıcı sayacı, canlı Telegram Bot (`@sapargokg_bot`)
 * [x] **Faz 2 Modül E, F, G + Canlı Harita & 2GIS:** Tamamlandı — Yurt Kampları (CBT), Yerel Deneyimler, Kombo Paketler, ücretsiz Uydu/Topo/Sokak canlı harita ve her noktada tek tık `2GIS'te Aç`
-* [ ] **Faz 2 Modül H (Sıradaki Sprint):** Sınır İzni çift seçenek (resmi link + adım adım Plus rehberi + SaparGo Concierge), 24/7 AI Seyahat Asistanı → WhatsApp / Telegram canlı destek, Uygulama & Mekan Yorum/Puanlama Sistemi, Korece (`ko`) & eSIM
+* [x] **Faz 2 Modül H (%100 Tamamlandı):** Sınır İzni çift seçenek (resmi link + Plus rehberi + SaparGo Concierge), 24/7 AI Seyahat Asistanı + WhatsApp (`+996 709 391 777`) canlı destek, Uygulama & Rota Yorum/Puanlama Sistemi, **6. dil Korece (`ko`)** ve **eSIM / Kırgızistan SIM Rehberi**
+* [ ] **Faz 3 (Sırada):** Yapay Zeka Rota Planlayıcı, Kış Turizmi Modülü (Karakol Kayak / Kaplıcalar), Tedarikçi Mobil Ekranı ve Orta Asya Genişlemesi (Kazakistan / Pamir)

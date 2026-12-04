@@ -1,0 +1,271 @@
+{
+  "brand": {
+    "name": "SaparGo",
+    "tagline": "키르기스스탄 오프라인 지도, 국경 허가증 & 4x4 동행"
+  },
+  "tabs": {
+    "explore": "탐험",
+    "rides": "4x4 동행",
+    "map": "오프라인 지도",
+    "stays": "유르트 & 투어",
+    "trips": "내 여행"
+  },
+  "nav": {
+    "destinations": "여행지",
+    "phrases": "회화 카드",
+    "offlineKit": "지도 & eSIM",
+    "borderPermit": "국경 허가증",
+    "shared4x4": "4x4 동행",
+    "stays": "유르트 & 투어",
+    "myTrips": "내 여행",
+    "signIn": "로그인",
+    "signOut": "로그아웃",
+    "admin": "관리자",
+    "downloadApp": "앱 다운로드",
+    "language": "언어"
+  },
+  "hero": {
+    "badge": "키르기스스탄 현지 제작 • 산악 오프라인 완벽 지원",
+    "title": "신호 없는 산속에서도 안심하는 키르기스스탄 여행",
+    "subtitle": "오프라인 산악 지도를 저장하고, 공식 국경 허가증을 2분 만에 신청하며, 켈수·송쿨·알라콜로 가는 검증된 4x4 차량을 함께 나누세요.",
+    "ctaPermit": "국경 허가증 신청",
+    "ctaRides": "4x4 동행 찾기"
+  },
+  "modules": {
+    "offlineTitle": "오프라인 여행 키트 & eSIM",
+    "offlineDesc": "산악 지도, GPX 트레킹 경로, 택시·승마 적정 시세, 키르기스어·러시아어 음성 카드와 eSIM까지 한 번에 준비하세요.",
+    "permitTitle": "원탭 국경 허가증",
+    "permitDesc": "켈수, 엥길체크, 레닌 피크 국경 허가증을 온라인으로 간편 신청하고 검문소용 PDF를 오프라인 저장하세요.",
+    "ridesTitle": "4x4 동행 마켓플레이스",
+    "ridesDesc": "검증된 델리카·프라도의 빈 좌석에 합류하거나 새 그룹을 열어 동행이 늘수록 1인 비용을 절약하세요."
+  },
+  "destinations": {
+    "sectionTitle": "키르기스스탄 핵심 여행지",
+    "sectionSubtitle": "실시간 도로 상태, 국경 허가증 여부, 오프라인 지도 패키지.",
+    "requiresPermit": "국경 허가증 필수",
+    "noPermit": "허가증 불필요",
+    "offlineSize": "오프라인 팩: {size} MB",
+    "roadStatus": {
+      "open": "통행 가능",
+      "caution": "4x4 필수 / 주의",
+      "closed_snow": "적설 통제"
+    },
+    "vehicle": {
+      "4x4_required": "4x4 필수",
+      "sedan_ok": "일반 승용차 가능",
+      "hiking_only": "트레킹 전용"
+    }
+  },
+  "permit": {
+    "title": "키르기스스탄 국경 허가증",
+    "subtitle": "켈수, 엥길체크 등 국경 지역 진입 시 필수입니다. 여권 사본은 암호화 보관되며 승인 후 14일 뒤 자동 삭제됩니다.",
+    "selectZone": "국경 지역 선택",
+    "status": {
+      "draft": "임시 저장",
+      "paid": "결제 완료 — 대기 중",
+      "submitted_to_agency": "현지 기관 접수됨",
+      "approved": "승인 완료 — PDF 준비",
+      "rejected": "보완 필요"
+    }
+  },
+  "rides": {
+    "title": "4x4 동행 차량",
+    "subtitle": "검증된 현지 기사님. 예약금 결제 및 확인 후 전화번호와 텔레그램이 안전하게 공개됩니다.",
+    "startGroup": "새 4x4 그룹 열기",
+    "joinGroup": "좌석 예약",
+    "seatsLeft": "잔여 {count}석",
+    "perSeat": "1인 기준",
+    "depositNote": "온라인으로 {percent}% 예약금만 결제해 좌석을 확보하고, 잔액은 출발 시 기사님께 직접 결제하세요."
+  },
+  "trips": {
+    "title": "내 여행 & 오프라인 문서",
+    "empty": "아직 예약 내역이 없습니다. 승인된 국경 허가증 PDF와 4x4 예약권이 오프라인에서도 여기에 저장됩니다.",
+    "settingsTitle": "언어 및 설정",
+    "offlineReady": "오프라인 준비됨"
+  },
+  "admin": {
+    "title": "SaparGo 운영 센터",
+    "overview": "요약",
+    "permits": "국경 허가증",
+    "rides": "4x4 & 기사님",
+    "destinations": "여행지",
+    "payouts": "정산 (MBank / ELQR)",
+    "pendingPermits": "대기 중 허가증",
+    "activeRides": "진행 중 4x4",
+    "verifiedDrivers": "검증된 기사님",
+    "netCommission": "순 수수료",
+    "backToSite": "사이트로 돌아가기"
+  },
+  "common": {
+    "comingSoon": "곧 출시됩니다",
+    "offlineBadge": "오프라인 지원",
+    "verified": "검증됨"
+  },
+  "explorer": {
+    "exploreOverline": "키르기스스탄 여행",
+    "mustSee": "꼭 가봐야 할 명소",
+    "elevation": "해발 고도",
+    "expand": "자세히 보기",
+    "viewAll": "전체 보기",
+    "switchPhoto": "사진 전환",
+    "startingFrom": "4x4 동행 최저가"
+  },
+  "offlineKit": {
+    "badge": "산속 100% 무신호 여행 키트",
+    "title": "오프라인 지도, GPX 트레킹, eSIM & 회화",
+    "subtitle": "키르기스스탄 12대 명소를 실시간 지도에서 확인하고, GPX 파일과 적정 시세, 키르기스어·러시아어 음성 카드 및 eSIM을 준비하세요.",
+    "tabMap": "실시간 지도",
+    "tabPacks": "오프라인 팩",
+    "tabPrices": "적정 시세",
+    "tabPhrases": "KY / RU 음성 카드",
+    "tabEsim": "eSIM & 유심",
+    "downloadPack": "오프라인 저장",
+    "packSaved": "저장됨",
+    "removePack": "삭제",
+    "downloadGpx": "GPX 다운로드",
+    "trailsCount": "GPX 경로 {count}개",
+    "savedSummary": "{count}개 팩 저장됨 ({size} MB 오프라인 준비)",
+    "speakKyrgyz": "키르기스어 듣기",
+    "speakRussian": "러시아어 듣기",
+    "showToLocal": "팁: 신호가 없는 산속에서도 현지 기사님이나 유르트 주인에게 화면을 보여주거나 음성을 들려주세요.",
+    "waypointTypes": {
+      "camp": "유르트 / 캠프",
+      "water": "식수 / 샘물",
+      "warning_4x4": "4x4 주의 구간",
+      "viewpoint": "전망 포인트",
+      "checkpoint": "국경 검문소"
+    },
+    "priceCategories": {
+      "all": "전체",
+      "transport": "교통",
+      "stays": "유르트 & 숙소",
+      "activities": "승마 & 투어",
+      "essentials": "유심 & 필수품"
+    }
+  },
+  "auth": {
+    "signInTitle": "SaparGo 로그인",
+    "signUpTitle": "여행자 계정 만들기",
+    "subtitle": "국경 허가증 진행 상황 확인, 여권 암호화 업로드, 4x4 좌석 예약을 한 곳에서 관리하세요.",
+    "fullName": "이름",
+    "email": "이메일 주소",
+    "password": "비밀번호",
+    "signInButton": "로그인",
+    "signUpButton": "회원가입",
+    "switchToSignUp": "처음이신가요? 회원가입",
+    "switchToSignIn": "이미 계정이 있나요? 로그인",
+    "signInRequired": "신청 내역을 안전하게 저장하고 여권 파일을 업로드하려면 로그인해 주세요.",
+    "checkEmailHint": "계정이 생성되었습니다! 이메일을 확인하거나 바로 로그인해 주세요."
+  },
+  "sprint3": {
+    "passportUploadLabel": "여권 사진 또는 PDF (비공개 암호화 저장)",
+    "passportUploadHint": "JPG, PNG, PDF 최대 10MB • 승인 후 14일 뒤 자동 삭제",
+    "paySandboxButton": "결제 및 신청 (테스트)",
+    "viewInMyTrips": "내 여행에서 확인",
+    "telegramPreviewTitle": "기사님 텔레그램 봇 알림",
+    "simulateDriverAccept": "기사님 수락 테스트 (Telegram)",
+    "contactLocked": "기사님 연락처는 예약금 결제 및 확인 후 공개됩니다",
+    "contactUnlocked": "기사님 확인 완료 • 연락처 공개됨",
+    "noPermitsYet": "아직 국경 허가증 신청 내역이 없습니다.",
+    "noBookingsYet": "아직 4x4 예약 내역이 없습니다.",
+    "savedToDb": "계정에 저장됨",
+    "entryDate": "입장 날짜",
+    "exitDate": "퇴장 날짜",
+    "travelers": "인원수",
+    "nationality": "국적",
+    "passportNumber": "여권 번호",
+    "dateOfBirth": "생년월일",
+    "departureCity": "출발 도시",
+    "departureDate": "출발 날짜",
+    "yourSeats": "필요 좌석 수 (4석 기준)",
+    "payOnlineDeposit": "지금 온라인 예약금 (15%)",
+    "cashToDriver": "현장 기사님 직접 결제"
+  },
+  "regions": {
+    "Naryn": "나린",
+    "Issyk-Kul": "이식쿨",
+    "Chuy": "추이",
+    "Jalal-Abad": "잘랄아바드",
+    "Osh": "오시",
+    "Batken": "바트켄"
+  },
+  "staysPage": {
+    "badge": "검증된 CBT 유르트 • 텔레그램 실시간 확인",
+    "title": "유르트 캠프, 현지 체험 & 올인원 콤보 패키지",
+    "subtitle": "송쿨·켈수·이식쿨 남안의 난방·샤워·화장실 정보를 투명하게 공개한 검증된 유르트 캠프, 승마·독수리 사냥 체험, 합리적인 콤보 투어를 만나보세요.",
+    "tabYurts": "유르트 캠프",
+    "tabExperiences": "현지 체험",
+    "tabCombos": "콤보 패키지",
+    "tabLiveMap": "실시간 지도 (2GIS)",
+    "open2Gis": "2GIS로 길찾기",
+    "openGoogleMaps": "구글 지도",
+    "bookNow": "예약 문의",
+    "perPersonNight": "1인 / 1박",
+    "perPerson": "1인 기준",
+    "saveBadge": "${amount} 할인",
+    "mapLayerStreet": "일반 지도",
+    "mapLayerTopo": "등산 / 지형",
+    "mapLayerSatellite": "위성 지도",
+    "amenityStove": "난로 난방",
+    "amenityShower": "온수 샤워",
+    "amenityToilet": "수세식 화장실",
+    "amenityEcoToilet": "청결 에코 화장실",
+    "amenityPower": "태양광 전기",
+    "amenityMeals": "조식·석식 포함",
+    "amenityWifi": "Wi-Fi",
+    "checkInDate": "체크인 날짜",
+    "nights": "숙박 일수",
+    "guests": "인원",
+    "sendHostRequest": "예약 및 호스트 텔레그램 알림 보내기",
+    "hostNotified": "SaparGo 텔레그램 봇으로 호스트에게 예약 가능 여부를 전송했습니다!"
+  },
+  "permitDual": {
+    "modeConcierge": "SaparGo 대행 신청 (2분 완료)",
+    "modeDiy": "직접 신청하기 (공식 사이트 + 가이드)",
+    "diyTitle": "공식 정부 포털에서 직접 신청하기 (무료 가이드)",
+    "diySubtitle": "직접 서류를 접수하고 싶다면 아래 키르기스스탄 공식 포털을 이용하세요. 번거로운 절차 없이 2분 만에 끝내고 싶다면 SaparGo 대행 서비스를 선택할 수 있습니다.",
+    "officialPortalBtn": "공식 정부 포털 (Tunduk)",
+    "evisaPortalBtn": "키르기스스탄 e-Visa 포털",
+    "plusBadge": "SaparGo Plus 가이드",
+    "step1Title": "1. 허가증 필요 지역 확인",
+    "step1Desc": "켈수(나린), 엥길체크/한텡그리(카라콜), 레닌 피크(오시), 카랍신(바트켄) 진입 시 필수입니다. 송쿨·알라콜·이식쿨은 필요 없습니다.",
+    "step2Title": "2. 필요 서류 준비",
+    "step2Desc": "선명한 여권 사본, 정확한 방문 날짜, 지역명이 필요합니다. 발급까지 영업일 기준 5~10일 소요됩니다.",
+    "step3Title": "3. 종이 인쇄본 지참",
+    "step3Desc": "코크키야 및 카라콜 군 검문소에는 통신이 되지 않으므로 반드시 종이 출력본과 여권 원본을 지참하세요.",
+    "plusTip": "Plus 팁: 급행 발급이 필요하거나 현지 보증 기관이 없다면 SaparGo 대행 신청 또는 24/7 WhatsApp으로 바로 문의하세요."
+  },
+  "support": {
+    "buttonLabel": "24/7 AI 지원",
+    "title": "SaparGo 24/7 여행 도우미",
+    "subtitle": "도로·허가증·시세·4x4 즉시 답변 • 실시간 WhatsApp 연결",
+    "welcome": "안녕하세요! 키르기스스탄 24/7 SaparGo AI 여행 도우미입니다. 국경 허가증, 4x4 동행, 유르트, 적정 시세에 대해 무엇이든 물어보시거나 아래 WhatsApp으로 현지 팀과 바로 대화하세요.",
+    "placeholder": "켈수, 허가증, 4x4, 유르트에 대해 물어보세요...",
+    "whatsappCta": "WhatsApp으로 직접 문의 (실시간)",
+    "quickPermit": "국경 허가증 방법",
+    "quick4x4": "4x4 동행 가격",
+    "quickYurts": "추천 유르트 캠프",
+    "quickPrices": "공항 택시 적정가"
+  },
+  "reviews": {
+    "appTitle": "여행자 후기 & 앱 평점",
+    "placeTitle": "이 여행지에 대한 실제 후기",
+    "subtitle": "SaparGo와 함께 키르기스스탄을 여행한 인증된 여행자들의 솔직한 평점입니다.",
+    "writeReview": "후기 작성",
+    "yourRating": "별점 선택",
+    "placeholder": "여행 경험, 도로 상태, 팁을 공유해 주세요...",
+    "submit": "후기 등록",
+    "signInToReview": "별점과 후기를 남기려면 로그인해 주세요",
+    "thankYou": "감사합니다! 후기가 등록되었습니다.",
+    "verifiedUser": "인증된 여행자"
+  },
+  "esim": {
+    "title": "키르기스스탄 eSIM & 현지 유심 가이드",
+    "subtitle": "마나스 공항 도착 전에 eSIM을 미리 설치하거나, 비슈케크 시내에서 합리적인 현지 유심(O! / Mega / Beeline)을 비교해 보세요.",
+    "instantTitle": "도착 전 즉시 개통 eSIM (QR 2분 설치)",
+    "localTitle": "현지 물리 유심 비교 (공항/시내 구매)",
+    "getEsim": "eSIM 확인하기",
+    "mountainWarning": "산악 신호 안내: 송쿨, 켈수, 알라콜 고지대에서는 모든 통신사 신호가 끊깁니다. 출발 전 꼭 오프라인 지도를 저장하세요!",
+    "coverageLabel": "산간/지방 커버리지"
+  }
+}

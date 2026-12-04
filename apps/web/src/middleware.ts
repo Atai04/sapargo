@@ -10,6 +10,7 @@ const BYPASS_PREFIXES = [
   "/icon.png",
   "/apple-icon.png",
   "/images",
+  "/audio",
   "/sitemap.xml",
   "/robots.txt",
 ];

@@ -151,6 +151,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Kel-Suu Gölü",
       ky: "Көл-Суу",
       ar: "بحيرة كيل-سو",
+      ko: "켈수 호수",
     },
     taglineI18n: {
       en: "Turquoise Canyon Jewel",
@@ -195,6 +196,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Son-Köl Yaylası",
       ky: "Соң-Көл жайлоосу",
       ar: "بحيرة سون-كول",
+      ko: "송쿨 호수",
     },
     taglineI18n: {
       en: "Nomadic Sky Pasture",
@@ -238,6 +240,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Ala-Köl Gölü",
       ky: "Ала-Көл",
       ar: "بحيرة ألا-كول",
+      ko: "알라콜 호수",
     },
     taglineI18n: {
       en: "Glacial Tian Shan Crown",
@@ -281,6 +284,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Altyn-Arashan",
       ky: "Алтын-Арашан",
       ar: "ألتين-أراشان",
+      ko: "알틴 아라샨",
     },
     taglineI18n: {
       en: "Alpine Hot Springs Valley",
@@ -324,6 +328,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Skazka Kanyonu",
       ky: "Жомок капчыгайы",
       ar: "وادي سكازكا الخيالي",
+      ko: "스카즈카 협곡",
     },
     taglineI18n: {
       en: "Fairytale Red Sandstone",
@@ -366,6 +371,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Taş Rabat",
       ky: "Таш-Рабат",
       ar: "تاش رباط",
+      ko: "타쉬 라바트",
     },
     taglineI18n: {
       en: "15th-Century Silk Road Fortress",
@@ -409,6 +415,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Ala-Arça Milli Parkı",
       ky: "Ала-Арча улуттук паркы",
       ar: "محمية ألا-أرتشا الوطنية",
+      ko: "알라 아르차 국립공원",
     },
     taglineI18n: {
       en: "Glacier Peaks 40 Min From Bishkek",
@@ -451,6 +458,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Jeti-Ögüz Kanyonu",
       ky: "Жети-Өгүз капчыгайы",
       ar: "وادي جيتي-أوغوز",
+      ko: "제티 오구즈 협곡",
     },
     taglineI18n: {
       en: "Seven Bulls Red Cliffs & Valley of Flowers",
@@ -493,6 +501,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Issık-Göl Güney Kıyısı",
       ky: "Ысык-Көлдүн түштүк жээги",
       ar: "الشاطئ الجنوبي لإيسيك-كول",
+      ko: "이식쿨 남안",
     },
     taglineI18n: {
       en: "Pearl of the Tian Shan",
@@ -535,6 +544,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Arslanbob Ceviz Ormanları",
       ky: "Арстанбап жаңгак токою",
       ar: "غابة جوز أرسلانبوب",
+      ko: "아르슬란보브 호두 숲",
     },
     taglineI18n: {
       en: "World's Largest Wild Walnut Forest",
@@ -577,6 +587,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Çunkurçak Vadisi",
       ky: "Чуңкурчак жайлоосу",
       ar: "وادي تشونكورتشاك",
+      ko: "춘쿠르착 협곡",
     },
     taglineI18n: {
       en: "Panoramic Meadow & Winter Ski Ridge",
@@ -618,6 +629,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
       tr: "Köl-Tör Gölü (Kegeti)",
       ky: "Көл-Төр (Кегети)",
       ar: "بحيرة كول-تور (كيجيتي)",
+      ko: "콜토르 호수 (케게티)",
     },
     taglineI18n: {
       en: "Emerald Forest Day Hike",

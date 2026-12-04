@@ -1,10 +1,11 @@
 import ar from "./locales/ar.json" with { type: "json" };
 import en from "./locales/en.json" with { type: "json" };
+import ko from "./locales/ko.json" with { type: "json" };
 import ky from "./locales/ky.json" with { type: "json" };
 import ru from "./locales/ru.json" with { type: "json" };
 import tr from "./locales/tr.json" with { type: "json" };
 
-export const SUPPORTED_LOCALES = ["en", "ru", "tr", "ky", "ar"] as const;
+export const SUPPORTED_LOCALES = ["en", "ru", "tr", "ky", "ar", "ko"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";
@@ -56,6 +57,13 @@ export const LOCALE_METADATA: Record<SupportedLocale, LocaleMetadata> = {
     dir: "rtl",
     flag: "🇦🇪",
   },
+  ko: {
+    code: "ko",
+    nativeName: "한국어",
+    englishName: "Korean",
+    dir: "ltr",
+    flag: "🇰🇷",
+  },
 };
 
 export type Dictionary = typeof en;
@@ -66,6 +74,7 @@ const DICTIONARIES: Record<SupportedLocale, Dictionary> = {
   tr,
   ky,
   ar,
+  ko,
 };
 
 export function isValidLocale(value: string | undefined | null): value is SupportedLocale {

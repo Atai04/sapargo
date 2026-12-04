@@ -118,6 +118,7 @@
     "tabPacks": "Offline Packs",
     "tabPrices": "Fair Price Guide",
     "tabPhrases": "KY / RU Audio Cards",
+    "tabEsim": "eSIM & SIM",
     "downloadPack": "Save Offline",
     "packSaved": "Saved Offline",
     "removePack": "Remove",
@@ -257,5 +258,14 @@
     "signInToReview": "Sign in to rate and leave a review",
     "thankYou": "Thank you! Your review has been published.",
     "verifiedUser": "Verified Traveler"
+  },
+  "esim": {
+    "title": "Kyrgyzstan eSIM & Local SIM Guide",
+    "subtitle": "Install a travel eSIM before landing at Manas Airport (FRU) or compare honest local SIM prices (O! / Mega / Beeline) across Kyrgyzstan.",
+    "instantTitle": "Instant Travel eSIMs (2-Min QR Setup)",
+    "localTitle": "Local Physical SIM Cards (Airport / City)",
+    "getEsim": "Get eSIM Plan",
+    "mountainWarning": "Mountain Signal Note: All carriers drop signal in high valleys like Son-Köl, Kel-Suu, and Ala-Köl. Always download our Offline Map Pack before departing!",
+    "coverageLabel": "Rural / Highway Coverage"
   }
 }

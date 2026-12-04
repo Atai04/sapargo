@@ -118,6 +118,7 @@
     "tabPacks": "Offline Paketler",
     "tabPrices": "Adil Fiyat Rehberi",
     "tabPhrases": "KY / RU Sesli Kartlar",
+    "tabEsim": "eSIM & İnternet",
     "downloadPack": "Offline İndir",
     "packSaved": "Offline Hazır",
     "removePack": "Kaldır",
@@ -257,5 +258,14 @@
     "signInToReview": "Puan vermek ve yorum yazmak için giriş yap",
     "thankYou": "Teşekkürler! Yorumun yayınlandı.",
     "verifiedUser": "Doğrulanmış Gezgin"
+  },
+  "esim": {
+    "title": "Kırgızistan eSIM & Yerel SIM Rehberi",
+    "subtitle": "Manas Havalimanı'na inmeden 2 dakikada eSIM kur ya da Kırgızistan'daki yerel operatörlerin (O! / Mega / Beeline) dürüst fiyat ve çekim gücünü karşılaştır.",
+    "instantTitle": "Uçaktan İnmeden Hazır eSIM (QR ile 2 dk)",
+    "localTitle": "Yerel Fiziksel SIM Kartlar (Havalimanı / Şehir)",
+    "getEsim": "eSIM Planına Bak",
+    "mountainWarning": "Dağ Sinyali Uyarısı: Son-Köl, Kel-Suu ve Ala-Köl gibi yüksek vadilerde hiçbir operatör çekmez — yola çıkmadan Offline Harita paketini mutlaka indir!",
+    "coverageLabel": "Kırsal / Dağ Yolu Çekimi"
   }
 }

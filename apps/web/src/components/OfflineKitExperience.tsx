@@ -8,7 +8,9 @@ import {
 } from "@sapargo/i18n";
 import {
   DEFAULT_USD_TO_KGS_RATE,
+  ESIM_PLANS,
   FAIR_PRICE_GUIDE,
+  LOCAL_SIM_CARRIERS,
   OFFLINE_REGIONAL_PACKS,
   PHRASE_CARDS,
   type DestinationPreview,
@@ -20,11 +22,14 @@ import {
   CheckCircle2,
   Compass,
   Droplets,
+  ExternalLink,
   HardDriveDownload,
   Map as MapIcon,
   MapPin,
   Mountain,
   ShieldAlert,
+  Signal,
+  Smartphone,
   Tent,
   Trash2,
   Volume2,
@@ -43,7 +48,7 @@ interface OfflineKitExperienceProps {
   liveCount: number;
 }
 
-type KitTab = "map" | "packs" | "prices" | "phrases";
+type KitTab = "map" | "packs" | "prices" | "phrases" | "esim";
 
 const STORAGE_KEY = "sapargo_saved_offline_packs_v1";
 
@@ -83,7 +88,8 @@ export function OfflineKitExperience({
         requestedTab === "map" ||
         requestedTab === "packs" ||
         requestedTab === "prices" ||
-        requestedTab === "phrases"
+        requestedTab === "phrases" ||
+        requestedTab === "esim"
       ) {
         setActiveTab(requestedTab);
       }
@@ -202,6 +208,7 @@ export function OfflineKitExperience({
     { id: "packs", label: dict.offlineKit.tabPacks, icon: HardDriveDownload },
     { id: "prices", label: dict.offlineKit.tabPrices, icon: Wallet },
     { id: "phrases", label: dict.offlineKit.tabPhrases, icon: Volume2 },
+    { id: "esim", label: dict.offlineKit.tabEsim, icon: Smartphone },
   ];
 
   function renderWaypointIcon(kind: DestinationPreview["waypoints"][number]["kind"]) {
@@ -640,6 +647,107 @@ export function OfflineKitExperience({
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: KYRGYZSTAN eSIM & LOCAL SIM GUIDE (Phase 2 Module H) */}
+        {activeTab === "esim" && (
+          <div className="mt-6 space-y-6">
+            <div className="glass-panel rounded-[28px] p-6">
+              <h2 className="text-xl font-black text-white sm:text-2xl">{dict.esim.title}</h2>
+              <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {dict.esim.subtitle}
+              </p>
+
+              {/* Mountain Offline Reminder Banner */}
+              <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3.5 text-xs text-amber-100">
+                <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <span>{dict.esim.mountainWarning}</span>
+              </div>
+
+              {/* Instant Travel eSIM Cards (Affiliate Ready) */}
+              <h3 className="mt-6 flex items-center gap-2 text-sm font-extrabold text-teal-200">
+                <Smartphone className="h-4 w-4" />
+                {dict.esim.instantTitle}
+              </h3>
+              <div className="mt-3 grid gap-4 md:grid-cols-3">
+                {ESIM_PLANS.map((plan) => (
+                  <div
+                    key={plan.id}
+                    className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/[0.04] p-5 transition hover:border-teal-300/40"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-brand-accent/20 px-2.5 py-0.5 text-[10px] font-bold text-orange-200">
+                          {pickLocalizedField(plan.badgeI18n, locale)}
+                        </span>
+                        <span className="text-xs font-bold text-teal-300">
+                          {plan.validityDays}d
+                        </span>
+                      </div>
+                      <h4 className="mt-3 text-base font-extrabold text-white">
+                        {plan.provider}
+                      </h4>
+                      <p className="mt-0.5 text-xs font-semibold text-emerald-300">
+                        {plan.dataLabel}
+                      </p>
+                      <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                        {pickLocalizedField(plan.highlightsI18n, locale)}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3.5">
+                      <span className="text-2xl font-black text-white">${plan.priceUsd}</span>
+                      <a
+                        href={plan.affiliateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-accent-dark"
+                      >
+                        {dict.esim.getEsim}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Local Physical SIM Carriers Comparison */}
+              <h3 className="mt-8 flex items-center gap-2 text-sm font-extrabold text-emerald-200">
+                <Signal className="h-4 w-4" />
+                {dict.esim.localTitle}
+              </h3>
+              <div className="mt-3 grid gap-4 md:grid-cols-3">
+                {LOCAL_SIM_CARRIERS.map((carrier) => (
+                  <div
+                    key={carrier.id}
+                    className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-base font-extrabold text-white">{carrier.name}</h4>
+                      <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                        {carrier.ruralCoverageScore}/5
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-bold text-teal-300">{carrier.fairPriceKgs}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-400">{carrier.dataIncluded}</p>
+
+                    <div className="mt-3 rounded-xl border border-white/10 bg-black/25 p-3 text-xs">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        {dict.esim.coverageLabel}
+                      </p>
+                      <p className="mt-1 font-semibold text-white">
+                        {pickLocalizedField(carrier.bestRegionsI18n, locale)}
+                      </p>
+                    </div>
+
+                    <p className="mt-3 text-xs leading-relaxed text-slate-300">
+                      {pickLocalizedField(carrier.tipI18n, locale)}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
