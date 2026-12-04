@@ -11,7 +11,7 @@ interface ChatMessage {
 }
 
 const DEFAULT_WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "90538416622";
+  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "996709391777";
 
 export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
   const dict = getDictionary(locale);

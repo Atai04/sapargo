@@ -350,7 +350,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
                     {dict.permitDual.modeConcierge}
                   </button>
                   <a
-                    href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "90538416622"}?text=${encodeURIComponent("SaparGo Border Permit Help")}`}
+                    href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "996709391777"}?text=${encodeURIComponent("SaparGo Border Permit Help")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400"
