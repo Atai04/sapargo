@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SandboxPaymentAdapter, getPaymentAdapter } from "./adapter.ts";
+import {
+  FreedomPayPaymentAdapter,
+  SandboxPaymentAdapter,
+  StripePaymentAdapter,
+  computeStripeWebhookSignature,
+  getPaymentAdapter,
+  signFreedomPayParams,
+} from "./adapter.ts";
 
 test("SandboxPaymentAdapter creates deterministic checkout URL and verifies webhook", async () => {
   const adapter = getPaymentAdapter("sandbox");
@@ -31,4 +38,68 @@ test("SandboxPaymentAdapter creates deterministic checkout URL and verifies webh
 
   assert.equal(verified.valid, true);
   assert.equal(verified.status, "succeeded");
+});
+
+test("FreedomPayPaymentAdapter signs and verifies Kyrgyzstan webhook payloads with MD5", async () => {
+  const secretKey = "test_freedompay_secret_kg";
+  const adapter = new FreedomPayPaymentAdapter({
+    merchantId: "550123",
+    secretKey,
+    webhookScriptName: "webhook",
+  });
+
+  const baseParams: Record<string, string> = {
+    pg_order_id: "ord-kelsuu-77",
+    pg_payment_id: "99887766",
+    pg_amount: "3938",
+    pg_currency: "KGS",
+    pg_result: "1",
+    pg_salt: "abc123salt",
+  };
+  const sig = signFreedomPayParams("webhook", baseParams, secretKey);
+  const rawBody = new URLSearchParams({ ...baseParams, pg_sig: sig }).toString();
+
+  const ok = await adapter.verifyWebhook(rawBody, "");
+  assert.equal(ok.valid, true);
+  assert.equal(ok.orderId, "ord-kelsuu-77");
+  assert.equal(ok.providerPaymentId, "99887766");
+  assert.equal(ok.status, "succeeded");
+
+  const tampered = await adapter.verifyWebhook(
+    new URLSearchParams({ ...baseParams, pg_amount: "1", pg_sig: sig }).toString(),
+    "",
+  );
+  assert.equal(tampered.valid, false);
+});
+
+test("StripePaymentAdapter verifies HMAC-SHA256 Stripe-Signature webhooks and rejects tampered bodies", async () => {
+  const webhookSecret = "whsec_test_sapargo_secret";
+  const adapter = new StripePaymentAdapter({
+    secretKey: "sk_test_dummy",
+    webhookSecret,
+  });
+
+  const rawBody = JSON.stringify({
+    type: "checkout.session.completed",
+    data: {
+      object: {
+        id: "cs_live_12345",
+        client_reference_id: "ord-sonkul-88",
+        metadata: { order_id: "ord-sonkul-88" },
+      },
+    },
+  });
+
+  const ts = "1796400000";
+  const v1 = computeStripeWebhookSignature(ts, rawBody, webhookSecret);
+  const header = `t=${ts},v1=${v1}`;
+
+  const ok = await adapter.verifyWebhook(rawBody, header);
+  assert.equal(ok.valid, true);
+  assert.equal(ok.orderId, "ord-sonkul-88");
+  assert.equal(ok.providerPaymentId, "cs_live_12345");
+  assert.equal(ok.status, "succeeded");
+
+  const bad = await adapter.verifyWebhook(rawBody, `t=${ts},v1=deadbeef`);
+  assert.equal(bad.valid, false);
 });

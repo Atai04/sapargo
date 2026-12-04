@@ -1,4 +1,4 @@
-import { getPaymentAdapter } from "@sapargo/db";
+import { getPaymentAdapter } from "@sapargo/db/payments";
 import { PaymentEntityTypeSchema, PaymentProviderSchema } from "@sapargo/shared";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       description: parsed.data.description,
       successUrl: `${siteUrl}/${parsed.data.locale}/trips?paid=${parsed.data.orderId}`,
       cancelUrl: `${siteUrl}/${parsed.data.locale}/trips?cancelled=${parsed.data.orderId}`,
+      webhookUrl: `${siteUrl}/api/payments/webhook?provider=${provider}`,
       customerEmail: parsed.data.customerEmail,
     });
 
