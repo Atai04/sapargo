@@ -2,7 +2,7 @@
 
 import { getDictionary, type SupportedLocale } from "@sapargo/i18n";
 import type { User } from "@supabase/supabase-js";
-import { KeyRound, Lock, LogIn, Mail, Phone, User as UserIcon, X } from "lucide-react";
+import { KeyRound, Lock, LogIn, Mail, Phone, Sparkles, User as UserIcon, X } from "lucide-react";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
 
@@ -40,14 +40,6 @@ function GoogleIcon() {
   );
 }
 
-function AppleIcon() {
-  return (
-    <svg className="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
-    </svg>
-  );
-}
-
 export function AuthProvider({
   locale,
   children,
@@ -61,9 +53,9 @@ export function AuthProvider({
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [authTab, setAuthTab] = useState<"email" | "phone">("email");
+  const [authTab, setAuthTab] = useState<"magic" | "email" | "phone">("magic");
 
-  // Email auth fields
+  // Email & Magic Link auth fields
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -74,7 +66,7 @@ export function AuthProvider({
   const [otpSent, setOtpSent] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
+  const [oauthLoading, setOauthLoading] = useState<"google" | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
@@ -132,7 +124,7 @@ export function AuthProvider({
     };
   }, [locale]);
 
-  async function handleOAuthSignIn(provider: "google" | "apple") {
+  async function handleGoogleSignIn() {
     setErrorMsg(null);
     setInfoMsg(null);
     const supabase = getWebSupabaseClient();
@@ -141,12 +133,12 @@ export function AuthProvider({
       return;
     }
 
-    setOauthLoading(provider);
+    setOauthLoading("google");
     try {
       const redirectTo =
         typeof window !== "undefined" ? window.location.href : `/${locale}`;
       const { error } = await supabase.auth.signInWithOAuth({
-        provider,
+        provider: "google",
         options: { redirectTo },
       });
       if (error) {
@@ -154,6 +146,50 @@ export function AuthProvider({
       }
     } finally {
       setOauthLoading(null);
+    }
+  }
+
+  function applyEmailDomain(domain: string) {
+    const trimmed = email.trim();
+    const localPart = trimmed.includes("@") ? trimmed.split("@")[0]! : trimmed;
+    setEmail(`${localPart}@${domain}`);
+  }
+
+  async function handleMagicLinkSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+    setInfoMsg(null);
+
+    const supabase = getWebSupabaseClient();
+    if (!supabase) {
+      setErrorMsg("Supabase environment variables are not configured.");
+      return;
+    }
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail.includes("@")) {
+      setErrorMsg("Please enter a valid email address (e.g. name@icloud.com or name@yandex.ru).");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const emailRedirectTo =
+        typeof window !== "undefined" ? window.location.href : `/${locale}`;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          emailRedirectTo,
+          data: { preferred_locale: locale },
+        },
+      });
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setInfoMsg(dict.auth.magicSentHint);
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -305,26 +341,16 @@ export function AuthProvider({
               </button>
             </div>
 
-            {/* Quick 1-Tap OAuth Buttons: Google & Apple / iCloud */}
-            <div className="mt-5 space-y-2.5">
+            {/* Quick 1-Tap Google OAuth Button */}
+            <div className="mt-5">
               <button
                 type="button"
                 disabled={oauthLoading !== null}
-                onClick={() => void handleOAuthSignIn("google")}
+                onClick={() => void handleGoogleSignIn()}
                 className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow-md transition hover:bg-slate-100 disabled:opacity-60"
               >
                 <GoogleIcon />
                 {oauthLoading === "google" ? "..." : dict.auth.continueWithGoogle}
-              </button>
-
-              <button
-                type="button"
-                disabled={oauthLoading !== null}
-                onClick={() => void handleOAuthSignIn("apple")}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/25 bg-black px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-neutral-900 disabled:opacity-60"
-              >
-                <AppleIcon />
-                {oauthLoading === "apple" ? "..." : dict.auth.continueWithApple}
               </button>
             </div>
 
@@ -335,8 +361,24 @@ export function AuthProvider({
               <span className="h-px flex-1 bg-white/15" />
             </div>
 
-            {/* Method Switcher: Email vs Phone (SMS OTP) */}
-            <div className="grid grid-cols-2 gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1 text-xs font-bold">
+            {/* Method Switcher: Instant Magic Link (iCloud / Yandex / Mail.ru) | Password | Phone */}
+            <div className="grid grid-cols-3 gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1 text-[11px] font-bold">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab("magic");
+                  setErrorMsg(null);
+                  setInfoMsg(null);
+                }}
+                className={`inline-flex items-center justify-center gap-1 rounded-full py-2 transition ${
+                  authTab === "magic"
+                    ? "bg-brand-primary-light text-white shadow"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                <Sparkles className="h-3 w-3 shrink-0" />
+                <span className="truncate">{dict.auth.tabMagic}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -344,14 +386,14 @@ export function AuthProvider({
                   setErrorMsg(null);
                   setInfoMsg(null);
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-full py-2 transition ${
+                className={`inline-flex items-center justify-center gap-1 rounded-full py-2 transition ${
                   authTab === "email"
                     ? "bg-brand-primary-light text-white shadow"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                <Mail className="h-3.5 w-3.5" />
-                {dict.auth.tabEmail}
+                <Mail className="h-3 w-3 shrink-0" />
+                <span className="truncate">{dict.auth.tabEmail}</span>
               </button>
               <button
                 type="button"
@@ -360,14 +402,14 @@ export function AuthProvider({
                   setErrorMsg(null);
                   setInfoMsg(null);
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-full py-2 transition ${
+                className={`inline-flex items-center justify-center gap-1 rounded-full py-2 transition ${
                   authTab === "phone"
                     ? "bg-brand-primary-light text-white shadow"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                <Phone className="h-3.5 w-3.5" />
-                {dict.auth.tabPhone}
+                <Phone className="h-3 w-3 shrink-0" />
+                <span className="truncate">{dict.auth.tabPhone}</span>
               </button>
             </div>
 
@@ -383,7 +425,53 @@ export function AuthProvider({
               </div>
             )}
 
-            {authTab === "email" ? (
+            {authTab === "magic" ? (
+              <form onSubmit={handleMagicLinkSubmit} className="mt-4 space-y-3">
+                <p className="text-[11px] leading-relaxed text-slate-300">
+                  {dict.auth.magicSubtitle}
+                </p>
+
+                <label className="block text-xs">
+                  <span className="mb-1 flex items-center gap-1.5 text-slate-300">
+                    <Mail className="h-3.5 w-3.5 text-teal-300" />
+                    {dict.auth.email}
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@icloud.com"
+                    className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs text-white outline-none focus:border-brand-accent"
+                  />
+                </label>
+
+                {/* 1-Tap Quick Domain Helper Chips for iCloud / Yandex / Mail.ru / Gmail */}
+                <div className="flex flex-wrap gap-1.5">
+                  {["icloud.com", "yandex.ru", "yandex.com", "mail.ru", "gmail.com"].map(
+                    (domain) => (
+                      <button
+                        key={domain}
+                        type="button"
+                        onClick={() => applyEmailDomain(domain)}
+                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-teal-200 transition hover:border-teal-300/50 hover:bg-teal-500/15"
+                      >
+                        @{domain}
+                      </button>
+                    ),
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-accent py-3 text-sm font-bold text-white shadow-lg shadow-brand-accent/30 transition hover:bg-brand-accent-dark disabled:opacity-60"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {submitting ? "..." : dict.auth.sendMagicLink}
+                </button>
+              </form>
+            ) : authTab === "email" ? (
               <>
                 <form onSubmit={handleEmailSubmit} className="mt-4 space-y-3">
                   {mode === "signup" && (
