@@ -192,9 +192,14 @@ export function AuthProvider({
     setSubmitting(true);
     try {
       if (!emailOtpSent) {
+        const emailRedirectTo =
+          typeof window !== "undefined"
+            ? `${window.location.origin}/${locale}`
+            : `/${locale}`;
         const { error } = await supabase.auth.signInWithOtp({
           email: cleanEmail,
           options: {
+            emailRedirectTo,
             shouldCreateUser: true,
             data: { preferred_locale: locale },
           },
