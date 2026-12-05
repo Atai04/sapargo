@@ -28,6 +28,9 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
+  Star,
+  Tent,
+  Trash2,
   Upload,
   Users,
   X,
@@ -37,7 +40,38 @@ import { useCallback, useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { SaparGoLogo } from "./SaparGoLogo";
 
-type AdminTab = "overview" | "analytics" | "permits" | "rides" | "destinations" | "payouts";
+type AdminTab =
+  | "overview"
+  | "analytics"
+  | "permits"
+  | "rides"
+  | "partners"
+  | "reviews"
+  | "destinations"
+  | "payouts";
+
+interface AdminSupplierApplication {
+  id: string;
+  role: "driver_4x4" | "yurt_host";
+  full_name: string;
+  phone: string;
+  asset_name: string;
+  region: string;
+  locale: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+}
+
+interface AdminReviewRow {
+  id: string;
+  target_type: "app" | "destination" | "stay" | "driver";
+  target_slug: string;
+  rating: number;
+  comment: string;
+  author_name: string;
+  locale: string;
+  created_at: string;
+}
 
 interface AdminUserRow {
   id: string;
@@ -242,6 +276,9 @@ export function AdminConsole({
     ...initialDestinations,
   ]);
   const [payouts, setPayouts] = useState<AdminPayoutItem[]>(INITIAL_PAYOUTS);
+  const [applications, setApplications] = useState<AdminSupplierApplication[]>([]);
+  const [applicationsError, setApplicationsError] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<AdminReviewRow[]>([]);
 
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -335,7 +372,7 @@ export function AdminConsole({
     if (!supabase) return;
     setRefreshing(true);
     try {
-      const [permitsRes, destRes, usersRes] = await Promise.all([
+      const [permitsRes, destRes, usersRes, appsRes, reviewsRes] = await Promise.all([
         supabase
           .from("border_permit_requests")
           .select(
@@ -345,7 +382,28 @@ export function AdminConsole({
           .limit(20),
         supabase.from("destinations").select("slug, road_status"),
         supabase.rpc("get_admin_user_stats"),
+        supabase
+          .from("supplier_applications")
+          .select("id, role, full_name, phone, asset_name, region, locale, status, created_at")
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("reviews")
+          .select("id, target_type, target_slug, rating, comment, author_name, locale, created_at")
+          .order("created_at", { ascending: false })
+          .limit(50),
       ]);
+
+      if (appsRes.error) {
+        setApplicationsError(appsRes.error.message);
+      } else {
+        setApplications((appsRes.data ?? []) as AdminSupplierApplication[]);
+        setApplicationsError(null);
+      }
+
+      if (!reviewsRes.error && reviewsRes.data) {
+        setReviews(reviewsRes.data as AdminReviewRow[]);
+      }
 
       if (usersRes.error) {
         setUserStatsError(usersRes.error.message);
@@ -508,6 +566,44 @@ export function AdminConsole({
     showToast("MBank / ELQR hakediş CSV dosyası indirildi.");
   }
 
+  async function handleUpdateApplicationStatus(
+    appId: string,
+    nextStatus: "approved" | "rejected",
+  ) {
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const { error } = await supabase
+      .from("supplier_applications")
+      .update({ status: nextStatus })
+      .eq("id", appId);
+
+    if (error) {
+      showToast(`Hata: ${error.message}`);
+      return;
+    }
+
+    setApplications((prev) =>
+      prev.map((a) => (a.id === appId ? { ...a, status: nextStatus } : a)),
+    );
+    showToast(
+      nextStatus === "approved"
+        ? "Tedarikçi başvurusu onaylandı ✅"
+        : "Tedarikçi başvurusu reddedildi.",
+    );
+  }
+
+  async function handleDeleteReview(reviewId: string) {
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const { error } = await supabase.from("reviews").delete().eq("id", reviewId);
+    if (error) {
+      showToast(`Silme hatası: ${error.message}`);
+      return;
+    }
+    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+    showToast("Yorum kalıcı olarak silindi.");
+  }
+
   const pendingPermitsCount = permits.filter(
     (p) => p.status === "paid" || p.status === "submitted_to_agency",
   ).length;
@@ -523,6 +619,12 @@ export function AdminConsole({
     },
     { id: "permits", label: `Sınır İzinleri (${pendingPermitsCount})`, icon: FileCheck2 },
     { id: "rides", label: `4x4 & Şoförler (${verifiedDriversCount})`, icon: Car },
+    {
+      id: "partners",
+      label: `Başvurular (${applications.filter((a) => a.status === "pending").length})`,
+      icon: Tent,
+    },
+    { id: "reviews", label: `Yorumlar (${reviews.length})`, icon: Star },
     { id: "destinations", label: `Destinasyonlar (${destinations.length})`, icon: MapPin },
     { id: "payouts", label: "Hakediş (MBank / ELQR)", icon: CreditCard },
   ];
@@ -1395,6 +1497,166 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* PARTNERS / SUPPLIER APPLICATIONS TAB */}
+          {tab === "partners" && (
+            <div className="mt-6 space-y-4">
+              <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
+                <div>
+                  <h2 className="text-lg font-black text-white">
+                    Tedarikçi Başvuruları (4x4 Şoför &amp; Yurt Kampı)
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    <code className="text-teal-300">/ky/partner</code> ve{" "}
+                    <code className="text-teal-300">/ru/partner</code> üzerinden gelen tüm başvurular
+                    RLS korumalı <code className="text-teal-300">supplier_applications</code>{" "}
+                    tablosunda tutulur.
+                  </p>
+                </div>
+                <Link
+                  href="/tr/partner"
+                  className="rounded-full border border-teal-400/35 bg-teal-500/15 px-4 py-2 text-xs font-bold text-teal-200 hover:bg-teal-500/25"
+                >
+                  Başvuru Sayfasını Aç →
+                </Link>
+              </div>
+
+              {applicationsError && (
+                <div className="rounded-2xl border border-amber-400/35 bg-amber-500/15 p-4 text-xs text-amber-200">
+                  <p className="font-bold">
+                    Tablo henüz Supabase&apos;de oluşturulmadı ({applicationsError}).
+                  </p>
+                  <p className="mt-1 text-amber-100/90">
+                    Supabase SQL Editor&apos;de{" "}
+                    <code>packages/db/supabase/migrations/20261205000007_supplier_applications.sql</code>{" "}
+                    dosyasını 1 kez çalıştırıp Yenile&apos;ye basın.
+                  </p>
+                </div>
+              )}
+
+              {!applicationsError && applications.length === 0 && (
+                <div className="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">
+                  Henüz bekleyen şoför veya yurt kampı başvurusu yok.
+                </div>
+              )}
+
+              {applications.map((app) => (
+                <div
+                  key={app.id}
+                  className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">
+                        {app.role === "driver_4x4" ? "🚙 4x4 Şoför" : "⛺ Yurt Sahibi"}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          app.status === "approved"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : app.status === "rejected"
+                              ? "bg-rose-500/20 text-rose-300"
+                              : "bg-amber-500/20 text-amber-300"
+                        }`}
+                      >
+                        {app.status === "approved"
+                          ? "Onaylandı"
+                          : app.status === "rejected"
+                            ? "Reddedildi"
+                            : "İncelemede"}
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        {app.region} • {app.locale.toUpperCase()}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-base font-black text-white">{app.full_name}</h3>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      {app.phone} {app.asset_name ? `• ${app.asset_name}` : ""}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={`https://wa.me/${app.phone.replace(/[^\d]/g, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                    >
+                      WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleUpdateApplicationStatus(app.id, "approved")}
+                      className="rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+                    >
+                      Onayla
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleUpdateApplicationStatus(app.id, "rejected")}
+                      className="rounded-full bg-rose-600/80 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                    >
+                      Reddet
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* REVIEWS MODERATION TAB */}
+          {tab === "reviews" && (
+            <div className="mt-6 space-y-4">
+              <div className="glass-panel rounded-2xl p-5">
+                <h2 className="text-lg font-black text-white">
+                  Kullanıcı Yorumları &amp; Puan Moderasyonu ({reviews.length})
+                </h2>
+                <p className="mt-1 text-xs text-slate-300">
+                  Giriş yapan turistlerin uygulama ve destinasyon yorumlarını buradan izleyebilir,
+                  uygunsuz/spam yorumları tek tıkla silebilirsiniz.
+                </p>
+              </div>
+
+              {reviews.length === 0 ? (
+                <div className="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">
+                  Henüz yayınlanmış turist yorumu yok.
+                </div>
+              ) : (
+                reviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="glass-panel flex flex-wrap items-start justify-between gap-4 rounded-2xl p-5"
+                  >
+                    <div className="max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-black text-amber-400">
+                          {"★".repeat(rev.rating)}
+                          {"☆".repeat(Math.max(0, 5 - rev.rating))}
+                        </span>
+                        <span className="font-bold text-white">{rev.author_name}</span>
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-teal-200">
+                          {rev.target_type}: {rev.target_slug}
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          {rev.locale.toUpperCase()} • {rev.created_at.slice(0, 10)}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-200">{rev.comment}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteReview(rev.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/35 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Sil
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
           )}
         </div>

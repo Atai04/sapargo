@@ -14,6 +14,7 @@ Supabase Dashboard → **SQL Editor** ekranında aşağıdaki 6 dosyanın sıray
 4. `packages/db/supabase/migrations/20261204000004_admin_analytics_and_visits.sql` — Admin analiz altyapısı
 5. `packages/db/supabase/migrations/20261204000005_admin_authenticated_users_stats.sql` — Gerçek Gmail/Auth kullanıcı & giriş sayacı (`admin_authenticated_users_stats`)
 6. `packages/db/supabase/migrations/20261204000006_reviews_and_ratings.sql` — Kullanıcı puanlama ve yorumlar (`reviews`)
+7. `packages/db/supabase/migrations/20261205000007_supplier_applications.sql` — 4x4 şoför & yurt kampı tedarikçi başvuruları (`supplier_applications`, RLS korumalı)
 
 ---
 

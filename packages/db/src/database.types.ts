@@ -337,6 +337,33 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["reviews"]["Insert"]>;
         Relationships: [];
       };
+      supplier_applications: {
+        Row: {
+          id: string;
+          role: "driver_4x4" | "yurt_host";
+          full_name: string;
+          phone: string;
+          asset_name: string;
+          region: string;
+          locale: string;
+          status: "pending" | "approved" | "rejected";
+          admin_notes: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          role: "driver_4x4" | "yurt_host";
+          full_name: string;
+          phone: string;
+          asset_name?: string;
+          region?: string;
+          locale?: string;
+          status?: "pending" | "approved" | "rejected";
+          admin_notes?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["supplier_applications"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

@@ -90,16 +90,16 @@ export function SupplierPortal({ locale }: { locale: SupportedLocale }) {
     if (!fullName.trim() || !phone.trim()) return;
     setApplying(true);
     try {
-      await fetch("/api/telegram/notify", {
+      await fetch("/api/partner/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bookingId: `partner-${Date.now()}`,
-          orderNumber: `PARTNER`,
-          routeLabel: `[New ${role === "driver_4x4" ? "4x4 Driver" : "Yurt Host"}] ${fullName.trim()} | ${phone.trim()} | ${assetName.trim() || "N/A"} (${region.trim() || "KG"})`,
-          departureDate: "Onboarding",
-          seatsBooked: 1,
-          driverPayoutKgs: 0,
+          role,
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          assetName: assetName.trim(),
+          region: region.trim() || "Kyrgyzstan",
+          locale,
         }),
       });
       setApplied(true);
