@@ -135,6 +135,19 @@ export function LiveKyrgyzstanMap({
       markersRef.current = L.layerGroup().addTo(map);
       userMarkerRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
+
+      // Ensure Leaflet recalculates container bounds cleanly inside dynamic tabs/drawers
+      window.setTimeout(() => {
+        if (!cancelled) map.invalidateSize();
+      }, 180);
+
+      if (typeof ResizeObserver !== "undefined" && containerRef.current) {
+        const observer = new ResizeObserver(() => {
+          map.invalidateSize();
+        });
+        observer.observe(containerRef.current);
+        map.once("unload", () => observer.disconnect());
+      }
     }
 
     void initMap();

@@ -21,12 +21,15 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Compass,
+  Download,
   Droplets,
   ExternalLink,
+  FileDown,
   HardDriveDownload,
   Map as MapIcon,
   MapPin,
   Mountain,
+  PhoneCall,
   ShieldAlert,
   Signal,
   Smartphone,
@@ -34,12 +37,137 @@ import {
   Trash2,
   Volume2,
   Wallet,
+  Wifi,
   WifiOff,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DownloadGpxButton } from "./DownloadGpxButton";
-import { LiveKyrgyzstanMap, type LiveMapPin } from "./LiveKyrgyzstanMap";
+import type { LiveMapPin } from "./LiveKyrgyzstanMap";
+
+const LiveKyrgyzstanMap = dynamic(
+  () => import("./LiveKyrgyzstanMap").then((m) => m.LiveKyrgyzstanMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[440px] w-full flex-col items-center justify-center gap-2 rounded-[26px] border border-white/15 bg-[#0b192c] text-xs font-bold text-slate-300 sm:h-[500px]">
+        <MapIcon className="h-6 w-6 animate-pulse text-[#19B22E]" />
+        <span>2GIS Map loading...</span>
+      </div>
+    ),
+  },
+);
+
+const PACK_DATA_PREFIX = "sapargo_offline_pack_data_v2_";
+
+function escapeXml(val: string): string {
+  return val
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildRegionalCombinedGpx(
+  packTitle: string,
+  packDestinations: readonly DestinationPreview[],
+): string {
+  const waypointsXml = packDestinations
+    .flatMap((dest) => {
+      const mainWp = `  <wpt lat="${dest.latitude}" lon="${dest.longitude}">
+    <ele>${dest.elevationMeters}</ele>
+    <name>${escapeXml(dest.nameI18n.en)}</name>
+    <desc>${escapeXml(dest.summaryI18n.en)}</desc>
+  </wpt>`;
+      const subWps = dest.waypoints.map(
+        (wp) => `  <wpt lat="${wp.latitude}" lon="${wp.longitude}">
+    <ele>${wp.elevationMeters}</ele>
+    <name>${escapeXml(`${dest.nameI18n.en} — ${wp.name}`)}</name>
+    <type>${escapeXml(wp.kind)}</type>
+  </wpt>`,
+      );
+      return [mainWp, ...subWps];
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="SaparGo Kyrgyzstan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>${escapeXml(packTitle)}</name>
+    <desc>SaparGo Offline GPX Pack — Import into Organic Maps, Maps.me, or Garmin</desc>
+  </metadata>
+${waypointsXml}
+</gpx>`;
+}
+
+function buildOfflinePocketGuideHtml(
+  packTitle: string,
+  locale: SupportedLocale,
+  packDestinations: readonly DestinationPreview[],
+): string {
+  const routeRows = packDestinations
+    .map((d) => {
+      const wps = d.waypoints
+        .map(
+          (w) =>
+            `<li><strong>${escapeXml(w.name)}</strong> (${w.kind}, ${w.elevationMeters}m) — ${w.latitude.toFixed(4)}, ${w.longitude.toFixed(4)}</li>`,
+        )
+        .join("");
+      return `<div class="card">
+        <h3>${escapeXml(pickLocalizedField(d.nameI18n, locale))} (${d.elevationMeters} m)</h3>
+        <p>${escapeXml(pickLocalizedField(d.summaryI18n, locale))}</p>
+        <p class="meta">GPS: ${d.latitude.toFixed(4)}° N, ${d.longitude.toFixed(4)}° E • ${d.requiresBorderPermit ? "Border Permit REQUIRED" : "No Permit Needed"}</p>
+        <ul>${wps}</ul>
+      </div>`;
+    })
+    .join("");
+
+  const phraseRows = PHRASE_CARDS.slice(0, 8)
+    .map(
+      (p) =>
+        `<tr><td>${escapeXml(pickLocalizedField(p.meaningI18n, locale))}</td><td><strong>${escapeXml(p.kyrgyz)}</strong><br><small>${escapeXml(p.kyrgyzPhonetic)}</small></td><td><strong>${escapeXml(p.russian)}</strong></td></tr>`,
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="${locale}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SaparGo Offline Guide — ${escapeXml(packTitle)}</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0b132b;color:#f8fafc;margin:0;padding:20px;line-height:1.5;}
+  h1,h2,h3{margin:0 0 8px;} .sos{background:#7f1d1d;border:1px solid #ef4444;border-radius:14px;padding:14px;margin:16px 0;}
+  .card{background:#111c33;border:1px solid #233554;border-radius:14px;padding:16px;margin:12px 0;}
+  .meta{color:#5eead4;font-size:13px;font-weight:700;} ul{padding-left:18px;font-size:13px;}
+  table{width:100%;border-collapse:collapse;background:#111c33;border-radius:12px;overflow:hidden;font-size:13px;}
+  td,th{padding:10px;border-bottom:1px solid #233554;text-align:left;}
+</style>
+</head>
+<body>
+  <h1>SaparGo — ${escapeXml(packTitle)}</h1>
+  <p>100% Offline Mountain Survival Guide • Open anytime without mobile signal.</p>
+  <div class="sos"><strong>Kyrgyzstan Emergency SOS:</strong> Unified <strong>112</strong> • Police <strong>102</strong> • Ambulance <strong>103</strong> • Mountain Rescue <strong>161</strong> • SaparGo WhatsApp: +996 709 391 777</div>
+  <h2>Routes &amp; GPS Waypoints</h2>
+  ${routeRows}
+  <h2>Offline Kyrgyz &amp; Russian Phrases</h2>
+  <table><thead><tr><th>Meaning</th><th>Kyrgyz (KY)</th><th>Russian (RU)</th></tr></thead><tbody>${phraseRows}</tbody></table>
+</body>
+</html>`;
+}
+
+function triggerFileDownload(content: string, filename: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 interface OfflineKitExperienceProps {
   locale: SupportedLocale;
@@ -63,13 +191,22 @@ export function OfflineKitExperience({
   const [selectedSlug, setSelectedSlug] = useState(destinations[0]?.slug ?? "kel-suu");
   const [savedPacks, setSavedPacks] = useState<string[]>([]);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [packToast, setPackToast] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
   const [priceCategory, setPriceCategory] = useState<"all" | FairPriceCategory>("all");
   const [currency, setCurrency] = useState<"KGS" | "USD">("KGS");
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
     return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -113,17 +250,87 @@ export function OfflineKitExperience({
     }
   }
 
-  function handleSavePack(packId: string) {
+  async function handleSavePack(packId: string) {
+    const pack = OFFLINE_REGIONAL_PACKS.find((p) => p.id === packId);
+    if (!pack) return;
     setDownloadingId(packId);
-    window.setTimeout(() => {
+
+    try {
+      const packDests = pack.destinationSlugs
+        .map((slug) => destinations.find((d) => d.slug === slug))
+        .filter((d): d is DestinationPreview => Boolean(d));
+      const packTitle = pickLocalizedField(pack.titleI18n, locale);
+
+      // 1. Build real combined GPX 1.1 file and persist full route bundle offline
+      const gpxXml = buildRegionalCombinedGpx(packTitle, packDests);
+      try {
+        window.localStorage.setItem(
+          `${PACK_DATA_PREFIX}${packId}`,
+          JSON.stringify({
+            id: packId,
+            title: packTitle,
+            savedAt: new Date().toISOString(),
+            gpxXml,
+            destinations: packDests.map((d) => ({
+              slug: d.slug,
+              name: pickLocalizedField(d.nameI18n, locale),
+              lat: d.latitude,
+              lng: d.longitude,
+              elevation: d.elevationMeters,
+              waypoints: d.waypoints,
+            })),
+          }),
+        );
+      } catch {
+        // Ignore storage quota restrictions
+      }
+
+      // 2. Cache offline studio phrase audio MP3s via browser Cache API for Airplane Mode
+      if (typeof window !== "undefined" && "caches" in window) {
+        try {
+          const cache = await window.caches.open("sapargo-offline-v1");
+          const audioUrls = PHRASE_CARDS.slice(0, 6).flatMap((p) => [
+            `/audio/phrases/${p.id}-ky.mp3`,
+            `/audio/phrases/${p.id}-ru.mp3`,
+          ]);
+          await Promise.allSettled(audioUrls.map((url) => cache.add(url)));
+        } catch {
+          // Ignore cache API restrictions
+        }
+      }
+
+      // 3. Download real .gpx file ready for Organic Maps / Maps.me / Garmin
+      triggerFileDownload(gpxXml, `sapargo-${packId}.gpx`, "application/gpx+xml;charset=utf-8");
+
       if (!savedPacks.includes(packId)) {
         persistPacks([...savedPacks, packId]);
       }
+      setPackToast(`✓ ${packTitle} (.gpx) indirildi ve tarayıcı önbelleğine kaydedildi!`);
+      window.setTimeout(() => setPackToast(null), 4500);
+    } finally {
       setDownloadingId(null);
-    }, 550);
+    }
+  }
+
+  function handleDownloadPocketGuide(packId: string) {
+    const pack = OFFLINE_REGIONAL_PACKS.find((p) => p.id === packId);
+    if (!pack) return;
+    const packDests = pack.destinationSlugs
+      .map((slug) => destinations.find((d) => d.slug === slug))
+      .filter((d): d is DestinationPreview => Boolean(d));
+    const packTitle = pickLocalizedField(pack.titleI18n, locale);
+    const html = buildOfflinePocketGuideHtml(packTitle, locale, packDests);
+    triggerFileDownload(html, `sapargo-${packId}-offline-guide.html`, "text/html;charset=utf-8");
+    setPackToast(`✓ ${packTitle} Offline Cep Rehberi (.html) indirildi — internetsiz açılabilir!`);
+    window.setTimeout(() => setPackToast(null), 4500);
   }
 
   function handleRemovePack(packId: string) {
+    try {
+      window.localStorage.removeItem(`${PACK_DATA_PREFIX}${packId}`);
+    } catch {
+      // Ignore storage restrictions
+    }
     persistPacks(savedPacks.filter((id) => id !== packId));
   }
 
@@ -247,10 +454,16 @@ export function OfflineKitExperience({
                 {dict.offlineKit.badge}
               </span>
               <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-teal-200">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                {dataSource === "supabase"
-                  ? `Supabase Live (${liveCount} synced / ${destinations.length} total)`
-                  : `Offline Catalog (${destinations.length} routes)`}
+                {isOnline ? (
+                  <Wifi className="h-3.5 w-3.5 text-emerald-400" />
+                ) : (
+                  <WifiOff className="h-3.5 w-3.5 text-amber-400" />
+                )}
+                {isOnline
+                  ? dataSource === "supabase"
+                    ? `Online • ${destinations.length} routes synced (${liveCount} live)`
+                    : `Online • ${destinations.length} routes`
+                  : "Offline Mode Active (Cached Data)"}
               </span>
             </div>
 
@@ -262,13 +475,29 @@ export function OfflineKitExperience({
             </p>
           </div>
 
-          <div className="glass-pill rounded-2xl px-4 py-3 text-xs font-semibold text-slate-200">
-            {t(locale, "offlineKit.savedSummary", {
-              count: savedPacks.length,
-              size: savedTotalMb,
-            })}
+          <div className="flex flex-col items-end gap-2">
+            <div className="glass-pill rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200">
+              {t(locale, "offlineKit.savedSummary", {
+                count: savedPacks.length,
+                size: savedTotalMb,
+              })}
+            </div>
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-950/35 px-3.5 py-2 text-[11px] font-bold text-rose-200">
+              <PhoneCall className="h-3.5 w-3.5 text-rose-400" />
+              <span>SOS KG: 112</span>
+              <span>•</span>
+              <span>Police 102</span>
+              <span>•</span>
+              <span>Rescue 161</span>
+            </div>
           </div>
         </div>
+
+        {packToast && (
+          <div className="mt-4 rounded-2xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-3 text-xs font-bold text-emerald-200">
+            {packToast}
+          </div>
+        )}
 
         {/* Spatial Tab Switcher */}
         <div className="mt-8 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap">
@@ -471,32 +700,51 @@ export function OfflineKitExperience({
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                    {isSaved ? (
-                      <>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 pt-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isDownloading}
+                        onClick={() => void handleSavePack(pack.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#19B22E] px-4 py-2 text-xs font-black text-white shadow-md transition hover:bg-[#159926] disabled:opacity-60"
+                      >
+                        {isSaved ? (
+                          <Download className="h-3.5 w-3.5" />
+                        ) : (
+                          <HardDriveDownload className="h-3.5 w-3.5" />
+                        )}
+                        {isDownloading
+                          ? "..."
+                          : isSaved
+                            ? "GPX Tekrar İndir"
+                            : `${dict.offlineKit.downloadPack} (.gpx)`}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadPocketGuide(pack.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/35 bg-teal-500/15 px-3.5 py-2 text-xs font-bold text-teal-200 transition hover:bg-teal-500/30"
+                      >
+                        <FileDown className="h-3.5 w-3.5" />
+                        Offline Rehber (.html)
+                      </button>
+                    </div>
+
+                    {isSaved && (
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
                           <CheckCircle2 className="h-4 w-4" />
                           {dict.offlineKit.packSaved}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleRemovePack(pack.id)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-red-500/20 hover:text-red-200"
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-red-500/20 hover:text-red-200"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           {dict.offlineKit.removePack}
                         </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={isDownloading}
-                        onClick={() => handleSavePack(pack.id)}
-                        className="inline-flex items-center gap-2 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-accent/25 transition hover:bg-brand-accent-dark disabled:opacity-60"
-                      >
-                        <HardDriveDownload className="h-4 w-4" />
-                        {isDownloading ? "..." : `${dict.offlineKit.downloadPack} (${pack.sizeMb} MB)`}
-                      </button>
+                      </div>
                     )}
                   </div>
                 </div>

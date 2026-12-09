@@ -31,9 +31,23 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LiveKyrgyzstanMap, type LiveMapPin } from "./LiveKyrgyzstanMap";
+import { BorderPermitGuideCard } from "./BorderPermitGuideCard";
+import type { LiveMapPin } from "./LiveKyrgyzstanMap";
+
+const LiveKyrgyzstanMap = dynamic(
+  () => import("./LiveKyrgyzstanMap").then((m) => m.LiveKyrgyzstanMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[440px] w-full items-center justify-center rounded-[26px] border border-white/15 bg-[#0b192c] text-xs font-bold text-slate-300">
+        2GIS Map loading...
+      </div>
+    ),
+  },
+);
 
 const DEFAULT_WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "996709391777";
@@ -443,25 +457,11 @@ export function AiTripPlanner({ locale }: { locale: SupportedLocale }) {
           {/* Right Column: Permit Alert + Day-by-Day Itinerary + Live Map */}
           <div className="space-y-5 lg:col-span-7">
             {plan.requiresBorderPermit && (
-              <div className="flex flex-col items-start justify-between gap-3 rounded-3xl border border-orange-400/35 bg-orange-500/15 p-5 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-orange-300" />
-                  <div>
-                    <p className="text-sm font-extrabold text-orange-100">
-                      {dict.plannerPage.permitAlertTitle}
-                    </p>
-                    <p className="mt-0.5 text-xs text-orange-100/85">
-                      {dict.plannerPage.permitAlertDesc}
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  href={`/${locale}/border-permit`}
-                  className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-white hover:bg-brand-accent-dark"
-                >
-                  {dict.hero.ctaPermit}
-                </Link>
-              </div>
+              <BorderPermitGuideCard
+                locale={locale}
+                zoneHint="Kel-Suu / Border Zone"
+                compact
+              />
             )}
 
             {/* Day-by-Day Cards */}

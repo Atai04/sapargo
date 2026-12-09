@@ -35,8 +35,21 @@ import {
   Wifi,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { LiveKyrgyzstanMap, type LiveMapPin } from "./LiveKyrgyzstanMap";
+import type { LiveMapPin } from "./LiveKyrgyzstanMap";
+
+const LiveKyrgyzstanMap = dynamic(
+  () => import("./LiveKyrgyzstanMap").then((m) => m.LiveKyrgyzstanMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[440px] w-full items-center justify-center rounded-[26px] border border-white/15 bg-[#0b192c] text-xs font-bold text-slate-300">
+        2GIS Map loading...
+      </div>
+    ),
+  },
+);
 
 interface StaysAndExperiencesHubProps {
   locale: SupportedLocale;

@@ -31,6 +31,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { useAuth } from "./AuthProvider";
+import { BorderPermitGuideCard } from "./BorderPermitGuideCard";
 
 interface BorderPermitWizardProps {
   locale: SupportedLocale;
@@ -244,6 +245,15 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {dict.permit.subtitle}
         </p>
+
+        {/* Always-Visible Transparent Official Portal Links + Required Documents Guide */}
+        <div className="mt-6">
+          <BorderPermitGuideCard
+            locale={locale}
+            zoneHint={selectedCode}
+            hideInternalPermitLink
+          />
+        </div>
 
         {/* Dual Option Mode Switcher: SaparGo Concierge vs. Official DIY Portal + Plus Guide */}
         <div className="mt-6 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-white/15 bg-white/[0.06] p-1.5 backdrop-blur-xl sm:rounded-full">

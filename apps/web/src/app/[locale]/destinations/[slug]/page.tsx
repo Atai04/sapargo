@@ -24,6 +24,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BorderPermitGuideCard } from "@/components/BorderPermitGuideCard";
 import { DownloadGpxButton } from "@/components/DownloadGpxButton";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { loadDestinations } from "@/lib/destinations";
@@ -257,6 +258,16 @@ export default async function DestinationDetailPage({
             </div>
           </div>
         </div>
+
+        {/* If this destination requires a Border Permit, show Official Portal Link + Required Docs + SaparGo Concierge right here */}
+        {destination.requiresBorderPermit && (
+          <div className="mt-6">
+            <BorderPermitGuideCard
+              locale={locale}
+              zoneHint={destination.permitZoneCode ?? name}
+            />
+          </div>
+        )}
       </section>
 
       {/* Traveler Reviews & Ratings for this Destination */}
