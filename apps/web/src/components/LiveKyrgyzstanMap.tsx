@@ -29,29 +29,27 @@ export interface LiveMapPin {
   elevationMeters?: number;
 }
 
-type MapLayerKey = "twogis" | "satellite" | "night";
+type MapLayerKey = "twogis" | "topo" | "satellite";
 
 const TILE_LAYERS: Record<
   MapLayerKey,
-  { url: string; attribution: string; maxZoom: number; subdomains?: string }
+  { url: string; attribution: string; maxZoom: number }
 > = {
-  // Crisp light cream/mint/blue palette matching 2GIS aesthetic (no red topographic tint)
+  // 100% free, zero-API-key crisp light cream/mint/blue map matching 2GIS aesthetic
   twogis: {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 19,
-    subdomains: "abcd",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri &mdash; World Street Map",
+    maxZoom: 18,
+  },
+  topo: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri &mdash; World Topo Map",
+    maxZoom: 18,
   },
   satellite: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{x}/{y}",
-    attribution: "&copy; Esri World Imagery",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri World Imagery",
     maxZoom: 17,
-  },
-  night: {
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 19,
-    subdomains: "abcd",
   },
 };
 
@@ -86,6 +84,7 @@ export function LiveKyrgyzstanMap({
   const userMarkerRef = useRef<import("leaflet").LayerGroup | null>(null);
 
   const [layer, setLayer] = useState<MapLayerKey>("twogis");
+  const [mapReady, setMapReady] = useState(false);
   const [activeId, setActiveId] = useState<string>(selectedId ?? pins[0]?.id ?? "");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -129,14 +128,14 @@ export function LiveKyrgyzstanMap({
       tileLayerRef.current = L.tileLayer(cfg.url, {
         attribution: cfg.attribution,
         maxZoom: cfg.maxZoom,
-        ...(cfg.subdomains ? { subdomains: cfg.subdomains } : {}),
       }).addTo(map);
 
       markersRef.current = L.layerGroup().addTo(map);
       userMarkerRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
+      setMapReady(true);
 
-      // Ensure Leaflet recalculates container bounds cleanly inside dynamic tabs/drawers
+      // Recalculate container bounds cleanly inside dynamic tabs/drawers
       window.setTimeout(() => {
         if (!cancelled) map.invalidateSize();
       }, 180);
@@ -154,6 +153,7 @@ export function LiveKyrgyzstanMap({
 
     return () => {
       cancelled = true;
+      setMapReady(false);
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -165,10 +165,10 @@ export function LiveKyrgyzstanMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch tile layer (2GIS Light / Satellite / Night)
+  // Switch tile layer (2GIS Street / Mountain Topo / Satellite)
   useEffect(() => {
     async function switchLayer() {
-      if (!mapRef.current) return;
+      if (!mapReady || !mapRef.current) return;
       const L = await import("leaflet");
       if (tileLayerRef.current) {
         tileLayerRef.current.remove();
@@ -177,23 +177,21 @@ export function LiveKyrgyzstanMap({
       tileLayerRef.current = L.tileLayer(cfg.url, {
         attribution: cfg.attribution,
         maxZoom: cfg.maxZoom,
-        ...(cfg.subdomains ? { subdomains: cfg.subdomains } : {}),
       }).addTo(mapRef.current);
     }
     void switchLayer();
-  }, [layer]);
+  }, [layer, mapReady]);
 
-  // Render crisp 2GIS-style labeled pill markers
+  // Render crisp 2GIS-style labeled pill markers with full clickable hitboxes
   useEffect(() => {
     async function renderPins() {
-      if (!mapRef.current || !markersRef.current) return;
+      if (!mapReady || !mapRef.current || !markersRef.current) return;
       const L = await import("leaflet");
       const group = markersRef.current;
       group.clearLayers();
 
       for (const pin of filteredPins) {
         const isSelected = pin.id === effectiveSelectedId;
-        // 2GIS signature green for routes, warm orange for yurts, crisp blue for experiences
         const bgColor =
           pin.kind === "yurt"
             ? "#E36414"
@@ -202,18 +200,21 @@ export function LiveKyrgyzstanMap({
               : "#19B22E";
 
         const shortTitle = escapeHtml(
-          pin.title.length > 22 ? `${pin.title.slice(0, 21)}…` : pin.title,
+          pin.title.length > 20 ? `${pin.title.slice(0, 19)}…` : pin.title,
         );
         const priceHtml = pin.priceLabel
           ? `<span style="margin-left:5px;padding:1px 5px;border-radius:9999px;background:rgba(255,255,255,0.22);font-size:10px;">${escapeHtml(pin.priceLabel)}</span>`
           : "";
 
+        const iconWidth = isSelected ? 180 : 140;
+        const iconHeight = 36;
+
         const icon = L.divIcon({
           className: "sapargo-2gis-pin",
-          html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;">
+          html: `<div style="width:${iconWidth}px;height:${iconHeight}px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;">
             <div style="
               display:inline-flex;align-items:center;white-space:nowrap;
-              padding:${isSelected ? "5px 10px" : "3px 8px"};
+              padding:${isSelected ? "4px 10px" : "3px 8px"};
               border-radius:9999px;
               background:${isSelected ? bgColor : "#ffffff"};
               color:${isSelected ? "#ffffff" : "#0f172a"};
@@ -235,8 +236,8 @@ export function LiveKyrgyzstanMap({
               margin-top:-1px;
             "></div>
           </div>`,
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
+          iconSize: [iconWidth, iconHeight],
+          iconAnchor: [Math.round(iconWidth / 2), iconHeight],
         });
 
         const marker = L.marker([pin.latitude, pin.longitude], {
@@ -252,15 +253,15 @@ export function LiveKyrgyzstanMap({
     }
 
     void renderPins();
-  }, [filteredPins, effectiveSelectedId, onSelectPin]);
+  }, [filteredPins, effectiveSelectedId, onSelectPin, mapReady]);
 
   // Smooth flyTo when selected pin changes
   useEffect(() => {
-    if (!mapRef.current || !activePin) return;
+    if (!mapReady || !mapRef.current || !activePin) return;
     mapRef.current.flyTo([activePin.latitude, activePin.longitude], 9, {
       duration: 0.65,
     });
-  }, [activePin?.id, activePin?.latitude, activePin?.longitude]);
+  }, [activePin?.id, activePin?.latitude, activePin?.longitude, mapReady]);
 
   function handleSelectPin(pin: LiveMapPin) {
     setActiveId(pin.id);
@@ -374,8 +375,8 @@ export function LiveKyrgyzstanMap({
           {(
             [
               ["twogis", "2GIS"],
+              ["topo", dict.staysPage.mapLayerTopo],
               ["satellite", dict.staysPage.mapLayerSatellite],
-              ["night", "Dark"],
             ] as const
           ).map(([key, label]) => (
             <button
