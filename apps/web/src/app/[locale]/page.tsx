@@ -2,17 +2,14 @@ import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18
 import {
   ArrowUpRight,
   BriefcaseBusiness,
-  Car,
   Compass,
-  FileCheck2,
   Globe2,
   Snowflake,
   Sparkles,
-  Tent,
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HomeAudioPhrasesSection } from "@/components/HomeAudioPhrasesSection";
+import { GuidedStartBar } from "@/components/GuidedStartBar";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { SpatialGlassShowcase } from "@/components/SpatialGlassShowcase";
 import { SpatialHeroExplorer } from "@/components/SpatialHeroExplorer";
@@ -33,99 +30,35 @@ export default async function HomePage({
 
   return (
     <div>
-      {/* 1. Cinematic Wisata Hero + Rome Explorer 3D Coverflow (Real Photo Pairs) */}
+      {/* 1. Cinematic Kyrgyzstan Hero */}
       <SpatialHeroExplorer
         locale={locale}
         destinations={heroDestinations.length > 0 ? heroDestinations : destinations}
       />
 
-      {/* 2. Quick-Access Kyrgyz & Russian Studio Audio Phrases (1-Tap Offline Play) */}
-      <HomeAudioPhrasesSection locale={locale} />
+      {/* 2. Guided 1-Tap Start Bar + 3-Step Trust Flow */}
+      <GuidedStartBar locale={locale} />
 
-      {/* 3. Doha Explorer Spatial Glassmorphism Showcase (All 12 Kyrgyzstan Routes) */}
+      {/* 3. Featured Kyrgyzstan Destinations (12 Iconic Routes) */}
       <SpatialGlassShowcase locale={locale} destinations={destinations} />
 
-      {/* 4. Four-Module Conversion Funnel (Frosted Glass Cards) */}
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            href={`/${locale}/offline-kit`}
-            className="glass-panel group rounded-3xl p-6 text-start transition duration-300 hover:-translate-y-1.5 hover:border-emerald-400/40"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
-              <Compass className="h-6 w-6" />
-            </div>
-            <h2 className="mt-5 text-lg font-bold text-white group-hover:text-emerald-200">
-              {dict.modules.offlineTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              {dict.modules.offlineDesc}
-            </p>
-          </Link>
-
-          <Link
-            href={`/${locale}/border-permit`}
-            className="glass-panel group rounded-3xl p-6 text-start transition duration-300 hover:-translate-y-1.5 hover:border-brand-accent/50"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-accent/20 text-orange-300 ring-1 ring-orange-400/30">
-              <FileCheck2 className="h-6 w-6" />
-            </div>
-            <h2 className="mt-5 text-lg font-bold text-white group-hover:text-orange-200">
-              {dict.modules.permitTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              {dict.modules.permitDesc}
-            </p>
-          </Link>
-
-          <Link
-            href={`/${locale}/shared-4x4`}
-            className="glass-panel group rounded-3xl p-6 text-start transition duration-300 hover:-translate-y-1.5 hover:border-teal-400/50"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-500/20 text-teal-200 ring-1 ring-teal-400/30">
-              <Car className="h-6 w-6" />
-            </div>
-            <h2 className="mt-5 text-lg font-bold text-white group-hover:text-teal-200">
-              {dict.modules.ridesTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              {dict.modules.ridesDesc}
-            </p>
-          </Link>
-
-          <Link
-            href={`/${locale}/stays`}
-            className="glass-panel group rounded-3xl p-6 text-start transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/50"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/30">
-              <Tent className="h-6 w-6" />
-            </div>
-            <h2 className="mt-5 text-lg font-bold text-white group-hover:text-amber-200">
-              {dict.nav.stays}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              {dict.staysPage.subtitle}
-            </p>
-          </Link>
-        </div>
-      </section>
-
-      {/* 4.5 Phase 3 Spotlight Row: AI Trip Planner + Winter Ski & Hot Springs */}
-      <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
-        <div className="grid gap-5 lg:grid-cols-2">
+      {/* 4. Focused AI Trip Planner Spotlight + Compact Secondary Channels */}
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Primary Spotlight: AI Trip Planner */}
           <Link
             href={`/${locale}/planner`}
-            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-orange-400/30 bg-gradient-to-br from-[#0F4C5C]/45 via-[#071525]/85 to-[#E36414]/20 p-6 text-start transition hover:-translate-y-0.5 hover:border-brand-accent/60 sm:p-7"
+            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-orange-400/30 bg-gradient-to-br from-[#0F4C5C]/45 via-[#071525]/85 to-[#E36414]/20 p-6 text-start transition hover:-translate-y-0.5 hover:border-brand-accent/60 sm:p-7 lg:col-span-7"
           >
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/35 bg-orange-500/15 px-3 py-1 text-[11px] font-bold text-orange-200">
                 <Sparkles className="h-3.5 w-3.5 text-brand-accent" />
                 {dict.plannerPage.badge}
               </span>
-              <h2 className="mt-3 text-2xl font-black text-white">
+              <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">
                 {dict.plannerPage.title}
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="mt-2 max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
                 {dict.plannerPage.subtitle}
               </p>
             </div>
@@ -136,79 +69,97 @@ export default async function HomePage({
             </span>
           </Link>
 
-          <Link
-            href={`/${locale}/winter`}
-            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-sky-400/30 bg-gradient-to-br from-[#0C2D48]/60 via-[#071525]/85 to-[#38BDF8]/15 p-6 text-start transition hover:-translate-y-0.5 hover:border-sky-300/60 sm:p-7"
-          >
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 text-[11px] font-bold text-sky-200">
-                <Snowflake className="h-3.5 w-3.5 text-sky-300" />
-                {dict.winterPage.badge}
-              </span>
-              <h2 className="mt-3 text-2xl font-black text-white">
-                {dict.winterPage.title}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                {dict.winterPage.subtitle}
-              </p>
+          {/* Compact Secondary Channels (Offline Kit, Winter Ski, Central Asia) */}
+          <div className="flex flex-col justify-between gap-3 lg:col-span-5">
+            <div className="px-1 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+              {dict.guidedFlow.moreTitle}
             </div>
 
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-sky-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-400/25 transition group-hover:bg-sky-300">
-              {dict.winterPage.bookWinter}
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </Link>
+            <Link
+              href={`/${locale}/offline-kit`}
+              className="glass-panel group flex items-center justify-between gap-4 rounded-2xl border-emerald-400/20 p-4 text-start transition hover:border-emerald-400/50"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30">
+                  <Compass className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-white">
+                    {dict.modules.offlineTitle}
+                  </div>
+                  <div className="text-xs text-slate-400">{dict.guidedFlow.offlineShort}</div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-emerald-300" />
+            </Link>
 
-          <Link
-            href={`/${locale}/central-asia`}
-            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-teal-400/30 bg-gradient-to-br from-[#0A2F35]/60 via-[#071525]/85 to-[#14B8A6]/15 p-6 text-start transition hover:-translate-y-0.5 hover:border-teal-300/60 sm:p-7"
-          >
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/35 bg-teal-500/15 px-3 py-1 text-[11px] font-bold text-teal-200">
-                <Globe2 className="h-3.5 w-3.5 text-teal-300" />
-                {dict.centralAsiaPage.badge}
-              </span>
-              <h2 className="mt-3 text-2xl font-black text-white">
-                {dict.centralAsiaPage.title}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                {dict.centralAsiaPage.subtitle}
-              </p>
-            </div>
+            <Link
+              href={`/${locale}/winter`}
+              className="glass-panel group flex items-center justify-between gap-4 rounded-2xl border-sky-400/20 p-4 text-start transition hover:border-sky-300/50"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30">
+                  <Snowflake className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-white">{dict.winterPage.title}</div>
+                  <div className="text-xs text-slate-400">{dict.winterPage.filterSki}</div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-sky-300" />
+            </Link>
 
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-teal-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-teal-400/25 transition group-hover:bg-teal-300">
-              {dict.centralAsiaPage.filterTajikistan} &amp; {dict.centralAsiaPage.filterKazakhstan}
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </Link>
-
-          <Link
-            href={`/${locale}/partner`}
-            className="glass-panel group flex flex-col justify-between gap-5 rounded-[28px] border-emerald-400/30 bg-gradient-to-br from-[#0B2A22]/60 via-[#071525]/85 to-[#10B981]/15 p-6 text-start transition hover:-translate-y-0.5 hover:border-emerald-300/60 sm:p-7"
-          >
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
-                <BriefcaseBusiness className="h-3.5 w-3.5 text-emerald-300" />
-                {dict.partnerPage.badge}
-              </span>
-              <h2 className="mt-3 text-2xl font-black text-white">
-                {dict.partnerPage.title}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                {dict.partnerPage.subtitle}
-              </p>
-            </div>
-
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-400/25 transition group-hover:bg-emerald-300">
-              {dict.partnerPage.roleDriver} / {dict.partnerPage.roleHost}
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </Link>
+            <Link
+              href={`/${locale}/central-asia`}
+              className="glass-panel group flex items-center justify-between gap-4 rounded-2xl border-teal-400/20 p-4 text-start transition hover:border-teal-300/50"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/30">
+                  <Globe2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-white">
+                    {dict.centralAsiaPage.title}
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    {dict.centralAsiaPage.filterTajikistan} &amp;{" "}
+                    {dict.centralAsiaPage.filterKazakhstan}
+                  </div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-teal-300" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* 5. Verified Traveler Reviews & App Ratings */}
       <ReviewsSection locale={locale} targetType="app" targetSlug="sapargo-app" />
+
+      {/* 6. Subtle Dedicated Partner Strip (Separated from Tourist Funnel) */}
+      <section className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-emerald-400/20 bg-emerald-950/20 px-6 py-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+              <BriefcaseBusiness className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-white">
+                {dict.guidedFlow.partnerStripTitle}
+              </div>
+              <div className="text-xs text-slate-400">{dict.partnerPage.badge}</div>
+            </div>
+          </div>
+
+          <Link
+            href={`/${locale}/partner`}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-5 py-2.5 text-xs font-extrabold text-emerald-200 transition hover:bg-emerald-500/35"
+          >
+            {dict.guidedFlow.partnerStripCta}
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

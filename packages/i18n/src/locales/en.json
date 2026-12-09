@@ -398,5 +398,25 @@
     "paymentBody": "For physical travel services (shared 4x4 seats, yurt camps, local experiences), your 15% booking deposit is processed via PCI-DSS certified payment partners — SaparGo never stores card numbers. Driver/host contact details unlock immediately upon deposit confirmation. The remaining 85% balance is paid directly to your verified local driver or yurt host upon meetup.",
     "deletionTitle": "4. Account & Data Deletion Request",
     "deletionBody": "You may request permanent deletion of your SaparGo account, reviews, and any stored travel documents at any time. Message our Bishkek support team on WhatsApp (+996 709 391 777) from your registered contact or email us — all personal records are erased within 48 hours."
+  },
+  "guidedFlow": {
+    "eyebrow": "START IN 1 TAP",
+    "title": "What do you need for your Kyrgyzstan trip?",
+    "subtitle": "Pick your goal below and go straight to the right tool — no clutter.",
+    "ridesShort": "Split a verified 4x4 seat",
+    "permitShort": "Kel-Suu & border zones in 2 min",
+    "staysShort": "Yurt camps & horse treks",
+    "plannerShort": "Custom day-by-day budget plan",
+    "offlineShort": "Offline maps, GPX & audio cards",
+    "howItWorksTitle": "How SaparGo Works in 3 Simple Steps",
+    "step1Title": "1. Pick Route & Dates",
+    "step1Desc": "Choose a shared 4x4 seat, yurt camp, or border permit zone.",
+    "step2Title": "2. Lock with 15% Deposit",
+    "step2Desc": "Pay 15% safely online; pay the remaining 85% directly on meetup.",
+    "step3Title": "3. Instant Telegram Confirm",
+    "step3Desc": "Your verified local driver or host confirms and contact details unlock.",
+    "moreTitle": "More Ways to Travel",
+    "partnerStripTitle": "Are you a 4x4 driver or yurt camp host in Kyrgyzstan?",
+    "partnerStripCta": "Join SaparGo Partners"
   }
 }

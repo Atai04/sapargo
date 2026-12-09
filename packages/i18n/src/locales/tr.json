@@ -398,5 +398,25 @@
     "paymentBody": "Fiziksel seyahat hizmetleri (paylaşımlı 4x4, yurt kampı, yerel deneyimler) için %15 kapora PCI-DSS lisanslı ödeme altyapısından geçer; kart bilgileriniz asla sunucularımızda tutulmaz. Kapora onaylandığında şoför/yurt sahibi telefonu açılır, kalan %85 doğrudan buluşmada ödenir.",
     "deletionTitle": "4. Hesap ve Veri Silme Talebi",
     "deletionBody": "SaparGo hesabınızın, yorumlarınızın ve yüklediğiniz tüm belgelerin kalıcı olarak silinmesini istediğiniz an talep edebilirsiniz. Bişkek destek hattımıza WhatsApp (+996 709 391 777) üzerinden yazmanız yeterlidir; tüm kayıtlar 48 saat içinde silinir."
+  },
+  "guidedFlow": {
+    "eyebrow": "TEK TIKLA YÖNLENDİRME",
+    "title": "Kırgızistan gezin için neye ihtiyacın var?",
+    "subtitle": "Aşağıdan hedefini seç, kalabalıkta kaybolmadan seni doğrudan doğru ekrana götürelim.",
+    "ridesShort": "Doğrulanmış 4x4 koltuk paylaş",
+    "permitShort": "Kel-Suu ve sınır bölgeleri (2 dk)",
+    "staysShort": "Yurt kampları ve at turları",
+    "plannerShort": "Bütçene özel gün gün rota",
+    "offlineShort": "Offline harita, GPX ve sesli kartlar",
+    "howItWorksTitle": "SaparGo 3 Basit Adımda Nasıl Çalışır?",
+    "step1Title": "1. Rota & Tarih Seç",
+    "step1Desc": "Ortak 4x4 koltuğu, yurt kampı veya sınır izni bölgeni belirle.",
+    "step2Title": "2. %15 Güvenli Kapora",
+    "step2Desc": "Yerini %15 online kapora ile kilitle; kalan %85'i buluşmada öde.",
+    "step3Title": "3. Anında Onay & İletişim",
+    "step3Desc": "Doğrulanmış şoför veya yurt sahibi Telegram'dan onaylar, numara açılır.",
+    "moreTitle": "Diğer Keşif Seçenekleri",
+    "partnerStripTitle": "Kırgızistan'da 4x4 şoför veya yurt kampı sahibi misiniz?",
+    "partnerStripCta": "Tedarikçi Olarak Katıl"
   }
 }

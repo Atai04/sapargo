@@ -6,7 +6,7 @@ import {
   isValidLocale,
   type SupportedLocale,
 } from "@sapargo/i18n";
-import { Sparkles, Volume2 } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -51,48 +51,35 @@ export default async function LocaleLayout({
               <SaparGoLogo size="sm" />
             </Link>
 
-            {/* Unified Single-Line Desktop Navigation Capsule */}
+            {/* Clean 5-Link Core Desktop Navigation */}
             <nav className="hidden h-9 items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.06] p-1 backdrop-blur-xl lg:flex">
               <Link
                 href={`/${locale}#destinations`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
               >
                 {dict.nav.destinations}
               </Link>
               <Link
-                href={`/${locale}#phrases`}
-                className="inline-flex h-full items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
-              >
-                <Volume2 className="h-3.5 w-3.5 shrink-0 text-teal-300" />
-                {dict.nav.phrases}
-              </Link>
-              <Link
-                href={`/${locale}/offline-kit`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
-              >
-                {dict.nav.offlineKit}
-              </Link>
-              <Link
-                href={`/${locale}/border-permit`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
-              >
-                {dict.nav.borderPermit}
-              </Link>
-              <Link
                 href={`/${locale}/shared-4x4`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
               >
                 {dict.nav.shared4x4}
               </Link>
               <Link
+                href={`/${locale}/border-permit`}
+                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+              >
+                {dict.nav.borderPermit}
+              </Link>
+              <Link
                 href={`/${locale}/stays`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
               >
                 {dict.nav.stays}
               </Link>
               <Link
                 href={`/${locale}/planner`}
-                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold text-orange-200 transition hover:bg-white/12 hover:text-white"
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-orange-200 transition hover:bg-white/12 hover:text-white"
               >
                 <Sparkles className="h-3 w-3 shrink-0 text-brand-accent" />
                 {dict.nav.planner}
@@ -105,7 +92,7 @@ export default async function LocaleLayout({
             </div>
           </div>
 
-          {/* Uniform Single-Line Scrollable Navigation Strip for Tablet/Mobile */}
+          {/* Clean 5-Link Scrollable Navigation Strip for Tablet/Mobile */}
           <nav className="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2 text-xs font-semibold text-slate-200 lg:hidden">
             <Link
               href={`/${locale}#destinations`}
@@ -114,29 +101,16 @@ export default async function LocaleLayout({
               {dict.nav.destinations}
             </Link>
             <Link
-              href={`/${locale}#phrases`}
-              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
-            >
-              <Volume2 className="h-3 w-3 shrink-0 text-teal-300" />
-              {dict.nav.phrases}
-            </Link>
-            <Link
-              href={`/${locale}/offline-kit`}
+              href={`/${locale}/shared-4x4`}
               className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
             >
-              {dict.nav.offlineKit}
+              {dict.nav.shared4x4}
             </Link>
             <Link
               href={`/${locale}/border-permit`}
               className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
             >
               {dict.nav.borderPermit}
-            </Link>
-            <Link
-              href={`/${locale}/shared-4x4`}
-              className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
-            >
-              {dict.nav.shared4x4}
             </Link>
             <Link
               href={`/${locale}/stays`}
@@ -169,7 +143,13 @@ export default async function LocaleLayout({
               <span className="font-bold text-white">{dict.brand.name}</span>
               <span className="ms-2">{dict.brand.tagline}</span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <Link
+                href={`/${locale}/offline-kit`}
+                className="text-slate-300 transition hover:text-white"
+              >
+                🗺️ {dict.nav.offlineKit}
+              </Link>
               <Link
                 href={`/${locale}/winter`}
                 className="text-slate-300 transition hover:text-white"
@@ -194,9 +174,6 @@ export default async function LocaleLayout({
               >
                 🛡️ {dict.legalPage.linkLabel}
               </Link>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
-                RTL-Ready ({dir.toUpperCase()})
-              </span>
             </div>
           </div>
         </footer>
