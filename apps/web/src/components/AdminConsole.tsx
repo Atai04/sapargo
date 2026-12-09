@@ -140,117 +140,6 @@ interface AdminPayoutItem {
   status: "pending_payout" | "paid_out";
 }
 
-const DEMO_PERMITS: AdminPermitItem[] = [
-  {
-    id: "demo-p-1",
-    reference: "SPG-NAR-8421",
-    travelerName: "Elena Kowalski (PL)",
-    zoneCode: "NARYN_KELSUU",
-    dates: "2026-07-15 → 2026-07-19",
-    travelersCount: 2,
-    status: "paid",
-    totalUsd: 90,
-    agencyCostUsd: 50,
-    pdfName: null,
-    isLive: false,
-  },
-  {
-    id: "demo-p-2",
-    reference: "SPG-KAR-3190",
-    travelerName: "Tariq Al-Mansoor (AE)",
-    zoneCode: "KARAKOL_ENGILCHEK",
-    dates: "2026-07-22 → 2026-07-28",
-    travelersCount: 3,
-    status: "submitted_to_agency",
-    totalUsd: 150,
-    agencyCostUsd: 90,
-    pdfName: null,
-    isLive: false,
-  },
-  {
-    id: "demo-p-3",
-    reference: "SPG-NAR-7712",
-    travelerName: "Emre Yılmaz (TR)",
-    zoneCode: "NARYN_KELSUU",
-    dates: "2026-08-03 → 2026-08-06",
-    travelersCount: 2,
-    status: "approved",
-    totalUsd: 90,
-    agencyCostUsd: 50,
-    pdfName: "permit-kel-suu-7712.pdf",
-    isLive: false,
-  },
-];
-
-const INITIAL_DRIVERS: AdminDriverItem[] = [
-  {
-    id: "drv-1",
-    name: "Nurlan Bakytov",
-    vehicle: "Mitsubishi Delica 4x4",
-    plate: "01 KG 482 ABC",
-    seats: 6,
-    languages: ["ky", "ru", "en"],
-    telegramHandle: "@nurlan_4x4kg",
-    isVerified: true,
-  },
-  {
-    id: "drv-2",
-    name: "Azamat Osmonov",
-    vehicle: "Toyota Land Cruiser Prado",
-    plate: "09 KG 719 KRL",
-    seats: 4,
-    languages: ["ky", "ru"],
-    telegramHandle: "@azamat_karakol",
-    isVerified: true,
-  },
-  {
-    id: "drv-3",
-    name: "Ruslan Toktobaev",
-    vehicle: "UAZ 452 Expedition 4x4",
-    plate: "04 KG 205 NRN",
-    seats: 6,
-    languages: ["ky", "ru"],
-    telegramHandle: "@ruslan_naryn4x4",
-    isVerified: false,
-  },
-];
-
-const INITIAL_PAYOUTS: AdminPayoutItem[] = [
-  {
-    id: "pay-1",
-    orderRef: "SPG-4X4-402",
-    entityType: "ride_booking",
-    recipient: "Nurlan Bakytov (Delica 4x4)",
-    mbankAccount: "+996 555 404 900 (MBank)",
-    grossUsd: 260,
-    platformFeeUsd: 39,
-    netPayoutUsd: 221,
-    status: "pending_payout",
-  },
-  {
-    id: "pay-2",
-    orderRef: "SPG-NAR-8421",
-    entityType: "border_permit",
-    recipient: "Bishkek Permit Agency Partner",
-    mbankAccount: "ELQR / DemirBank #4412",
-    grossUsd: 90,
-    platformFeeUsd: 40,
-    netPayoutUsd: 50,
-    status: "pending_payout",
-  },
-  {
-    id: "pay-3",
-    orderRef: "SPG-NAR-7712",
-    entityType: "border_permit",
-    recipient: "Bishkek Permit Agency Partner",
-    mbankAccount: "ELQR / DemirBank #4412",
-    grossUsd: 90,
-    platformFeeUsd: 40,
-    netPayoutUsd: 50,
-    status: "paid_out",
-  },
-];
-
 export function AdminConsole({
   initialTab,
   supabaseReady,
@@ -270,12 +159,13 @@ export function AdminConsole({
   const [userStatsError, setUserStatsError] = useState<string | null>(null);
   const [gmailOnlyFilter, setGmailOnlyFilter] = useState(false);
 
-  const [permits, setPermits] = useState<AdminPermitItem[]>(DEMO_PERMITS);
-  const [drivers, setDrivers] = useState<AdminDriverItem[]>(INITIAL_DRIVERS);
+  // 100% live Supabase records only — zero hardcoded demo/test data
+  const [permits, setPermits] = useState<AdminPermitItem[]>([]);
+  const [drivers, setDrivers] = useState<AdminDriverItem[]>([]);
   const [destinations, setDestinations] = useState<DestinationPreview[]>([
     ...initialDestinations,
   ]);
-  const [payouts, setPayouts] = useState<AdminPayoutItem[]>(INITIAL_PAYOUTS);
+  const [payouts, setPayouts] = useState<AdminPayoutItem[]>([]);
   const [applications, setApplications] = useState<AdminSupplierApplication[]>([]);
   const [applicationsError, setApplicationsError] = useState<string | null>(null);
   const [reviews, setReviews] = useState<AdminReviewRow[]>([]);
@@ -372,27 +262,38 @@ export function AdminConsole({
     if (!supabase) return;
     setRefreshing(true);
     try {
-      const [permitsRes, destRes, usersRes, appsRes, reviewsRes] = await Promise.all([
-        supabase
-          .from("border_permit_requests")
-          .select(
-            "id, zone_code, entry_date, exit_date, travelers_count, travelers_data, status, total_amount_usd, agency_cost_usd, approved_pdf_path",
-          )
-          .order("created_at", { ascending: false })
-          .limit(20),
-        supabase.from("destinations").select("slug, road_status"),
-        supabase.rpc("get_admin_user_stats"),
-        supabase
-          .from("supplier_applications")
-          .select("id, role, full_name, phone, asset_name, region, locale, status, created_at")
-          .order("created_at", { ascending: false })
-          .limit(50),
-        supabase
-          .from("reviews")
-          .select("id, target_type, target_slug, rating, comment, author_name, locale, created_at")
-          .order("created_at", { ascending: false })
-          .limit(50),
-      ]);
+      const [permitsRes, destRes, usersRes, appsRes, reviewsRes, driversRes, paymentsRes] =
+        await Promise.all([
+          supabase
+            .from("border_permit_requests")
+            .select(
+              "id, zone_code, entry_date, exit_date, travelers_count, travelers_data, status, total_amount_usd, agency_cost_usd, approved_pdf_path",
+            )
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase.from("destinations").select("slug, road_status"),
+          supabase.rpc("get_admin_user_stats"),
+          supabase
+            .from("supplier_applications")
+            .select("id, role, full_name, phone, asset_name, region, locale, status, created_at")
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase
+            .from("reviews")
+            .select("id, target_type, target_slug, rating, comment, author_name, locale, created_at")
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase
+            .from("drivers")
+            .select("id, vehicle_model, vehicle_plate, seat_capacity, languages, is_verified")
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase
+            .from("payments")
+            .select("id, entity_type, entity_id, provider, amount_usd, platform_fee_usd, status")
+            .order("created_at", { ascending: false })
+            .limit(50),
+        ]);
 
       if (appsRes.error) {
         setApplicationsError(appsRes.error.message);
@@ -412,7 +313,7 @@ export function AdminConsole({
         setUserStatsError(null);
       }
 
-      if (permitsRes.data && permitsRes.data.length > 0) {
+      if (!permitsRes.error && permitsRes.data) {
         const livePermits: AdminPermitItem[] = permitsRes.data.map((row) => {
           const travelers = Array.isArray(row.travelers_data)
             ? (row.travelers_data as { fullName?: string; nationality?: string }[])
@@ -434,7 +335,42 @@ export function AdminConsole({
             isLive: true,
           };
         });
-        setPermits([...livePermits, ...DEMO_PERMITS]);
+        setPermits(livePermits);
+      }
+
+      if (!driversRes.error && driversRes.data) {
+        const liveDrivers: AdminDriverItem[] = driversRes.data.map((row) => ({
+          id: row.id,
+          name: row.vehicle_model,
+          vehicle: row.vehicle_model,
+          plate: row.vehicle_plate,
+          seats: row.seat_capacity,
+          languages: row.languages ?? ["ky", "ru"],
+          telegramHandle: "@sapargokg_bot",
+          isVerified: row.is_verified,
+        }));
+        setDrivers(liveDrivers);
+      }
+
+      if (!paymentsRes.error && paymentsRes.data) {
+        const livePayouts: AdminPayoutItem[] = paymentsRes.data
+          .filter((p) => p.entity_type === "border_permit" || p.entity_type === "ride_booking")
+          .map((p) => {
+            const gross = Number(p.amount_usd ?? 0);
+            const fee = Number(p.platform_fee_usd ?? 0);
+            return {
+              id: p.id,
+              orderRef: `SPG-${p.id.slice(0, 6).toUpperCase()}`,
+              entityType: p.entity_type as "border_permit" | "ride_booking",
+              recipient: `${p.provider.toUpperCase()} • ${p.entity_id.slice(0, 8)}`,
+              mbankAccount: "MBank / ELQR",
+              grossUsd: gross,
+              platformFeeUsd: fee,
+              netPayoutUsd: Math.max(0, gross - fee),
+              status: p.status === "succeeded" ? "paid_out" : "pending_payout",
+            };
+          });
+        setPayouts(livePayouts);
       }
 
       if (destRes.data && destRes.data.length > 0) {
@@ -590,6 +526,52 @@ export function AdminConsole({
         ? "Tedarikçi başvurusu onaylandı ✅"
         : "Tedarikçi başvurusu reddedildi.",
     );
+  }
+
+  async function handleDeleteApplication(appId: string) {
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const { error } = await supabase.from("supplier_applications").delete().eq("id", appId);
+    if (error) {
+      showToast(`Silme hatası: ${error.message}`);
+      return;
+    }
+    setApplications((prev) => prev.filter((a) => a.id !== appId));
+    showToast("Tedarikçi başvurusu kalıcı olarak silindi.");
+  }
+
+  async function handleClearAllApplications() {
+    if (applications.length === 0) return;
+    if (!window.confirm(`${applications.length} tedarikçi başvurusunun tamamı kalıcı olarak silinsin mi?`)) {
+      return;
+    }
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const ids = applications.map((a) => a.id);
+    const { error } = await supabase.from("supplier_applications").delete().in("id", ids);
+    if (error) {
+      showToast(`Sıfırlama hatası: ${error.message}`);
+      return;
+    }
+    setApplications([]);
+    showToast("Tüm test başvuruları sıfırlandı (0).");
+  }
+
+  async function handleClearAllReviews() {
+    if (reviews.length === 0) return;
+    if (!window.confirm(`${reviews.length} yorumun tamamı kalıcı olarak silinsin mi?`)) {
+      return;
+    }
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const ids = reviews.map((r) => r.id);
+    const { error } = await supabase.from("reviews").delete().in("id", ids);
+    if (error) {
+      showToast(`Sıfırlama hatası: ${error.message}`);
+      return;
+    }
+    setReviews([]);
+    showToast("Tüm test yorumları sıfırlandı (0).");
   }
 
   async function handleDeleteReview(reviewId: string) {
@@ -1196,6 +1178,11 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           {/* TAB 2: BORDER PERMITS QUEUE */}
           {tab === "permits" && (
             <div className="mt-8 space-y-4">
+              {permits.length === 0 && (
+                <div className="glass-panel rounded-3xl p-8 text-center text-xs text-slate-400">
+                  Henüz canlı sınır izni başvurusu yok (0). Turistler başvuru yaptığında burada anlık görünür.
+                </div>
+              )}
               {permits.map((permit) => {
                 const zone = BORDER_PERMIT_ZONES.find((z) => z.code === permit.zoneCode);
                 const netProfit = permit.totalUsd - permit.agencyCostUsd;
@@ -1300,6 +1287,12 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                   Yeni Şoför Ekle
                 </button>
               </div>
+
+              {drivers.length === 0 && (
+                <div className="glass-panel rounded-3xl p-8 text-center text-xs text-slate-400">
+                  Henüz doğrulanmış 4x4 şoför kaydı yok (0). Başvurular sekmesinden onaylayabilir veya yukarıdan ekleyebilirsiniz.
+                </div>
+              )}
 
               <div className="grid gap-4 md:grid-cols-3">
                 {drivers.map((drv) => (
@@ -1440,6 +1433,12 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                 </button>
               </div>
 
+              {payouts.length === 0 && (
+                <div className="glass-panel rounded-3xl p-8 text-center text-xs text-slate-400">
+                  Henüz tamamlanmış canlı ödeme veya MBank hakediş kaydı yok (0).
+                </div>
+              )}
+
               {payouts.map((p) => (
                 <div
                   key={p.id}
@@ -1515,12 +1514,24 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                     tablosunda tutulur.
                   </p>
                 </div>
-                <Link
-                  href="/tr/partner"
-                  className="rounded-full border border-teal-400/35 bg-teal-500/15 px-4 py-2 text-xs font-bold text-teal-200 hover:bg-teal-500/25"
-                >
-                  Başvuru Sayfasını Aç →
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  {applications.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void handleClearAllApplications()}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/15 px-4 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Tümünü Sıfırla ({applications.length})
+                    </button>
+                  )}
+                  <Link
+                    href="/tr/partner"
+                    className="rounded-full border border-teal-400/35 bg-teal-500/15 px-4 py-2 text-xs font-bold text-teal-200 hover:bg-teal-500/25"
+                  >
+                    Başvuru Sayfasını Aç →
+                  </Link>
+                </div>
               </div>
 
               {applicationsError && (
@@ -1600,6 +1611,14 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
                     >
                       Reddet
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteApplication(app.id)}
+                      className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Sil
+                    </button>
                   </div>
                 </div>
               ))}
@@ -1609,14 +1628,26 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           {/* REVIEWS MODERATION TAB */}
           {tab === "reviews" && (
             <div className="mt-6 space-y-4">
-              <div className="glass-panel rounded-2xl p-5">
-                <h2 className="text-lg font-black text-white">
-                  Kullanıcı Yorumları &amp; Puan Moderasyonu ({reviews.length})
-                </h2>
-                <p className="mt-1 text-xs text-slate-300">
-                  Giriş yapan turistlerin uygulama ve destinasyon yorumlarını buradan izleyebilir,
-                  uygunsuz/spam yorumları tek tıkla silebilirsiniz.
-                </p>
+              <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
+                <div>
+                  <h2 className="text-lg font-black text-white">
+                    Kullanıcı Yorumları &amp; Puan Moderasyonu ({reviews.length})
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    Giriş yapan turistlerin uygulama ve destinasyon yorumlarını buradan izleyebilir,
+                    uygunsuz/spam yorumları tek tıkla silebilirsiniz.
+                  </p>
+                </div>
+                {reviews.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleClearAllReviews()}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/15 px-4 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Tümünü Sıfırla ({reviews.length})
+                  </button>
+                )}
               </div>
 
               {reviews.length === 0 ? (

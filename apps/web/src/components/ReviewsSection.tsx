@@ -22,36 +22,6 @@ interface ReviewsSectionProps {
   titleOverride?: string;
 }
 
-const SEED_APP_REVIEWS: ReviewItem[] = [
-  {
-    id: "seed-r1",
-    author_name: "Aigerim K.",
-    rating: 5,
-    comment:
-      "Көл-Сууга чек ара уруксатын жана 4x4 унааны оңой таптык. Кытай чек арасында байланыш жок жерде оффлайн карта менен сүйлөшмө абдан жардам берди!",
-    locale: "ky",
-    created_at: "2026-07-12T09:00:00Z",
-  },
-  {
-    id: "seed-r2",
-    author_name: "Dmitry V.",
-    rating: 5,
-    comment:
-      "Очень удобное приложение для поездок по Кыргызстану. Честные цены на такси в Бишкеке и 2GIS точки юрт на Сон-Куле сэкономили кучу времени.",
-    locale: "ru",
-    created_at: "2026-07-18T14:20:00Z",
-  },
-  {
-    id: "seed-r3",
-    author_name: "Emre Y.",
-    rating: 5,
-    comment:
-      "Son-Köl ve Kel-Suu rotasında internetsiz harita ve Kırgızca sesli kartlar hayat kurtardı. Yurt kamplarında soba/duş bilgilerinin dürüstçe yazılması harika.",
-    locale: "tr",
-    created_at: "2026-08-02T11:15:00Z",
-  },
-];
-
 export function ReviewsSection({
   locale,
   targetType,
@@ -61,9 +31,8 @@ export function ReviewsSection({
   const dict = getDictionary(locale);
   const { user, openAuthModal } = useAuth();
 
-  const [reviews, setReviews] = useState<ReviewItem[]>(
-    targetType === "app" ? SEED_APP_REVIEWS : [],
-  );
+  // 100% real Supabase reviews only (zero hardcoded seed/demo reviews)
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -82,8 +51,7 @@ export function ReviewsSection({
       .limit(20);
 
     if (!error && data) {
-      const live = data as ReviewItem[];
-      setReviews(targetType === "app" ? [...live, ...SEED_APP_REVIEWS] : live);
+      setReviews(data as ReviewItem[]);
     }
   }, [targetType, targetSlug]);
 
@@ -99,40 +67,32 @@ export function ReviewsSection({
 
     try {
       const supabase = getWebSupabaseClient();
+      if (!supabase) {
+        setErrorMsg("Database connection unavailable.");
+        return;
+      }
+
       const authorName =
         (user.user_metadata?.full_name as string | undefined)?.trim() ||
         user.email?.split("@")[0] ||
         "Traveler";
 
-      if (supabase) {
-        const { error } = await supabase.from("reviews").insert({
-          user_id: user.id,
-          target_type: targetType,
-          target_slug: targetSlug,
-          rating,
-          comment: comment.trim(),
-          author_name: authorName,
-          locale,
-        });
+      const { error } = await supabase.from("reviews").insert({
+        user_id: user.id,
+        target_type: targetType,
+        target_slug: targetSlug,
+        rating,
+        comment: comment.trim(),
+        author_name: authorName,
+        locale,
+      });
 
-        if (error) {
-          // Graceful optimistic fallback if reviews migration hasn't been executed yet
-          setReviews((prev) => [
-            {
-              id: `local-${Date.now()}`,
-              author_name: authorName,
-              rating,
-              comment: comment.trim(),
-              locale,
-              created_at: new Date().toISOString(),
-            },
-            ...prev,
-          ]);
-        } else {
-          await loadReviews();
-        }
+      if (error) {
+        setErrorMsg(error.message);
+        return;
       }
 
+      await loadReviews();
       setComment("");
       setPublished(true);
       window.setTimeout(() => setPublished(false), 4000);
@@ -146,7 +106,7 @@ export function ReviewsSection({
   const avgRating =
     reviews.length > 0
       ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
-      : "5.0";
+      : "—";
 
   const heading =
     titleOverride ?? (targetType === "app" ? dict.reviews.appTitle : dict.reviews.placeTitle);
@@ -158,7 +118,7 @@ export function ReviewsSection({
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200">
               <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
-              {avgRating} / 5.0 ({reviews.length})
+              {reviews.length > 0 ? `${avgRating} / 5.0 (${reviews.length})` : "0"}
             </div>
             <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">{heading}</h2>
             <p className="mt-1 text-xs text-slate-300 sm:text-sm">{dict.reviews.subtitle}</p>
@@ -242,7 +202,7 @@ export function ReviewsSection({
             )}
           </div>
 
-          {/* Reviews List */}
+          {/* Real Reviews List */}
           <div className="space-y-3 lg:col-span-7">
             {reviews.map((rev) => (
               <div
