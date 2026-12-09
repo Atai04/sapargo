@@ -145,6 +145,12 @@ export default async function LocaleLayout({
             </div>
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <Link
+                href={`/${locale}/airport-transfer`}
+                className="text-sky-300 transition hover:text-sky-200"
+              >
+                ✈️ Manas FRU Transfer
+              </Link>
+              <Link
                 href={`/${locale}/offline-kit`}
                 className="text-slate-300 transition hover:text-white"
               >

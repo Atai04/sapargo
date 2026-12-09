@@ -364,6 +364,58 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["supplier_applications"]["Insert"]>;
         Relationships: [];
       };
+      airport_transfers: {
+        Row: {
+          id: string;
+          booking_ref: string;
+          traveler_name: string;
+          contact_phone: string;
+          contact_email: string | null;
+          flight_number: string;
+          arrival_datetime: string;
+          passengers_count: number;
+          luggage_count: number;
+          hotel_name_address: string;
+          vehicle_class: "sedan" | "comfort_minivan" | "vip_4x4";
+          estimated_price_usd: number;
+          notes: string;
+          locale: string;
+          status: "pending" | "confirmed" | "completed" | "cancelled";
+          assigned_driver_name: string | null;
+          assigned_driver_phone: string | null;
+          assigned_car_brand: string | null;
+          assigned_car_plate: string | null;
+          assigned_car_photo_url: string | null;
+          admin_note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          booking_ref: string;
+          traveler_name: string;
+          contact_phone: string;
+          contact_email?: string | null;
+          flight_number: string;
+          arrival_datetime: string;
+          passengers_count?: number;
+          luggage_count?: number;
+          hotel_name_address: string;
+          vehicle_class?: "sedan" | "comfort_minivan" | "vip_4x4";
+          estimated_price_usd?: number;
+          notes?: string;
+          locale?: string;
+          status?: "pending" | "confirmed" | "completed" | "cancelled";
+          assigned_driver_name?: string | null;
+          assigned_driver_phone?: string | null;
+          assigned_car_brand?: string | null;
+          assigned_car_plate?: string | null;
+          assigned_car_photo_url?: string | null;
+          admin_note?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["airport_transfers"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -428,6 +480,10 @@ export interface Database {
       };
       get_admin_user_stats: {
         Args: Record<string, never>;
+        Returns: Json;
+      };
+      get_airport_transfer_by_ref: {
+        Args: { p_ref: string };
         Returns: Json;
       };
     };

@@ -228,10 +228,14 @@ export default async function DestinationDetailPage({
 
               <div className="flex flex-wrap gap-2.5">
                 <a
-                  href={build2GisUrl(destination.latitude, destination.longitude)}
+                  href={build2GisUrl(
+                    destination.latitude,
+                    destination.longitude,
+                    destination.nameI18n.ru ?? destination.nameI18n.en,
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#19B22E] px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition hover:bg-[#159926]"
                 >
                   <Navigation className="h-3.5 w-3.5" />
                   {dict.staysPage.open2Gis}

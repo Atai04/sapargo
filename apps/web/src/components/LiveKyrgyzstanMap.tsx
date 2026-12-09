@@ -473,7 +473,7 @@ export function LiveKyrgyzstanMap({
 
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
             <a
-              href={build2GisUrl(activePin.latitude, activePin.longitude)}
+              href={build2GisUrl(activePin.latitude, activePin.longitude, activePin.title)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#19B22E] px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition hover:bg-[#159926]"

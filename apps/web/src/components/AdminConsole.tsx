@@ -23,6 +23,7 @@ import {
   LogOut,
   Mail,
   MapPin,
+  PlaneLanding,
   Plus,
   RefreshCw,
   Send,
@@ -43,12 +44,37 @@ import { SaparGoLogo } from "./SaparGoLogo";
 type AdminTab =
   | "overview"
   | "analytics"
+  | "transfers"
   | "permits"
   | "rides"
   | "partners"
   | "reviews"
   | "destinations"
   | "payouts";
+
+interface AdminAirportTransfer {
+  id: string;
+  booking_ref: string;
+  traveler_name: string;
+  contact_phone: string;
+  flight_number: string;
+  arrival_datetime: string;
+  passengers_count: number;
+  luggage_count: number;
+  hotel_name_address: string;
+  vehicle_class: "sedan" | "comfort_minivan" | "vip_4x4";
+  estimated_price_usd: number;
+  notes: string;
+  locale: string;
+  status: "pending" | "confirmed" | "completed" | "cancelled";
+  assigned_driver_name: string | null;
+  assigned_driver_phone: string | null;
+  assigned_car_brand: string | null;
+  assigned_car_plate: string | null;
+  assigned_car_photo_url: string | null;
+  admin_note: string | null;
+  created_at: string;
+}
 
 interface AdminSupplierApplication {
   id: string;
@@ -169,6 +195,19 @@ export function AdminConsole({
   const [applications, setApplications] = useState<AdminSupplierApplication[]>([]);
   const [applicationsError, setApplicationsError] = useState<string | null>(null);
   const [reviews, setReviews] = useState<AdminReviewRow[]>([]);
+  const [transfers, setTransfers] = useState<AdminAirportTransfer[]>([]);
+  const [transfersError, setTransfersError] = useState<string | null>(null);
+  const [assigningTransfer, setAssigningTransfer] = useState<AdminAirportTransfer | null>(null);
+  const [assignDriverName, setAssignDriverName] = useState("");
+  const [assignDriverPhone, setAssignDriverPhone] = useState("+996 ");
+  const [assignCarBrand, setAssignCarBrand] = useState("");
+  const [assignCarPlate, setAssignCarPlate] = useState("01 KG ");
+  const [assignCarPhotoUrl, setAssignCarPhotoUrl] = useState("");
+  const [assignCarPhotoFile, setAssignCarPhotoFile] = useState<File | null>(null);
+  const [assignNote, setAssignNote] = useState(
+    "Şoförümüz Manas çıkış kapısında isminizin yazılı olduğu tabela ile sizi karşılayacak.",
+  );
+  const [savingTransfer, setSavingTransfer] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -262,8 +301,16 @@ export function AdminConsole({
     if (!supabase) return;
     setRefreshing(true);
     try {
-      const [permitsRes, destRes, usersRes, appsRes, reviewsRes, driversRes, paymentsRes] =
-        await Promise.all([
+      const [
+        permitsRes,
+        destRes,
+        usersRes,
+        appsRes,
+        reviewsRes,
+        driversRes,
+        paymentsRes,
+        transfersRes,
+      ] = await Promise.all([
           supabase
             .from("border_permit_requests")
             .select(
@@ -293,7 +340,21 @@ export function AdminConsole({
             .select("id, entity_type, entity_id, provider, amount_usd, platform_fee_usd, status")
             .order("created_at", { ascending: false })
             .limit(50),
+          supabase
+            .from("airport_transfers")
+            .select(
+              "id, booking_ref, traveler_name, contact_phone, flight_number, arrival_datetime, passengers_count, luggage_count, hotel_name_address, vehicle_class, estimated_price_usd, notes, locale, status, assigned_driver_name, assigned_driver_phone, assigned_car_brand, assigned_car_plate, assigned_car_photo_url, admin_note, created_at",
+            )
+            .order("arrival_datetime", { ascending: true })
+            .limit(50),
         ]);
+
+      if (transfersRes.error) {
+        setTransfersError(transfersRes.error.message);
+      } else {
+        setTransfers((transfersRes.data ?? []) as AdminAirportTransfer[]);
+        setTransfersError(null);
+      }
 
       if (appsRes.error) {
         setApplicationsError(appsRes.error.message);
@@ -586,6 +647,100 @@ export function AdminConsole({
     showToast("Yorum kalıcı olarak silindi.");
   }
 
+  function openAssignTransferModal(trf: AdminAirportTransfer) {
+    setAssigningTransfer(trf);
+    setAssignDriverName(trf.assigned_driver_name ?? "");
+    setAssignDriverPhone(trf.assigned_driver_phone ?? "+996 ");
+    setAssignCarBrand(trf.assigned_car_brand ?? "");
+    setAssignCarPlate(trf.assigned_car_plate ?? "01 KG ");
+    setAssignCarPhotoUrl(trf.assigned_car_photo_url ?? "");
+    setAssignCarPhotoFile(null);
+    setAssignNote(
+      trf.admin_note ??
+        "Şoförümüz Manas çıkış kapısında isminizin yazılı olduğu tabela ile sizi karşılayacak.",
+    );
+  }
+
+  async function handleConfirmTransfer(e: React.FormEvent) {
+    e.preventDefault();
+    if (!assigningTransfer) return;
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    setSavingTransfer(true);
+
+    try {
+      let finalPhotoUrl = assignCarPhotoUrl.trim() || null;
+
+      if (assignCarPhotoFile) {
+        const ext = assignCarPhotoFile.name.split(".").pop()?.toLowerCase() ?? "jpg";
+        const path = `${assigningTransfer.booking_ref}-${Date.now()}.${ext}`;
+        const uploadRes = await supabase.storage
+          .from("transfer-vehicles")
+          .upload(path, assignCarPhotoFile, { upsert: true });
+        if (!uploadRes.error) {
+          const { data: pub } = supabase.storage.from("transfer-vehicles").getPublicUrl(path);
+          finalPhotoUrl = pub.publicUrl;
+        }
+      }
+
+      const updates = {
+        status: "confirmed" as const,
+        assigned_driver_name: assignDriverName.trim(),
+        assigned_driver_phone: assignDriverPhone.trim(),
+        assigned_car_brand: assignCarBrand.trim(),
+        assigned_car_plate: assignCarPlate.trim().toUpperCase(),
+        assigned_car_photo_url: finalPhotoUrl,
+        admin_note: assignNote.trim() || null,
+      };
+
+      const { error } = await supabase
+        .from("airport_transfers")
+        .update(updates)
+        .eq("id", assigningTransfer.id);
+
+      if (error) {
+        showToast(`Kaydetme hatası: ${error.message}`);
+        return;
+      }
+
+      setTransfers((prev) =>
+        prev.map((item) => (item.id === assigningTransfer.id ? { ...item, ...updates } : item)),
+      );
+      showToast(`${assigningTransfer.booking_ref} onaylandı ✅ Turiste WhatsApp'tan gönderebilirsiniz.`);
+      setAssigningTransfer(null);
+    } finally {
+      setSavingTransfer(false);
+    }
+  }
+
+  async function handleDeleteTransfer(transferId: string) {
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+    const { error } = await supabase.from("airport_transfers").delete().eq("id", transferId);
+    if (error) {
+      showToast(`Silme hatası: ${error.message}`);
+      return;
+    }
+    setTransfers((prev) => prev.filter((t) => t.id !== transferId));
+    showToast("Transfer kaydı silindi.");
+  }
+
+  function buildTouristWhatsAppUrl(trf: AdminAirportTransfer): string {
+    const siteBase =
+      typeof window !== "undefined" ? window.location.origin : "https://sapargo-kg.vercel.app";
+    const trackLink = `${siteBase}/${trf.locale || "en"}/airport-transfer?ref=${trf.booking_ref}`;
+    const lines = [
+      `✅ SaparGo Manas Airport Pickup CONFIRMED (${trf.booking_ref})`,
+      `✈️ Flight: ${trf.flight_number} | ${trf.arrival_datetime.slice(0, 16).replace("T", " ")}`,
+      `🏨 Hotel: ${trf.hotel_name_address}`,
+      `🚗 Car: ${trf.assigned_car_brand ?? "-"}`,
+      `🪪 Plate: ${trf.assigned_car_plate ?? "-"}`,
+      `👤 Driver: ${trf.assigned_driver_name ?? "-"} (${trf.assigned_driver_phone ?? "-"})`,
+      `📸 Car Photo & Live Card: ${trackLink}`,
+    ];
+    return `https://wa.me/${trf.contact_phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
   const pendingPermitsCount = permits.filter(
     (p) => p.status === "paid" || p.status === "submitted_to_agency",
   ).length;
@@ -598,6 +753,11 @@ export function AdminConsole({
       id: "analytics",
       label: `Kullanıcılar (${(userStats?.total_users ?? 0).toLocaleString("en-US")})`,
       icon: Users,
+    },
+    {
+      id: "transfers",
+      label: `Manas FRU (${transfers.filter((t) => t.status === "pending").length})`,
+      icon: PlaneLanding,
     },
     { id: "permits", label: `Sınır İzinleri (${pendingPermitsCount})`, icon: FileCheck2 },
     { id: "rides", label: `4x4 & Şoförler (${verifiedDriversCount})`, icon: Car },
@@ -1175,6 +1335,125 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
             </div>
           )}
 
+          {/* TAB: MANAS AIRPORT (FRU) TRANSFERS */}
+          {tab === "transfers" && (
+            <div className="mt-6 space-y-4">
+              <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
+                <div>
+                  <h2 className="text-lg font-black text-white">
+                    Manas Havalimanı (FRU) Karşılama &amp; Otel Transferleri ({transfers.length})
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    Turist uçmadan önce saatini ve otelini girer; buradan şoför, plaka ve araç fotoğrafı
+                    ekleyip tek tıkla WhatsApp&apos;tan onay gönderebilirsiniz.
+                  </p>
+                </div>
+                <Link
+                  href="/tr/airport-transfer"
+                  className="rounded-full border border-sky-400/35 bg-sky-500/15 px-4 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/25"
+                >
+                  Transfer Sayfasını Aç →
+                </Link>
+              </div>
+
+              {transfersError && (
+                <div className="rounded-2xl border border-amber-400/35 bg-amber-500/15 p-4 text-xs text-amber-200">
+                  <p className="font-bold">
+                    Tablo henüz Supabase&apos;de oluşturulmadı ({transfersError}).
+                  </p>
+                  <p className="mt-1 text-amber-100/90">
+                    Supabase SQL Editor&apos;de{" "}
+                    <code>packages/db/supabase/migrations/20261210000008_airport_transfers.sql</code>{" "}
+                    dosyasını 1 kez çalıştırıp Yenile&apos;ye basın.
+                  </p>
+                </div>
+              )}
+
+              {!transfersError && transfers.length === 0 && (
+                <div className="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">
+                  Henüz bekleyen Manas Havalimanı transfer talebi yok (0).
+                </div>
+              )}
+
+              {transfers.map((trf) => (
+                <div
+                  key={trf.id}
+                  className="glass-panel flex flex-col justify-between gap-4 rounded-3xl p-5 lg:flex-row lg:items-center"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-black text-sky-300">
+                        {trf.booking_ref}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          trf.status === "confirmed"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : "bg-amber-500/20 text-amber-200"
+                        }`}
+                      >
+                        {trf.status === "confirmed" ? "Onaylandı ✅" : "Araç Bekliyor"}
+                      </span>
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-slate-200">
+                        ✈️ {trf.flight_number} • {trf.arrival_datetime.slice(0, 16).replace("T", " ")}
+                      </span>
+                      <span className="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">
+                        ${trf.estimated_price_usd} ({trf.vehicle_class})
+                      </span>
+                    </div>
+
+                    <h3 className="text-base font-black text-white">
+                      {trf.traveler_name} — {trf.contact_phone}
+                    </h3>
+                    <p className="text-xs text-slate-300">
+                      🏨 <strong>{trf.hotel_name_address}</strong> • {trf.passengers_count} kişi,{" "}
+                      {trf.luggage_count} valiz
+                    </p>
+                    {trf.notes && <p className="text-xs text-slate-400">Not: {trf.notes}</p>}
+
+                    {trf.assigned_car_plate && (
+                      <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200">
+                        <span>🚗 {trf.assigned_car_brand}</span>
+                        <span className="font-mono font-black text-white">
+                          [{trf.assigned_car_plate}]
+                        </span>
+                        <span>• {trf.assigned_driver_name} ({trf.assigned_driver_phone})</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openAssignTransferModal(trf)}
+                      className="rounded-full bg-brand-accent px-4 py-2 text-xs font-black text-white hover:bg-brand-accent-dark"
+                    >
+                      {trf.status === "confirmed" ? "Aracı Düzenle" : "Araç, Plaka & Fotoğraf Ata"}
+                    </button>
+                    {trf.status === "confirmed" && (
+                      <a
+                        href={buildTouristWhatsAppUrl(trf)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full bg-[#19B22E] px-4 py-2 text-xs font-black text-white hover:bg-[#159926]"
+                      >
+                        Turiste WhatsApp Gönder
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteTransfer(trf.id)}
+                      className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Sil
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* TAB 2: BORDER PERMITS QUEUE */}
           {tab === "permits" && (
             <div className="mt-8 space-y-4">
@@ -1692,6 +1971,102 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           )}
         </div>
       </div>
+
+      {/* Assign Airport Transfer Vehicle Modal */}
+      {assigningTransfer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="glass-panel max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-extrabold text-white">
+                  Araç &amp; Şoför Ata ({assigningTransfer.booking_ref})
+                </h3>
+                <p className="text-xs text-slate-300">
+                  ✈️ {assigningTransfer.flight_number} → {assigningTransfer.hotel_name_address}
+                </p>
+              </div>
+              <button type="button" onClick={() => setAssigningTransfer(null)}>
+                <X className="h-4 w-4 text-slate-300" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmTransfer} className="mt-4 space-y-3 text-xs">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  placeholder="Şoför Adı Soyadı"
+                  value={assignDriverName}
+                  onChange={(e) => setAssignDriverName(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none"
+                />
+                <input
+                  type="tel"
+                  required
+                  placeholder="Şoför Telefon (+996...)"
+                  value={assignDriverPhone}
+                  onChange={(e) => setAssignDriverPhone(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  placeholder="Araç Marka & Renk (ör. Toyota Camry Beyaz)"
+                  value={assignCarBrand}
+                  onChange={(e) => setAssignCarBrand(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Plaka (ör. 01 KG 555 ABC)"
+                  value={assignCarPlate}
+                  onChange={(e) => setAssignCarPlate(e.target.value.toUpperCase())}
+                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 font-mono font-bold text-white uppercase outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-semibold text-slate-300">
+                  Araç Fotoğrafı Yükle (veya aşağıya link yapıştır)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setAssignCarPhotoFile(e.target.files?.[0] ?? null)}
+                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-slate-200"
+                />
+                <input
+                  type="url"
+                  placeholder="Veya araç fotoğraf linki (https://...)"
+                  value={assignCarPhotoUrl}
+                  onChange={(e) => setAssignCarPhotoUrl(e.target.value)}
+                  className="mt-2 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none"
+                />
+              </div>
+
+              <textarea
+                rows={2}
+                placeholder="Karşılama notu (ör. Çıkış kapısında isim tabelasıyla bekleyecek)"
+                value={assignNote}
+                onChange={(e) => setAssignNote(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-white outline-none"
+              />
+
+              <button
+                type="submit"
+                disabled={savingTransfer}
+                className="w-full rounded-full bg-[#19B22E] py-3 font-black text-white hover:bg-[#159926] disabled:opacity-60"
+              >
+                {savingTransfer ? "Kaydediliyor..." : "Onayla & Araç Bilgilerini Kaydet ✅"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Add Driver Modal */}
       {showAddDriver && (

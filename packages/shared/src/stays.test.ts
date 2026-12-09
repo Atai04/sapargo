@@ -23,7 +23,11 @@ test("Phase 2 catalog has verified yurt camps, experiences, and combos with vali
 
 test("build2GisUrl and buildGoogleMapsUrl produce valid navigation links", () => {
   const dgis = build2GisUrl(41.8428, 75.1342);
-  assert.equal(dgis, "https://2gis.kg/geo/75.134200,41.842800");
+  assert.equal(dgis, "https://2gis.kg/geo/75.134200,41.842800?m=75.134200%2C41.842800%2F14");
+
+  const dgisNamed = build2GisUrl(40.6389, 76.4056, "Озеро Кель-Суу");
+  assert.ok(dgisNamed.startsWith("https://2gis.kg/search/"));
+  assert.ok(dgisNamed.includes("76.405600%2C40.638900%2F13"));
 
   const gmaps = buildGoogleMapsUrl(41.8428, 75.1342);
   assert.equal(gmaps, "https://www.google.com/maps/search/?api=1&query=41.842800,75.134200");

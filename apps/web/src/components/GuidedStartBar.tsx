@@ -5,17 +5,35 @@ import {
   CheckCircle2,
   Compass,
   FileCheck2,
+  PlaneLanding,
   ShieldCheck,
   Sparkles,
   Tent,
 } from "lucide-react";
 import Link from "next/link";
 
+const AIRPORT_LABELS: Record<SupportedLocale, { title: string; desc: string }> = {
+  tr: { title: "Manas Havalimanı", desc: "FRU → Otel taksi & plaka takibi" },
+  en: { title: "Manas Airport Taxi", desc: "Pre-book FRU → hotel pickup" },
+  ru: { title: "Трансфер Манас", desc: "Встреча FRU → отель и фото авто" },
+  ky: { title: "Манас трансфер", desc: "FRU → мейманкана тосуп алуу" },
+  ar: { title: "توصيل مطار ماناس", desc: "حجز سيارة للفندق مع صورة اللوحة" },
+  ko: { title: "마나스 공항 픽업", desc: "FRU → 호텔 사전 배차·차량 사진" },
+};
+
 export function GuidedStartBar({ locale }: { locale: SupportedLocale }) {
   const dict = getDictionary(locale);
   const g = dict.guidedFlow;
+  const airport = AIRPORT_LABELS[locale] ?? AIRPORT_LABELS.en;
 
   const actions = [
+    {
+      href: `/${locale}/airport-transfer`,
+      title: airport.title,
+      desc: airport.desc,
+      icon: PlaneLanding,
+      accent: "bg-sky-500/20 text-sky-200 ring-sky-400/30 group-hover:border-sky-400/50",
+    },
     {
       href: `/${locale}/shared-4x4`,
       title: dict.nav.shared4x4,
@@ -87,7 +105,7 @@ export function GuidedStartBar({ locale }: { locale: SupportedLocale }) {
           <p className="max-w-md text-xs text-slate-300 sm:text-sm">{g.subtitle}</p>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           {actions.map((item) => {
             const Icon = item.icon;
             return (

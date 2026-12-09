@@ -76,13 +76,22 @@ export interface ComboPackageItem {
 }
 
 /**
- * Builds a universal 2GIS Kyrgyzstan navigation URL (opens 2GIS app on mobile
- * if installed, or 2gis.kg interactive map in browser with exact GPS pin).
+ * Builds a universal 2GIS Kyrgyzstan navigation URL centered and zoomed on the exact GPS pin.
+ * When a place label/search query is provided (e.g. "Озеро Кель-Суу"), 2GIS opens the exact
+ * place search centered at zoom 13 instead of falling back to the broader district (e.g. At-Bashy).
  */
-export function build2GisUrl(latitude: number, longitude: number): string {
+export function build2GisUrl(
+  latitude: number,
+  longitude: number,
+  placeQuery?: string,
+): string {
   const lat = latitude.toFixed(6);
   const lon = longitude.toFixed(6);
-  return `https://2gis.kg/geo/${lon},${lat}`;
+  const trimmed = placeQuery?.trim();
+  if (trimmed) {
+    return `https://2gis.kg/search/${encodeURIComponent(trimmed)}?m=${lon}%2C${lat}%2F13`;
+  }
+  return `https://2gis.kg/geo/${lon},${lat}?m=${lon}%2C${lat}%2F14`;
 }
 
 /**
