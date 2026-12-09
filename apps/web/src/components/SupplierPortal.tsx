@@ -112,7 +112,7 @@ export function SupplierPortal({ locale }: { locale: SupportedLocale }) {
     <div className="min-h-screen bg-[#060d18] text-white">
       {/* Header */}
       <section className="border-b border-white/10 bg-gradient-to-b from-[#0d2036] to-[#060d18]">
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-5xl px-4 pb-10 pt-28 sm:px-6 sm:pb-14 sm:pt-32">
           <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1 text-xs font-bold text-orange-200">
             {p.badge}
           </span>
@@ -153,7 +153,7 @@ export function SupplierPortal({ locale }: { locale: SupportedLocale }) {
         </div>
       </section>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
         {/* Earnings & Payout KPI Cards */}
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-5">
@@ -162,7 +162,7 @@ export function SupplierPortal({ locale }: { locale: SupportedLocale }) {
               {p.netPayoutLabel}
             </div>
             <div className="mt-2 text-3xl font-black text-white">
-              {payout.netPayoutKgs.toLocaleString()} KGS
+              {payout.netPayoutKgs.toLocaleString("en-US")} KGS
             </div>
             <div className="mt-1 text-xs text-emerald-200/80">
               ${payout.netPayoutUsd} USD (MBank / ELQR)
@@ -349,7 +349,7 @@ export function SupplierPortal({ locale }: { locale: SupportedLocale }) {
             </form>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

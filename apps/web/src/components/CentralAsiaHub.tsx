@@ -252,7 +252,7 @@ export function CentralAsiaHub({ locale }: { locale: SupportedLocale }) {
                         </div>
                         <div>
                           {ca.balanceDriver}: ${quote.remainingCashUsd} (~
-                          {quote.remainingCashKgs.toLocaleString()} KGS)
+                          {quote.remainingCashKgs.toLocaleString("en-US")} KGS)
                         </div>
                       </div>
                     </div>
