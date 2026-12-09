@@ -39,7 +39,11 @@ export async function POST(request: Request) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (update.message?.chat?.id && update.message.text?.startsWith("/start")) {
     const chatId = update.message.chat.id;
-    const firstName = update.message.chat.first_name ?? "Достум";
+    const rawFirstName = update.message.chat.first_name ?? "Достум";
+    const firstName = rawFirstName
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
     if (botToken) {
       const welcome = [
         `🏔 <b>Саламатсызбы, ${firstName}! SaparGo Bot иштеп жатат ✅</b>`,

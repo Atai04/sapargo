@@ -1,7 +1,10 @@
-import { sendDriverOrderNotification } from "@sapargo/db";
+import { createSaparGoClient, sendDriverOrderNotification } from "@sapargo/db";
 import { getPaymentAdapter } from "@sapargo/db/payments";
 import { PaymentProviderSchema } from "@sapargo/shared";
 import { NextResponse } from "next/server";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Production Payment Webhook Handler (FreedomPay KG / Stripe / Sandbox)
@@ -10,11 +13,23 @@ import { NextResponse } from "next/server";
 export async function POST(request: Request) {
   try {
     const url = new URL(request.url);
-    const rawProvider =
-      url.searchParams.get("provider") ?? process.env.PAYMENT_PROVIDER ?? "sandbox";
-    const parsedProvider = PaymentProviderSchema.safeParse(rawProvider);
-    const provider = parsedProvider.success ? parsedProvider.data : "sandbox";
+    const configuredRaw = process.env.PAYMENT_PROVIDER ?? "sandbox";
+    const configuredParsed = PaymentProviderSchema.safeParse(configuredRaw);
+    const configuredProvider = configuredParsed.success ? configuredParsed.data : "sandbox";
 
+    const queryProviderRaw = url.searchParams.get("provider");
+    const queryParsed = queryProviderRaw ? PaymentProviderSchema.safeParse(queryProviderRaw) : null;
+    const requestedProvider = queryParsed?.success ? queryParsed.data : configuredProvider;
+
+    // Security rule: never allow a query param to downgrade a live payment provider to sandbox.
+    if (configuredProvider !== "sandbox" && requestedProvider !== configuredProvider) {
+      return NextResponse.json(
+        { error: "Provider mismatch for configured payment gateway" },
+        { status: 403 },
+      );
+    }
+
+    const provider = requestedProvider;
     const rawBody = await request.text();
     const signatureHeader =
       request.headers.get("stripe-signature") ??
@@ -28,13 +43,68 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid payment webhook signature" }, { status: 400 });
     }
 
+    // Persist verified payment status in Supabase (idempotent)
+    let dbUpdated = false;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const orderId = verification.orderId;
+
+    if (
+      orderId &&
+      UUID_REGEX.test(orderId) &&
+      supabaseUrl &&
+      serviceKey &&
+      !serviceKey.includes("your-service-role-key")
+    ) {
+      const adminDb = createSaparGoClient(supabaseUrl, serviceKey);
+      const nextPaymentStatus = verification.status ?? "succeeded";
+
+      // 1. Update matching payment row (by entity_id or payment id)
+      const { error: payErr } = await adminDb
+        .from("payments")
+        .update({
+          status: nextPaymentStatus,
+          provider,
+          provider_payment_id: verification.providerPaymentId ?? null,
+        })
+        .or(`entity_id.eq.${orderId},id.eq.${orderId}`);
+
+      if (!payErr) {
+        dbUpdated = true;
+      }
+
+      // 2. Advance underlying booking or border permit status
+      if (nextPaymentStatus === "succeeded") {
+        const [{ error: rideErr }, { error: permitErr }] = await Promise.all([
+          adminDb
+            .from("ride_bookings")
+            .update({ status: "paid" })
+            .eq("id", orderId)
+            .eq("status", "pending_payment"),
+          adminDb
+            .from("border_permit_requests")
+            .update({ status: "paid" })
+            .eq("id", orderId)
+            .eq("status", "draft"),
+        ]);
+        if (!rideErr || !permitErr) {
+          dbUpdated = true;
+        }
+      } else if (nextPaymentStatus === "refunded") {
+        await adminDb
+          .from("ride_bookings")
+          .update({ status: "refunded", contact_unlocked: false })
+          .eq("id", orderId);
+      }
+    }
+
     // Notify founder/ops via @sapargokg_bot when a live payment succeeds
-    if (verification.status === "succeeded" && verification.orderId) {
+    if (verification.status === "succeeded" && orderId) {
       await sendDriverOrderNotification(
         {
-          bookingId: verification.orderId,
-          orderNumber: `PAID-${verification.orderId.slice(0, 8)}`,
-          routeLabel: `[Payment Confirmed via ${provider.toUpperCase()}] ${verification.providerPaymentId ?? ""}`,
+          bookingId: orderId,
+          orderNumber: `PAID-${orderId.slice(0, 8)}`,
+          routeLabel: `[Payment Confirmed via ${provider.toUpperCase()}${dbUpdated ? " | DB ✅" : ""}] ${verification.providerPaymentId ?? ""}`,
           departureDate: "Paid Online",
           seatsBooked: 1,
           driverPayoutKgs: 0,
@@ -52,7 +122,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ received: true, verification });
+    return NextResponse.json({ received: true, dbUpdated, verification });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Webhook processing failed" },

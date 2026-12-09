@@ -11,8 +11,8 @@ test("CENTRAL_ASIA_ROUTES covers Pamir Highway (TJ) and Kazakhstan routes with v
   for (const route of CENTRAL_ASIA_ROUTES) {
     assert.ok(route.latitude >= 36 && route.latitude <= 46, `lat out of bounds for ${route.id}`);
     assert.ok(route.longitude >= 68 && route.longitude <= 82, `lng out of bounds for ${route.id}`);
-    assert.ok(route.titleI18n.ko.length > 0, `Korean translation missing for ${route.id}`);
-    assert.ok(route.titleI18n.ar.length > 0, `Arabic translation missing for ${route.id}`);
+    assert.ok((route.titleI18n.ko ?? "").length > 0, `Korean translation missing for ${route.id}`);
+    assert.ok((route.titleI18n.ar ?? "").length > 0, `Arabic translation missing for ${route.id}`);
   }
 });
 
