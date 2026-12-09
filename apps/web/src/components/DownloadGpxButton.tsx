@@ -2,6 +2,7 @@
 
 import { generateDestinationGpx, type DestinationPreview } from "@sapargo/shared";
 import { Download } from "lucide-react";
+import { downloadTextFile } from "@/lib/download";
 
 interface DownloadGpxButtonProps {
   destination: DestinationPreview;
@@ -16,15 +17,11 @@ export function DownloadGpxButton({
 }: DownloadGpxButtonProps) {
   function handleDownload() {
     const gpxXml = generateDestinationGpx(destination);
-    const blob = new Blob([gpxXml], { type: "application/gpx+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `sapargo-${destination.slug}.gpx`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    void downloadTextFile(
+      gpxXml,
+      `sapargo-${destination.slug}.gpx`,
+      "application/gpx+xml",
+    );
   }
 
   return (

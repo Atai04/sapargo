@@ -43,6 +43,7 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { downloadTextFile } from "@/lib/download";
 import { DownloadGpxButton } from "./DownloadGpxButton";
 import type { LiveMapPin } from "./LiveKyrgyzstanMap";
 
@@ -158,15 +159,7 @@ function buildOfflinePocketGuideHtml(
 }
 
 function triggerFileDownload(content: string, filename: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  void downloadTextFile(content, filename, mimeType.split(";")[0] ?? mimeType);
 }
 
 interface OfflineKitExperienceProps {
