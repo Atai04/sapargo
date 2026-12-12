@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
 
+interface ProbeCacheEntry {
+  status: number;
+  body: Record<string, unknown>;
+  expiresAt: number;
+}
+
+const PROBE_CACHE_TTL_MS = 5 * 60 * 1000; // Max 1 live OpenAI metadata probe per 5 minutes (prevents abuse)
+let cachedProbe: ProbeCacheEntry | null = null;
+
 /**
  * GET /api/ai/health
  * Secure post-deployment verification endpoint for OpenAI integration.
  * - NEVER returns or logs any portion of process.env.OPENAI_API_KEY.
- * - Pass `?probe=1` to run a live server-side connectivity check against OpenAI.
+ * - Default call makes ZERO upstream OpenAI API requests.
+ * - `?probe=1` performs a zero-token metadata check against `/v1/models/<model>`,
+ *   rate-limited via a 5-minute server-side cache to prevent public abuse.
  */
 export async function GET(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
@@ -38,6 +49,14 @@ export async function GET(request: Request) {
     );
   }
 
+  const now = Date.now();
+  if (cachedProbe && cachedProbe.expiresAt > now) {
+    return NextResponse.json(
+      { ...cachedProbe.body, cached: true },
+      { status: cachedProbe.status, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const startedAt = Date.now();
   try {
     const res = await fetch(`https://api.openai.com/v1/models/${encodeURIComponent(model)}`, {
@@ -46,27 +65,27 @@ export async function GET(request: Request) {
       signal: AbortSignal.timeout(6000),
     });
     const latencyMs = Date.now() - startedAt;
-    return NextResponse.json(
-      {
-        configured: true,
-        reachable: res.ok,
-        httpStatus: res.status,
-        model,
-        latencyMs,
-        checkedAt: new Date().toISOString(),
-      },
-      { status: res.ok ? 200 : 502, headers: { "Cache-Control": "no-store" } },
-    );
+    const status = res.ok ? 200 : 502;
+    const body = {
+      configured: true,
+      reachable: res.ok,
+      httpStatus: res.status,
+      model,
+      latencyMs,
+      cached: false,
+      checkedAt: new Date().toISOString(),
+    };
+    cachedProbe = { status, body, expiresAt: now + PROBE_CACHE_TTL_MS };
+    return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json(
-      {
-        configured: true,
-        reachable: false,
-        model,
-        latencyMs: Date.now() - startedAt,
-        checkedAt: new Date().toISOString(),
-      },
-      { status: 502, headers: { "Cache-Control": "no-store" } },
-    );
+    const body = {
+      configured: true,
+      reachable: false,
+      model,
+      latencyMs: Date.now() - startedAt,
+      cached: false,
+      checkedAt: new Date().toISOString(),
+    };
+    return NextResponse.json(body, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 }
