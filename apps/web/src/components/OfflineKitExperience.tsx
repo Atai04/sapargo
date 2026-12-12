@@ -553,7 +553,7 @@ export function OfflineKitExperience({
                   latitude: dest.latitude,
                   longitude: dest.longitude,
                   elevationMeters: dest.elevationMeters,
-                  priceLabel: `$${dest.sampleSharedSeatUsd} 4x4`,
+                  priceLabel: `${dest.elevationMeters.toLocaleString("en-US")} m`,
                 }))}
               />
             </div>

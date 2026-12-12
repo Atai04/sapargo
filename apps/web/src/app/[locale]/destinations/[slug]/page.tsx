@@ -84,11 +84,6 @@ export default async function DestinationDetailPage({
   const name = pickLocalizedField(destination.nameI18n, locale);
   const tagline = pickLocalizedField(destination.taglineI18n, locale);
   const summary = pickLocalizedField(destination.summaryI18n, locale);
-  const quote = calculateSharedRideQuote({
-    totalVehiclePriceUsd: destination.sampleSharedSeatUsd * 4,
-    totalSeats: 4,
-    seatsRequested: 1,
-  });
 
   return (
     <div className="pb-20">
@@ -180,17 +175,18 @@ export default async function DestinationDetailPage({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <Link
+                  href={`/${locale}/tours`}
+                  className="group rounded-2xl border border-orange-400/25 bg-orange-500/10 p-4 transition hover:border-brand-accent/60 hover:bg-orange-500/15"
+                >
                   <div className="flex items-center gap-2 text-sm font-bold text-white">
                     <Car className="h-4 w-4 text-brand-accent" />
-                    ${quote.pricePerSeatUsd} {dict.rides.perSeat}
+                    {dict.hero.ctaRides}
                   </div>
                   <p className="mt-1.5 text-xs text-slate-300">
-                    {t(locale, "rides.depositNote", {
-                      percent: Math.round(quote.commissionRate * 100),
-                    })}
+                    {dict.destinations.vehicle[destination.vehicleRequirement]}
                   </p>
-                </div>
+                </Link>
               </div>
 
               {/* GPX Waypoints list */}

@@ -51,12 +51,6 @@ export function SpatialGlassShowcase({
     ? (selected.cardImage ?? selected.heroImage)
     : (selected.heroImage ?? selected.cardImage);
 
-  const sampleQuote = calculateSharedRideQuote({
-    totalVehiclePriceUsd: selected.sampleSharedSeatUsd * 4,
-    totalSeats: 4,
-    seatsRequested: 1,
-  });
-
   return (
     <section
       id="destinations"
@@ -175,21 +169,18 @@ export function SpatialGlassShowcase({
                 <div className="mt-5 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/15 bg-black/45 p-3.5 backdrop-blur-xl sm:flex-row sm:flex-wrap sm:items-center">
                   <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:justify-start sm:gap-4">
                     <div>
-                      <p className="text-slate-400">{dict.explorer.startingFrom}</p>
-                      <p className="text-base font-extrabold text-white">
-                        ${sampleQuote.pricePerSeatUsd}{" "}
-                        <span className="text-[11px] font-medium text-teal-300">
-                          (${sampleQuote.depositDueOnlineUsd} online)
-                        </span>
-                      </p>
-                    </div>
-                    <div className="hidden h-8 w-px bg-white/15 sm:block" />
-                    <div>
                       <p className="text-slate-400">{dict.common.offlineBadge}</p>
                       <p className="text-sm font-bold text-emerald-300">
                         {t(locale, "destinations.offlineSize", {
                           size: selected.offlineBundleSizeMb,
                         })}
+                      </p>
+                    </div>
+                    <div className="hidden h-8 w-px bg-white/15 sm:block" />
+                    <div>
+                      <p className="text-slate-400">{localizeRegion(selected.region, locale)}</p>
+                      <p className="text-sm font-bold text-teal-200">
+                        {dict.destinations.vehicle[selected.vehicleRequirement]}
                       </p>
                     </div>
                   </div>
@@ -263,9 +254,6 @@ export function SpatialGlassShowcase({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <p className="truncate text-sm font-bold text-white">{name}</p>
-                          <span className="shrink-0 text-xs font-bold text-teal-200">
-                            ${dest.sampleSharedSeatUsd}
-                          </span>
                         </div>
                         <p className="truncate text-xs text-slate-300/90">{tagline}</p>
                         <div className="mt-1.5 flex items-center gap-2 text-[11px]">

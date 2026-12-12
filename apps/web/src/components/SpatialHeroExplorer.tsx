@@ -234,13 +234,11 @@ export function SpatialHeroExplorer({
             </Link>
 
             <Link
-              href={`/${locale}/shared-4x4`}
+              href={`/${locale}/tours`}
               className="glass-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20 sm:w-auto"
             >
               {dict.hero.ctaRides}
-              <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs text-teal-200">
-                ${active.sampleSharedSeatUsd}
-              </span>
+              <ArrowUpRight className="h-4 w-4 text-teal-200" />
             </Link>
           </div>
         </div>
