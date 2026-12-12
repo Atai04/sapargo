@@ -7,8 +7,6 @@ import {
   FileCheck2,
   PlaneLanding,
   ShieldCheck,
-  Sparkles,
-  Tent,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -21,12 +19,29 @@ const AIRPORT_LABELS: Record<SupportedLocale, { title: string; desc: string }> =
   ko: { title: "마나스 공항 픽업", desc: "FRU → 호텔 사전 배차·차량 사진" },
 };
 
+const TOURS_LABELS: Record<SupportedLocale, { title: string; desc: string }> = {
+  tr: { title: "Grup Turları Akışı", desc: "Onaylı tur şirketlerini kaydır & koltuk seç" },
+  en: { title: "Group Tours Feed", desc: "Scroll verified local tours & pick seats" },
+  ru: { title: "Групповые туры", desc: "Лента проверенных туркомпаний" },
+  ky: { title: "Топтук турлар", desc: "Туркомпаниялардын даяр турлары" },
+  ar: { title: "جولات جماعية", desc: "تصفح جولات الشركات الموثقة" },
+  ko: { title: "그룹 투어 피드", desc: "인증된 현지 투어 둘러보기" },
+};
+
 export function GuidedStartBar({ locale }: { locale: SupportedLocale }) {
   const dict = getDictionary(locale);
   const g = dict.guidedFlow;
   const airport = AIRPORT_LABELS[locale] ?? AIRPORT_LABELS.en;
+  const tours = TOURS_LABELS[locale] ?? TOURS_LABELS.en;
 
   const actions = [
+    {
+      href: `/${locale}/tours`,
+      title: tours.title,
+      desc: tours.desc,
+      icon: Car,
+      accent: "bg-teal-500/20 text-teal-200 ring-teal-400/30 group-hover:border-teal-400/50",
+    },
     {
       href: `/${locale}/airport-transfer`,
       title: airport.title,
@@ -35,32 +50,11 @@ export function GuidedStartBar({ locale }: { locale: SupportedLocale }) {
       accent: "bg-sky-500/20 text-sky-200 ring-sky-400/30 group-hover:border-sky-400/50",
     },
     {
-      href: `/${locale}/shared-4x4`,
-      title: dict.nav.shared4x4,
-      desc: g.ridesShort,
-      icon: Car,
-      accent: "bg-teal-500/20 text-teal-200 ring-teal-400/30 group-hover:border-teal-400/50",
-    },
-    {
       href: `/${locale}/border-permit`,
       title: dict.nav.borderPermit,
       desc: g.permitShort,
       icon: FileCheck2,
       accent: "bg-orange-500/20 text-orange-200 ring-orange-400/30 group-hover:border-orange-400/50",
-    },
-    {
-      href: `/${locale}/stays`,
-      title: dict.nav.stays,
-      desc: g.staysShort,
-      icon: Tent,
-      accent: "bg-amber-500/20 text-amber-200 ring-amber-400/30 group-hover:border-amber-400/50",
-    },
-    {
-      href: `/${locale}/planner`,
-      title: dict.nav.planner,
-      desc: g.plannerShort,
-      icon: Sparkles,
-      accent: "bg-rose-500/20 text-rose-200 ring-rose-400/30 group-hover:border-rose-400/50",
     },
     {
       href: `/${locale}/offline-kit`,
@@ -105,7 +99,7 @@ export function GuidedStartBar({ locale }: { locale: SupportedLocale }) {
           <p className="max-w-md text-xs text-slate-300 sm:text-sm">{g.subtitle}</p>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {actions.map((item) => {
             const Icon = item.icon;
             return (

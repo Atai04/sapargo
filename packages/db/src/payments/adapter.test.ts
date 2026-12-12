@@ -4,6 +4,7 @@ import {
   FreedomPayPaymentAdapter,
   SandboxPaymentAdapter,
   StripePaymentAdapter,
+  buildFreedomPayWebhookXml,
   computeStripeWebhookSignature,
   getPaymentAdapter,
   signFreedomPayParams,
@@ -70,13 +71,23 @@ test("FreedomPayPaymentAdapter signs and verifies Kyrgyzstan webhook payloads wi
     "",
   );
   assert.equal(tampered.valid, false);
+
+  const xmlAck = buildFreedomPayWebhookXml({
+    status: "ok",
+    description: "Accepted",
+    secretKey,
+  });
+  assert.ok(xmlAck.includes("<pg_status>ok</pg_status>"));
+  assert.ok(xmlAck.includes("<pg_salt>"));
+  assert.ok(xmlAck.includes("<pg_sig>"));
 });
 
-test("StripePaymentAdapter verifies HMAC-SHA256 Stripe-Signature webhooks and rejects tampered bodies", async () => {
+test("StripePaymentAdapter verifies HMAC-SHA256 Stripe-Signature webhooks, multi-v1, and rejects stale/tampered bodies", async () => {
   const webhookSecret = "whsec_test_sapargo_secret";
   const adapter = new StripePaymentAdapter({
     secretKey: "sk_test_dummy",
     webhookSecret,
+    toleranceSeconds: 300,
   });
 
   const rawBody = JSON.stringify({
@@ -90,15 +101,20 @@ test("StripePaymentAdapter verifies HMAC-SHA256 Stripe-Signature webhooks and re
     },
   });
 
-  const ts = "1796400000";
+  const ts = String(Math.floor(Date.now() / 1000));
   const v1 = computeStripeWebhookSignature(ts, rawBody, webhookSecret);
-  const header = `t=${ts},v1=${v1}`;
+  const header = `t=${ts},v1=oldrotatedsig,v1=${v1}`;
 
   const ok = await adapter.verifyWebhook(rawBody, header);
   assert.equal(ok.valid, true);
   assert.equal(ok.orderId, "ord-sonkul-88");
   assert.equal(ok.providerPaymentId, "cs_live_12345");
   assert.equal(ok.status, "succeeded");
+
+  const staleTs = String(Math.floor(Date.now() / 1000) - 600);
+  const staleV1 = computeStripeWebhookSignature(staleTs, rawBody, webhookSecret);
+  const stale = await adapter.verifyWebhook(rawBody, `t=${staleTs},v1=${staleV1}`);
+  assert.equal(stale.valid, false);
 
   const bad = await adapter.verifyWebhook(rawBody, `t=${ts},v1=deadbeef`);
   assert.equal(bad.valid, false);

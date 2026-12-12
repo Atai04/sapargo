@@ -239,6 +239,7 @@ export function SharedRidesMarketplace({
           userId: user?.id ?? "guest-sandbox",
           entityType: "ride_booking",
           amountUsd: quote.depositDueOnlineUsd,
+          platformFeeUsd: quote.depositDueOnlineUsd,
           description: `${bookingRide.departureCity} → ${bookingRide.destination.nameI18n.en} (${bookingSeats} seat)`,
           locale,
           customerEmail: user?.email ?? undefined,
@@ -246,14 +247,24 @@ export function SharedRidesMarketplace({
       });
 
       const checkoutData = (await checkoutRes.json()) as {
-        session?: { providerPaymentId: string };
+        session?: {
+          provider: "sandbox" | "freedompay" | "stripe" | "revenuecat";
+          providerPaymentId: string;
+          checkoutUrl: string;
+        };
         error?: string;
       };
       if (!checkoutRes.ok || !checkoutData.session) {
         throw new Error(checkoutData.error ?? "Checkout failed");
       }
 
-      // 3. Confirm sandbox payment in DB
+      // Live gateway (FreedomPay KG / Stripe): redirect straight to hosted PCI-DSS checkout
+      if (checkoutData.session.provider !== "sandbox" && checkoutData.session.checkoutUrl) {
+        window.location.href = checkoutData.session.checkoutUrl;
+        return;
+      }
+
+      // 3. Sandbox mode only: confirm payment in DB
       if (supabase && user && savedToDb) {
         await supabase.rpc("confirm_sandbox_payment", {
           p_entity_type: "ride_booking",

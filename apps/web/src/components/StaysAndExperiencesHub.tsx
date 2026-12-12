@@ -136,6 +136,40 @@ export function StaysAndExperiencesHub({ locale }: StaysAndExperiencesHubProps) 
     setBookingBusy(true);
     try {
       const orderRef = `YRT-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      // 1. Create hosted checkout session for the 15% online deposit
+      const checkoutRes = await fetch("/api/payments/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: orderRef,
+          userId: "guest-stay-user",
+          entityType: "stay_booking",
+          amountUsd: quote.depositOnlineUsd,
+          platformFeeUsd: quote.depositOnlineUsd,
+          description: `SaparGo Stay Deposit (15%): ${bookingTarget.title} (${guests} pax)`,
+          locale,
+          returnPath: `/${locale}/trips`,
+        }),
+      });
+      const checkoutData = (await checkoutRes.json()) as {
+        session?: {
+          provider: "sandbox" | "freedompay" | "stripe" | "revenuecat";
+          checkoutUrl: string;
+        };
+      };
+
+      // Live gateway (FreedomPay KG / Stripe): redirect to PCI-DSS hosted checkout
+      if (
+        checkoutRes.ok &&
+        checkoutData.session &&
+        checkoutData.session.provider !== "sandbox" &&
+        checkoutData.session.checkoutUrl
+      ) {
+        window.location.href = checkoutData.session.checkoutUrl;
+        return;
+      }
+
       const res = await fetch("/api/telegram/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

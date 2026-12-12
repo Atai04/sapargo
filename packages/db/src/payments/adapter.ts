@@ -73,6 +73,26 @@ export function signFreedomPayParams(
 }
 
 /**
+ * Builds an officially MD5-signed XML response required by FreedomPay KG
+ * when acknowledging webhook callbacks (pg_result_url).
+ */
+export function buildFreedomPayWebhookXml(params: {
+  status: "ok" | "error";
+  description: string;
+  secretKey: string;
+  scriptName?: string;
+}): string {
+  const salt = crypto.randomBytes(10).toString("hex");
+  const fields: Record<string, string> = {
+    pg_status: params.status,
+    pg_description: params.description,
+    pg_salt: salt,
+  };
+  const sig = signFreedomPayParams(params.scriptName ?? "webhook", fields, params.secretKey);
+  return `<?xml version="1.0" encoding="utf-8"?><response><pg_status>${params.status}</pg_status><pg_description>${params.description}</pg_description><pg_salt>${salt}</pg_salt><pg_sig>${sig}</pg_sig></response>`;
+}
+
+/**
  * Official Stripe webhook signature helper: HMAC-SHA256 of `${timestamp}.${rawBody}`.
  */
 export function computeStripeWebhookSignature(
@@ -158,11 +178,13 @@ export class FreedomPayPaymentAdapter implements PaymentAdapter {
       pg_salt: crypto.randomBytes(12).toString("hex"),
       pg_success_url: input.successUrl,
       pg_failure_url: input.cancelUrl,
+      pg_lifetime: "3600",
       pg_testing_mode: this.cfg.testingMode ? "1" : "0",
     };
 
     if (input.webhookUrl) {
       params.pg_result_url = input.webhookUrl;
+      params.pg_request_method = "POST";
     }
     if (input.customerEmail) {
       params.pg_user_contact_email = input.customerEmail;
@@ -180,9 +202,11 @@ export class FreedomPayPaymentAdapter implements PaymentAdapter {
     const xml = await response.text();
     const redirectMatch = xml.match(/<pg_redirect_url>(.*?)<\/pg_redirect_url>/);
     const paymentIdMatch = xml.match(/<pg_payment_id>(.*?)<\/pg_payment_id>/);
+    const errorDescMatch = xml.match(/<pg_error_description>(.*?)<\/pg_error_description>/);
 
     if (!response.ok || !redirectMatch?.[1]) {
-      throw new Error(`FreedomPay init_payment failed (HTTP ${response.status})`);
+      const reason = errorDescMatch?.[1] ? `: ${errorDescMatch[1]}` : "";
+      throw new Error(`FreedomPay init_payment failed (HTTP ${response.status})${reason}`);
     }
 
     return {
@@ -234,6 +258,8 @@ export interface StripeConfig {
   secretKey: string;
   webhookSecret: string;
   apiBaseUrl?: string;
+  /** Maximum webhook age in seconds (default 300s; set 0 to disable in deterministic tests) */
+  toleranceSeconds?: number;
 }
 
 /**
@@ -299,18 +325,32 @@ export class StripePaymentAdapter implements PaymentAdapter {
 
   async verifyWebhook(rawBody: string, signatureHeader: string): Promise<WebhookVerificationResult> {
     try {
-      const parts = Object.fromEntries(
-        signatureHeader.split(",").map((part) => {
-          const [k, v] = part.trim().split("=");
-          return [k, v];
-        }),
-      );
-      const timestamp = parts.t;
-      const v1 = parts.v1;
-      if (!timestamp || !v1) return { valid: false };
+      let timestamp = "";
+      const v1Signatures: string[] = [];
+
+      for (const part of signatureHeader.split(",")) {
+        const eqIdx = part.indexOf("=");
+        if (eqIdx === -1) continue;
+        const k = part.slice(0, eqIdx).trim();
+        const v = part.slice(eqIdx + 1).trim();
+        if (k === "t") timestamp = v;
+        if (k === "v1" && v) v1Signatures.push(v);
+      }
+
+      if (!timestamp || v1Signatures.length === 0) return { valid: false };
+
+      const tolerance = this.cfg.toleranceSeconds ?? 300;
+      if (tolerance > 0) {
+        const tsNum = Number(timestamp);
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > tolerance) {
+          return { valid: false };
+        }
+      }
 
       const expected = computeStripeWebhookSignature(timestamp, rawBody, this.cfg.webhookSecret);
-      if (!timingSafeHexEqual(v1, expected)) {
+      const matched = v1Signatures.some((sig) => timingSafeHexEqual(sig, expected));
+      if (!matched) {
         return { valid: false };
       }
 
@@ -328,7 +368,8 @@ export class StripePaymentAdapter implements PaymentAdapter {
       const obj = event.data?.object;
       const orderId = obj?.metadata?.order_id ?? obj?.client_reference_id;
       const status =
-        event.type === "checkout.session.completed"
+        event.type === "checkout.session.completed" ||
+        event.type === "checkout.session.async_payment_succeeded"
           ? "succeeded"
           : event.type === "charge.refunded"
             ? "refunded"
@@ -382,4 +423,54 @@ export function getPaymentAdapter(
         "RevenueCat IAP is handled natively inside apps/mobile via App Store / Play Store StoreKit.",
       );
   }
+}
+
+export interface ActivePaymentGatewayInfo {
+  provider: PaymentProvider;
+  isLive: boolean;
+  currency: "KGS" | "USD";
+  methods: string[];
+  label: string;
+}
+
+/**
+ * Returns safe, public gateway metadata for UI badges and checkout buttons.
+ * Automatically falls back to sandbox if live credentials are not yet configured.
+ */
+export function getActivePaymentGatewayInfo(): ActivePaymentGatewayInfo {
+  const configured = process.env.PAYMENT_PROVIDER ?? "sandbox";
+
+  if (
+    configured === "freedompay" &&
+    process.env.FREEDOMPAY_MERCHANT_ID &&
+    process.env.FREEDOMPAY_SECRET_KEY
+  ) {
+    const isTesting = process.env.FREEDOMPAY_TESTING_MODE === "true";
+    return {
+      provider: "freedompay",
+      isLive: !isTesting,
+      currency: process.env.FREEDOMPAY_CURRENCY === "USD" ? "USD" : "KGS",
+      methods: ["Visa", "Mastercard", "Elcart", "Apple Pay"],
+      label: isTesting ? "FreedomPay KG (Test)" : "FreedomPay KG",
+    };
+  }
+
+  if (configured === "stripe" && process.env.STRIPE_SECRET_KEY) {
+    const isTestKey = process.env.STRIPE_SECRET_KEY.startsWith("sk_test_");
+    return {
+      provider: "stripe",
+      isLive: !isTestKey,
+      currency: "USD",
+      methods: ["Visa", "Mastercard", "Apple Pay", "Google Pay"],
+      label: isTestKey ? "Stripe (Test Mode)" : "Stripe Checkout",
+    };
+  }
+
+  return {
+    provider: "sandbox",
+    isLive: false,
+    currency: "USD",
+    methods: ["Visa", "Mastercard", "Elcart", "MBank / ELQR"],
+    label: "SaparGo Sandbox",
+  };
 }

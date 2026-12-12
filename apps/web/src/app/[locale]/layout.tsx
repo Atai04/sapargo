@@ -6,7 +6,7 @@ import {
   isValidLocale,
   type SupportedLocale,
 } from "@sapargo/i18n";
-import { Sparkles } from "lucide-react";
+import { PlaneLanding } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -35,6 +35,33 @@ export default async function LocaleLayout({
   const locale: SupportedLocale = rawLocale;
   const dir = getTextDirection(locale);
   const dict = getDictionary(locale);
+  const toursNavLabel: Record<SupportedLocale, string> = {
+    tr: "Grup Turları",
+    en: "Group Tours",
+    ru: "Групповые туры",
+    ky: "Топтук турлар",
+    ar: "جولات جماعية",
+    ko: "그룹 투어",
+  };
+  const companyNavLabel: Record<SupportedLocale, string> = {
+    tr: "Tur Şirketi Hesabı",
+    en: "Tour Company",
+    ru: "Для туркомпаний",
+    ky: "Туркомпаниялар",
+    ar: "حساب شركة سياحة",
+    ko: "투어 회사 계정",
+  };
+  const toursLabel = toursNavLabel[locale] ?? toursNavLabel.en;
+  const companyLabel = companyNavLabel[locale] ?? companyNavLabel.en;
+  const airportNavLabel: Record<SupportedLocale, string> = {
+    tr: "Manas Transfer",
+    en: "Airport Taxi",
+    ru: "Трансфер Манас",
+    ky: "Манас трансфер",
+    ar: "توصيل المطار",
+    ko: "마나스 공항 픽업",
+  };
+  const airportLabel = airportNavLabel[locale] ?? airportNavLabel.en;
 
   return (
     <AuthProvider locale={locale}>
@@ -51,19 +78,20 @@ export default async function LocaleLayout({
               <SaparGoLogo size="sm" />
             </Link>
 
-            {/* Clean 5-Link Core Desktop Navigation */}
+            {/* Clean 4-Link Core Desktop Navigation (Focused Business Flows) */}
             <nav className="hidden h-9 items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.06] p-1 backdrop-blur-xl lg:flex">
               <Link
-                href={`/${locale}#destinations`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+                href={`/${locale}/tours`}
+                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-orange-200 transition hover:bg-white/12 hover:text-white"
               >
-                {dict.nav.destinations}
+                {toursLabel}
               </Link>
               <Link
-                href={`/${locale}/shared-4x4`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+                href={`/${locale}/airport-transfer`}
+                className="inline-flex h-full items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-sky-200 transition hover:bg-white/12 hover:text-white"
               >
-                {dict.nav.shared4x4}
+                <PlaneLanding className="h-3.5 w-3.5 shrink-0 text-sky-300" />
+                {airportLabel}
               </Link>
               <Link
                 href={`/${locale}/border-permit`}
@@ -72,17 +100,10 @@ export default async function LocaleLayout({
                 {dict.nav.borderPermit}
               </Link>
               <Link
-                href={`/${locale}/stays`}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/12 hover:text-white"
+                href={`/${locale}/offline-kit`}
+                className="inline-flex h-full items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-emerald-200 transition hover:bg-white/12 hover:text-white"
               >
-                {dict.nav.stays}
-              </Link>
-              <Link
-                href={`/${locale}/planner`}
-                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-orange-200 transition hover:bg-white/12 hover:text-white"
-              >
-                <Sparkles className="h-3 w-3 shrink-0 text-brand-accent" />
-                {dict.nav.planner}
+                {dict.nav.offlineKit}
               </Link>
             </nav>
 
@@ -92,19 +113,20 @@ export default async function LocaleLayout({
             </div>
           </div>
 
-          {/* Clean 5-Link Scrollable Navigation Strip for Tablet/Mobile */}
+          {/* Clean 4-Link Scrollable Navigation Strip for Tablet/Mobile */}
           <nav className="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2 text-xs font-semibold text-slate-200 lg:hidden">
             <Link
-              href={`/${locale}#destinations`}
-              className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
+              href={`/${locale}/tours`}
+              className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-orange-400/30 bg-orange-500/15 px-3 text-orange-200 transition hover:bg-orange-500/25"
             >
-              {dict.nav.destinations}
+              {toursLabel}
             </Link>
             <Link
-              href={`/${locale}/shared-4x4`}
-              className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
+              href={`/${locale}/airport-transfer`}
+              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-sky-400/25 bg-sky-500/15 px-3 text-sky-200 transition hover:bg-sky-500/25"
             >
-              {dict.nav.shared4x4}
+              <PlaneLanding className="h-3 w-3 shrink-0 text-sky-300" />
+              {airportLabel}
             </Link>
             <Link
               href={`/${locale}/border-permit`}
@@ -113,23 +135,16 @@ export default async function LocaleLayout({
               {dict.nav.borderPermit}
             </Link>
             <Link
-              href={`/${locale}/stays`}
+              href={`/${locale}/offline-kit`}
+              className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 text-emerald-200 transition hover:bg-emerald-500/20"
+            >
+              {dict.nav.offlineKit}
+            </Link>
+            <Link
+              href={`/${locale}/company`}
               className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15"
             >
-              {dict.nav.stays}
-            </Link>
-            <Link
-              href={`/${locale}/planner`}
-              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 text-orange-200 transition hover:bg-white/15"
-            >
-              <Sparkles className="h-3 w-3 shrink-0 text-brand-accent" />
-              {dict.nav.planner}
-            </Link>
-            <Link
-              href={`/${locale}/trips`}
-              className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3 transition hover:bg-white/15 sm:hidden"
-            >
-              {dict.nav.myTrips}
+              {companyLabel}
             </Link>
           </nav>
         </header>
@@ -148,7 +163,7 @@ export default async function LocaleLayout({
                 href={`/${locale}/airport-transfer`}
                 className="text-sky-300 transition hover:text-sky-200"
               >
-                ✈️ Manas FRU Transfer
+                ✈️ {airportLabel}
               </Link>
               <Link
                 href={`/${locale}/offline-kit`}
@@ -157,22 +172,16 @@ export default async function LocaleLayout({
                 🗺️ {dict.nav.offlineKit}
               </Link>
               <Link
-                href={`/${locale}/winter`}
-                className="text-slate-300 transition hover:text-white"
+                href={`/${locale}/company`}
+                className="text-orange-300 transition hover:text-orange-200"
               >
-                ❄️ {dict.winterPage.filterSki}
-              </Link>
-              <Link
-                href={`/${locale}/central-asia`}
-                className="text-slate-300 transition hover:text-white"
-              >
-                🌍 {dict.centralAsiaPage.filterTajikistan} &amp; KZ
+                🏢 {companyLabel}
               </Link>
               <Link
                 href={`/${locale}/partner`}
                 className="text-emerald-300 transition hover:text-emerald-200"
               >
-                🚙 {dict.partnerPage.roleDriver} / {dict.partnerPage.roleHost}
+                🚙 {dict.partnerPage.roleDriver}
               </Link>
               <Link
                 href={`/${locale}/legal`}

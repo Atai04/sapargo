@@ -39,10 +39,12 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
+import { AdminTourMarketplaceTab } from "./AdminTourMarketplaceTab";
 import { SaparGoLogo } from "./SaparGoLogo";
 
 type AdminTab =
   | "overview"
+  | "companies"
   | "analytics"
   | "transfers"
   | "permits"
@@ -753,6 +755,11 @@ export function AdminConsole({
       id: "analytics",
       label: `Kullanıcılar (${(userStats?.total_users ?? 0).toLocaleString("en-US")})`,
       icon: Users,
+    },
+    {
+      id: "companies",
+      label: "Tur Şirketleri & Komisyon",
+      icon: Globe,
     },
     {
       id: "transfers",
@@ -1779,6 +1786,8 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           )}
 
           {/* PARTNERS / SUPPLIER APPLICATIONS TAB */}
+          {tab === "companies" && <AdminTourMarketplaceTab />}
+
           {tab === "partners" && (
             <div className="mt-6 space-y-4">
               <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">

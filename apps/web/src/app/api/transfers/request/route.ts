@@ -1,12 +1,17 @@
-import { createSaparGoClient, isSupabaseConfigured, sendDriverOrderNotification } from "@sapargo/db";
+import {
+  createSaparGoClient,
+  escapeTelegramHtml,
+  isSupabaseConfigured,
+  sendTransferDispatchNotification,
+} from "@sapargo/db";
 import { DEFAULT_USD_TO_KGS_RATE } from "@sapargo/shared";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 const VEHICLE_PRICES_USD: Record<"sedan" | "comfort_minivan" | "vip_4x4", number> = {
-  sedan: 18,
-  comfort_minivan: 28,
-  vip_4x4: 38,
+  sedan: 22,
+  comfort_minivan: 34,
+  vip_4x4: 48,
 };
 
 const AirportTransferRequestSchema = z.object({
@@ -73,19 +78,48 @@ export async function POST(request: Request) {
       }
     }
 
-    // Instant Telegram founder alert via @sapargokg_bot
-    await sendDriverOrderNotification(
+    // 1. Auto-dispatch 1-tap claim card to approved drivers group (or fallback to founder chat)
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    const driversChatId = process.env.TELEGRAM_DRIVERS_CHAT_ID?.trim();
+    const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
+    const dispatchChatId = driversChatId || adminChatId;
+    const driverPayoutKgs = Math.round(estimatedPriceUsd * DEFAULT_USD_TO_KGS_RATE);
+
+    await sendTransferDispatchNotification(
       {
-        bookingId: bookingRef,
-        orderNumber: bookingRef,
-        routeLabel: `[✈️ MANAS FRU → ${d.hotelNameAddress.slice(0, 48)}] Flight ${d.flightNumber.toUpperCase()} | ${d.travelerName} (${d.contactPhone}) | ${d.vehicleClass}`,
-        departureDate: `${d.arrivalDate} ${d.arrivalTime} (KG)`,
-        seatsBooked: d.passengersCount,
-        driverPayoutKgs: Math.round(estimatedPriceUsd * DEFAULT_USD_TO_KGS_RATE),
-        driverChatId: process.env.TELEGRAM_ADMIN_CHAT_ID,
+        bookingRef,
+        flightNumber: d.flightNumber.toUpperCase(),
+        arrivalLabel: `${d.arrivalDate} ${d.arrivalTime} (KG)`,
+        hotelAddress: d.hotelNameAddress,
+        passengersCount: d.passengersCount,
+        luggageCount: d.luggageCount,
+        vehicleClass: d.vehicleClass,
+        driverPayoutKgs,
+        targetChatId: dispatchChatId,
       },
-      process.env.TELEGRAM_BOT_TOKEN,
+      botToken,
     ).catch(() => {});
+
+    // 2. If dispatched to a separate driver group, send a concise FYI copy to the founder
+    if (botToken && driversChatId && adminChatId && driversChatId !== adminChatId) {
+      const fyiText = [
+        `✈️ <b>Yeni Transfer Şoför Grubuna İletildi:</b> <code>${escapeTelegramHtml(bookingRef)}</code>`,
+        `👤 ${escapeTelegramHtml(d.travelerName)} (${escapeTelegramHtml(d.contactPhone)})`,
+        `🛫 ${escapeTelegramHtml(d.flightNumber.toUpperCase())} · ${escapeTelegramHtml(d.arrivalDate)} ${escapeTelegramHtml(d.arrivalTime)}`,
+        `🏨 ${escapeTelegramHtml(d.hotelNameAddress)}`,
+        `<i>Bir şoför "✅ Забрать заказ" butonuna bastığında otomatik atanacaktır.</i>`,
+      ].join("\n");
+
+      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: adminChatId,
+          text: fyiText,
+          parse_mode: "HTML",
+        }),
+      }).catch(() => {});
+    }
 
     return NextResponse.json({
       ok: true,

@@ -308,7 +308,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
     latitude: 42.3756,
     longitude: 78.6119,
     offlineBundleSizeMb: 36,
-    sampleSharedSeatUsd: 30,
+    sampleSharedSeatUsd: 35,
     waypoints: [
       { name: "Ak-Suu Steep Boulder Track", kind: "warning_4x4", latitude: 42.441, longitude: 78.578, elevationMeters: 2140 },
       { name: "Wild River Hot Spring Pool", kind: "water", latitude: 42.374, longitude: 78.609, elevationMeters: 2590 },
@@ -395,7 +395,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
     latitude: 40.8244,
     longitude: 75.2917,
     offlineBundleSizeMb: 34,
-    sampleSharedSeatUsd: 55,
+    sampleSharedSeatUsd: 45,
     waypoints: [
       { name: "Tash Rabat Caravanserai", kind: "viewpoint", latitude: 40.8244, longitude: 75.2917, elevationMeters: 3200 },
       { name: "Chatyr-Köl Saddle Panorama", kind: "viewpoint", latitude: 40.788, longitude: 75.284, elevationMeters: 3960 },
@@ -525,7 +525,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
     latitude: 42.1128,
     longitude: 77.0021,
     offlineBundleSizeMb: 44,
-    sampleSharedSeatUsd: 25,
+    sampleSharedSeatUsd: 30,
     waypoints: [
       { name: "Bokonbayevo Eagle Hunters", kind: "viewpoint", latitude: 42.1128, longitude: 77.0021, elevationMeters: 1640 },
       { name: "Tong Wild Yurt Beach", kind: "camp", latitude: 42.179, longitude: 77.081, elevationMeters: 1609 },
@@ -653,7 +653,7 @@ export const FEATURED_DESTINATIONS: readonly DestinationPreview[] = [
     latitude: 42.5091,
     longitude: 75.1583,
     offlineBundleSizeMb: 26,
-    sampleSharedSeatUsd: 20,
+    sampleSharedSeatUsd: 22,
     waypoints: [
       { name: "Kegeti Gorge Trailhead", kind: "water", latitude: 42.551, longitude: 75.144, elevationMeters: 1850 },
       { name: "Köl-Tör Emerald Shore", kind: "viewpoint", latitude: 42.5091, longitude: 75.1583, elevationMeters: 2725 },

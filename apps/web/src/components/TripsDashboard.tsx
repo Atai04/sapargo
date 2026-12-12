@@ -54,6 +54,41 @@ export function TripsDashboard({ locale }: TripsDashboardProps) {
   const [bookings, setBookings] = useState<BookingRow[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [simulatingId, setSimulatingId] = useState<string | null>(null);
+  const [paymentBanner, setPaymentBanner] = useState<{
+    kind: "paid" | "cancelled";
+    orderId: string;
+    provider?: string;
+    status?: string;
+    amountUsd?: number;
+    verifiedFromDb?: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const paidId = params.get("paid");
+    const cancelledId = params.get("cancelled");
+    const provider = params.get("provider") ?? undefined;
+
+    if (paidId) {
+      setPaymentBanner({ kind: "paid", orderId: paidId, provider, status: "pending" });
+      void fetch(`/api/payments/status?orderId=${encodeURIComponent(paidId)}`)
+        .then((r) => r.json())
+        .then((data: { status?: string; provider?: string; amountUsd?: number; verifiedFromDb?: boolean }) => {
+          setPaymentBanner({
+            kind: "paid",
+            orderId: paidId,
+            provider: data.provider ?? provider,
+            status: data.status ?? "succeeded",
+            amountUsd: data.amountUsd,
+            verifiedFromDb: data.verifiedFromDb,
+          });
+        })
+        .catch(() => {});
+    } else if (cancelledId) {
+      setPaymentBanner({ kind: "cancelled", orderId: cancelledId });
+    }
+  }, []);
 
   const loadTrips = useCallback(async () => {
     const supabase = getWebSupabaseClient();
@@ -151,6 +186,59 @@ export function TripsDashboard({ locale }: TripsDashboardProps) {
             </button>
           )}
         </div>
+
+        {paymentBanner && (
+          <div
+            className={`glass-panel mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] p-5 ${
+              paymentBanner.kind === "paid"
+                ? "border-emerald-400/40 bg-emerald-950/35"
+                : "border-amber-400/40 bg-amber-950/35"
+            }`}
+          >
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <CheckCircle2
+                  className={`h-5 w-5 ${
+                    paymentBanner.kind === "paid" ? "text-emerald-300" : "text-amber-300"
+                  }`}
+                />
+                <span className="text-sm font-black text-white">
+                  {paymentBanner.kind === "paid"
+                    ? paymentBanner.status === "succeeded"
+                      ? locale === "tr"
+                        ? "Ödeme Onaylandı & Doğrulandı"
+                        : locale === "ru"
+                          ? "Оплата подтверждена"
+                          : "Payment Confirmed & Verified"
+                      : locale === "tr"
+                        ? "Ödeme Alındı — Doğrulanıyor..."
+                        : "Payment Received — Verifying..."
+                    : locale === "tr"
+                      ? "Ödeme İptal Edildi — Tekrar Deneyebilirsiniz"
+                      : locale === "ru"
+                        ? "Оплата отменена — вы можете попробовать снова"
+                        : "Payment Cancelled — No Charge Was Made"}
+                </span>
+                {paymentBanner.provider && (
+                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase text-teal-200">
+                    {paymentBanner.provider}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-300">
+                Ref: <span className="font-mono font-bold text-white">{paymentBanner.orderId}</span>
+                {paymentBanner.amountUsd ? ` • $${paymentBanner.amountUsd}` : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPaymentBanner(null)}
+              className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+            >
+              OK
+            </button>
+          </div>
+        )}
 
         {!authLoading && !user ? (
           <div className="glass-panel mt-8 max-w-xl rounded-[28px] p-8">

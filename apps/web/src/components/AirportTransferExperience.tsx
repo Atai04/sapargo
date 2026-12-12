@@ -357,9 +357,9 @@ const COPY: Record<SupportedLocale, TransferCopy> = {
 };
 
 const VEHICLE_OPTIONS: { id: VehicleClass; priceUsd: number }[] = [
-  { id: "sedan", priceUsd: 18 },
-  { id: "comfort_minivan", priceUsd: 28 },
-  { id: "vip_4x4", priceUsd: 38 },
+  { id: "sedan", priceUsd: 22 },
+  { id: "comfort_minivan", priceUsd: 34 },
+  { id: "vip_4x4", priceUsd: 48 },
 ];
 
 export function AirportTransferExperience({ locale }: { locale: SupportedLocale }) {
@@ -379,6 +379,7 @@ export function AirportTransferExperience({ locale }: { locale: SupportedLocale 
   const [contactEmail, setContactEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [payingOnline, setPayingOnline] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [createdRef, setCreatedRef] = useState<string | null>(null);
 
@@ -542,6 +543,41 @@ export function AirportTransferExperience({ locale }: { locale: SupportedLocale 
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    disabled={payingOnline}
+                    onClick={async () => {
+                      if (!createdRef) return;
+                      setPayingOnline(true);
+                      try {
+                        const res = await fetch("/api/payments/checkout", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            orderId: createdRef,
+                            userId: "guest-transfer-user",
+                            entityType: "airport_transfer",
+                            amountUsd: selectedPriceUsd,
+                            description: `Manas FRU Airport Transfer (${createdRef}) — ${vehicleClass}`,
+                            locale,
+                            customerEmail: contactEmail || undefined,
+                            returnPath: `/${locale}/trips`,
+                          }),
+                        });
+                        const data = (await res.json()) as {
+                          session?: { checkoutUrl?: string };
+                        };
+                        if (res.ok && data.session?.checkoutUrl) {
+                          window.location.href = data.session.checkoutUrl;
+                        }
+                      } finally {
+                        setPayingOnline(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-brand-accent/30 transition hover:bg-brand-accent-dark disabled:opacity-60"
+                  >
+                    💳 {payingOnline ? "..." : `Pay Online ($${selectedPriceUsd})`}
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

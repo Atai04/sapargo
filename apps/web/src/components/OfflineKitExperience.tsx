@@ -649,7 +649,47 @@ export function OfflineKitExperience({
 
         {/* TAB 2: OFFLINE REGIONAL PACKS DOWNLOADER */}
         {activeTab === "packs" && (
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="mt-6 space-y-5">
+            {/* Phone-friendly How-To Banner (iOS Safari / Android) */}
+            <div className="glass-panel flex flex-col justify-between gap-3 rounded-2xl border-teal-400/25 bg-teal-950/25 p-4 sm:flex-row sm:items-center">
+              <div className="text-xs leading-relaxed text-slate-200">
+                <strong className="text-teal-200">
+                  {locale === "tr"
+                    ? "📱 iPhone / Android Kullanım İpucu:"
+                    : locale === "ru"
+                      ? "📱 Подсказка для iPhone / Android:"
+                      : locale === "ky"
+                        ? "📱 iPhone / Android кеңеши:"
+                        : locale === "ar"
+                          ? "📱 نصيحة لـ iPhone / Android:"
+                          : locale === "ko"
+                            ? "📱 iPhone / Android 사용 팁:"
+                            : "📱 iPhone / Android Tip:"}
+                </strong>{" "}
+                {locale === "tr"
+                  ? "Offline Rehberi Aç (PDF) ek uygulama olmadan telefonunuzda açılır. .gpx dosyasını ücretsiz Organic Maps veya Maps.me ile açabilirsiniz."
+                  : locale === "ru"
+                    ? "Офлайн-гид (PDF) открывается прямо на телефоне без приложений. Файл .gpx откройте в бесплатном Organic Maps или Maps.me."
+                    : locale === "ky"
+                      ? "Офлайн гид (PDF) телефондо дароо ачылат. .gpx файлын акысыз Organic Maps же Maps.me аркылуу ачыңыз."
+                      : locale === "ar"
+                        ? "يفتح الدليل (PDF) مباشرة على هاتفك بدون تطبيقات. افتح ملف .gpx عبر Organic Maps أو Maps.me المجاني."
+                        : locale === "ko"
+                          ? "오프라인 가이드(PDF)는 별도 앱 없이 바로 열립니다. .gpx 파일은 무료 Organic Maps 또는 Maps.me로 여세요."
+                          : "Open Offline Guide (PDF) works right on your phone with no app needed. Open .gpx files in free Organic Maps or Maps.me."}
+              </div>
+              <a
+                href="https://organicmaps.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-2 text-[11px] font-extrabold text-emerald-200 hover:bg-emerald-500/30"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Organic Maps (Free)
+              </a>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
             {OFFLINE_REGIONAL_PACKS.map((pack) => {
               const isSaved = savedPacks.includes(pack.id);
               const isDownloading = downloadingId === pack.id;
@@ -695,32 +735,49 @@ export function OfflineKitExperience({
 
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 pt-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={isDownloading}
-                        onClick={() => void handleSavePack(pack.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#19B22E] px-4 py-2 text-xs font-black text-white shadow-md transition hover:bg-[#159926] disabled:opacity-60"
+                      <a
+                        href={`/api/offline/pack?pack=${encodeURIComponent(pack.id)}&format=guide&locale=${locale}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#19B22E] px-4 py-2 text-xs font-black text-white shadow-md transition hover:bg-[#159926]"
+                      >
+                        <FileDown className="h-3.5 w-3.5" />
+                        {locale === "tr"
+                          ? "Offline Rehberi Aç / PDF"
+                          : locale === "ru"
+                            ? "Офлайн-гид / PDF"
+                            : locale === "ky"
+                              ? "Офлайн гид / PDF"
+                              : locale === "ar"
+                                ? "دليل أوفلاين / PDF"
+                                : locale === "ko"
+                                  ? "오프라인 가이드 / PDF"
+                                  : "Offline Guide / PDF"}
+                      </a>
+
+                      <a
+                        href={`/api/offline/pack?pack=${encodeURIComponent(pack.id)}&format=gpx&locale=${locale}`}
+                        download={`sapargo-${pack.id}.gpx`}
+                        onClick={() => {
+                          if (!savedPacks.includes(pack.id)) {
+                            persistPacks([...savedPacks, pack.id]);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/35 bg-teal-500/15 px-3.5 py-2 text-xs font-bold text-teal-200 transition hover:bg-teal-500/30"
                       >
                         {isSaved ? (
                           <Download className="h-3.5 w-3.5" />
                         ) : (
                           <HardDriveDownload className="h-3.5 w-3.5" />
                         )}
-                        {isDownloading
-                          ? "..."
-                          : isSaved
-                            ? "GPX Tekrar İndir"
-                            : `${dict.offlineKit.downloadPack} (.gpx)`}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadPocketGuide(pack.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/35 bg-teal-500/15 px-3.5 py-2 text-xs font-bold text-teal-200 transition hover:bg-teal-500/30"
-                      >
-                        <FileDown className="h-3.5 w-3.5" />
-                        Offline Rehber (.html)
-                      </button>
+                        {locale === "tr"
+                          ? "GPX İndir"
+                          : locale === "ru"
+                            ? "Скачать GPX"
+                            : locale === "ky"
+                              ? "GPX жүктөө"
+                              : "Download GPX"}
+                      </a>
                     </div>
 
                     {isSaved && (
@@ -743,6 +800,7 @@ export function OfflineKitExperience({
                 </div>
               );
             })}
+            </div>
           </div>
         )}
 

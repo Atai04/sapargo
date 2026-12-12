@@ -121,6 +121,7 @@ export const PaymentEntityTypeSchema = z.enum([
   "border_permit",
   "ride_booking",
   "stay_booking",
+  "airport_transfer",
   "pro_kit",
 ]);
 export type PaymentEntityType = z.infer<typeof PaymentEntityTypeSchema>;

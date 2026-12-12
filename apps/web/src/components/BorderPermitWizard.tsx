@@ -164,6 +164,7 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
           userId: user?.id ?? "guest-sandbox",
           entityType: "border_permit",
           amountUsd: quote.totalAmountUsd,
+          platformFeeUsd: quote.netServiceFeeUsd,
           description: `${selectedZone.nameI18n.en} (${travelersCount} travelers)`,
           locale,
           customerEmail: user?.email ?? undefined,
@@ -172,7 +173,11 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
 
       const checkoutData = (await checkoutRes.json()) as {
         ok?: boolean;
-        session?: { providerPaymentId: string };
+        session?: {
+          provider: "sandbox" | "freedompay" | "stripe" | "revenuecat";
+          providerPaymentId: string;
+          checkoutUrl: string;
+        };
         error?: string;
       };
 
@@ -180,7 +185,13 @@ export function BorderPermitWizard({ locale }: BorderPermitWizardProps) {
         throw new Error(checkoutData.error ?? "Payment checkout failed");
       }
 
-      // 3. Confirm sandbox payment in DB via secure RPC
+      // Live gateway (FreedomPay KG / Stripe): redirect straight to hosted PCI-DSS checkout
+      if (checkoutData.session.provider !== "sandbox" && checkoutData.session.checkoutUrl) {
+        window.location.href = checkoutData.session.checkoutUrl;
+        return;
+      }
+
+      // 3. Sandbox mode only: confirm payment in DB via secure RPC
       if (supabase && user && savedToDb) {
         await supabase.rpc("confirm_sandbox_payment", {
           p_entity_type: "border_permit",

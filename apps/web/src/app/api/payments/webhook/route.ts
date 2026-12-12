@@ -1,5 +1,5 @@
 import { createSaparGoClient, sendDriverOrderNotification } from "@sapargo/db";
-import { getPaymentAdapter } from "@sapargo/db/payments";
+import { buildFreedomPayWebhookXml, getPaymentAdapter } from "@sapargo/db/payments";
 import { PaymentProviderSchema } from "@sapargo/shared";
 import { NextResponse } from "next/server";
 
@@ -40,6 +40,17 @@ export async function POST(request: Request) {
     const verification = await adapter.verifyWebhook(rawBody, signatureHeader);
 
     if (!verification.valid) {
+      if (provider === "freedompay" && process.env.FREEDOMPAY_SECRET_KEY) {
+        const xml = buildFreedomPayWebhookXml({
+          status: "error",
+          description: "Invalid signature",
+          secretKey: process.env.FREEDOMPAY_SECRET_KEY,
+        });
+        return new NextResponse(xml, {
+          status: 400,
+          headers: { "Content-Type": "application/xml" },
+        });
+      }
       return NextResponse.json({ error: "Invalid payment webhook signature" }, { status: 400 });
     }
 
@@ -51,7 +62,6 @@ export async function POST(request: Request) {
 
     if (
       orderId &&
-      UUID_REGEX.test(orderId) &&
       supabaseUrl &&
       serviceKey &&
       !serviceKey.includes("your-service-role-key")
@@ -59,42 +69,54 @@ export async function POST(request: Request) {
       const adminDb = createSaparGoClient(supabaseUrl, serviceKey);
       const nextPaymentStatus = verification.status ?? "succeeded";
 
-      // 1. Update matching payment row (by entity_id or payment id)
-      const { error: payErr } = await adminDb
-        .from("payments")
-        .update({
-          status: nextPaymentStatus,
-          provider,
-          provider_payment_id: verification.providerPaymentId ?? null,
-        })
-        .or(`entity_id.eq.${orderId},id.eq.${orderId}`);
+      if (UUID_REGEX.test(orderId)) {
+        // 1. Update matching payment row (by entity_id or payment id)
+        const { error: payErr } = await adminDb
+          .from("payments")
+          .update({
+            status: nextPaymentStatus,
+            provider,
+            provider_payment_id: verification.providerPaymentId ?? null,
+          })
+          .or(`entity_id.eq.${orderId},id.eq.${orderId}`);
 
-      if (!payErr) {
-        dbUpdated = true;
-      }
-
-      // 2. Advance underlying booking or border permit status
-      if (nextPaymentStatus === "succeeded") {
-        const [{ error: rideErr }, { error: permitErr }] = await Promise.all([
-          adminDb
-            .from("ride_bookings")
-            .update({ status: "paid" })
-            .eq("id", orderId)
-            .eq("status", "pending_payment"),
-          adminDb
-            .from("border_permit_requests")
-            .update({ status: "paid" })
-            .eq("id", orderId)
-            .eq("status", "draft"),
-        ]);
-        if (!rideErr || !permitErr) {
+        if (!payErr) {
           dbUpdated = true;
         }
-      } else if (nextPaymentStatus === "refunded") {
-        await adminDb
-          .from("ride_bookings")
-          .update({ status: "refunded", contact_unlocked: false })
-          .eq("id", orderId);
+
+        // 2. Advance underlying booking or border permit status
+        if (nextPaymentStatus === "succeeded") {
+          const [{ error: rideErr }, { error: permitErr }] = await Promise.all([
+            adminDb
+              .from("ride_bookings")
+              .update({ status: "paid", contact_unlocked: true })
+              .eq("id", orderId)
+              .eq("status", "pending_payment"),
+            adminDb
+              .from("border_permit_requests")
+              .update({ status: "paid" })
+              .eq("id", orderId)
+              .eq("status", "draft"),
+          ]);
+          if (!rideErr || !permitErr) {
+            dbUpdated = true;
+          }
+        } else if (nextPaymentStatus === "refunded") {
+          await adminDb
+            .from("ride_bookings")
+            .update({ status: "refunded", contact_unlocked: false })
+            .eq("id", orderId);
+        }
+      } else if (/^FRU-\d{4,}$/i.test(orderId) && nextPaymentStatus === "succeeded") {
+        // 3. Confirm prepaid Manas Airport (FRU) transfer
+        const { error: trErr } = await adminDb
+          .from("airport_transfers")
+          .update({ status: "confirmed" })
+          .eq("booking_ref", orderId.toUpperCase())
+          .eq("status", "pending");
+        if (!trErr) {
+          dbUpdated = true;
+        }
       }
     }
 
@@ -104,7 +126,7 @@ export async function POST(request: Request) {
         {
           bookingId: orderId,
           orderNumber: `PAID-${orderId.slice(0, 8)}`,
-          routeLabel: `[Payment Confirmed via ${provider.toUpperCase()}${dbUpdated ? " | DB ✅" : ""}] ${verification.providerPaymentId ?? ""}`,
+          routeLabel: `[💳 PAID via ${provider.toUpperCase()}${dbUpdated ? " | DB ✅" : ""}] Ref: ${orderId} • Tx: ${verification.providerPaymentId ?? "n/a"}`,
           departureDate: "Paid Online",
           seatsBooked: 1,
           driverPayoutKgs: 0,
@@ -114,12 +136,20 @@ export async function POST(request: Request) {
       ).catch(() => {});
     }
 
-    // FreedomPay KG expects an XML acknowledgement response
+    // FreedomPay KG requires an MD5-signed XML acknowledgement response
     if (provider === "freedompay") {
-      return new NextResponse(
-        `<?xml version="1.0" encoding="utf-8"?><response><pg_status>ok</pg_status><pg_description>Accepted</pg_description></response>`,
-        { status: 200, headers: { "Content-Type": "application/xml" } },
-      );
+      const secretKey = process.env.FREEDOMPAY_SECRET_KEY ?? "";
+      const xml = secretKey
+        ? buildFreedomPayWebhookXml({
+            status: "ok",
+            description: "Accepted",
+            secretKey,
+          })
+        : `<?xml version="1.0" encoding="utf-8"?><response><pg_status>ok</pg_status><pg_description>Accepted</pg_description></response>`;
+      return new NextResponse(xml, {
+        status: 200,
+        headers: { "Content-Type": "application/xml" },
+      });
     }
 
     return NextResponse.json({ received: true, dbUpdated, verification });
