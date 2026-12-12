@@ -1,56 +1,48 @@
 import { BORDER_PERMIT_ZONES, FEATURED_DESTINATIONS } from "@sapargo/shared";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import {
+  checkAiAllowance,
+  computeAdaptiveMaxTokens,
+  recordAiUsageEvent,
+} from "@/lib/ai-governance";
 import { fetchVerifiedLiveInventory } from "@/lib/openai-planner";
 
 const ChatHistoryItemSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(1200),
+  content: z.string().min(1).max(1600),
 });
 
+const ALLOWED_IMAGE_PREFIXES = [
+  "data:image/jpeg;base64,",
+  "data:image/png;base64,",
+  "data:image/webp;base64,",
+];
+const MAX_IMAGE_DATA_URL_LENGTH = 2_800_000; // ~2 MB base64 cap
+
 const ChatRequestSchema = z.object({
-  message: z.string().trim().min(1).max(800),
+  message: z.string().trim().min(1).max(1000),
   locale: z.enum(["en", "ru", "tr", "ky", "ar", "ko"]).default("en"),
   pathname: z.string().max(160).optional().default("/"),
-  history: z.array(ChatHistoryItemSchema).max(10).optional().default([]),
+  history: z.array(ChatHistoryItemSchema).max(12).optional().default([]),
+  imageDataUrl: z.string().max(MAX_IMAGE_DATA_URL_LENGTH).optional(),
+  userId: z.string().uuid().optional(),
   stream: z.boolean().optional().default(true),
 });
 
-// Lightweight server-side IP rate limiter (cost protection: max 20 messages / 10 min per IP)
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const MAX_REQUESTS_PER_WINDOW = 20;
-const ipHits = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const entry = ipHits.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    ipHits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return true;
-  }
-  if (entry.count >= MAX_REQUESTS_PER_WINDOW) return false;
-  entry.count += 1;
-  return true;
-}
-
 /**
  * POST /api/support/chat
- * Powers the floating 24/7 SaparGo AI Help widget using process.env.OPENAI_API_KEY exclusively
- * on the server side. Supports real-time SSE streaming, page context, multi-turn history,
- * live Supabase marketplace grounding, and per-IP rate limiting.
+ * Unified SaparGo AI Concierge supporting:
+ * - Real-time SSE streaming (`text/event-stream`)
+ * - OpenAI Vision multimodal image analysis (with strict MIME & size validation)
+ * - Adaptive output token budgets based on task complexity
+ * - Distributed Supabase governance checks & usage telemetry (`ai_usage_events`)
  */
 export async function POST(request: Request) {
   const clientIp =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||
     "unknown";
-
-  if (!checkRateLimit(clientIp)) {
-    return NextResponse.json(
-      { error: "Rate limit reached. Please wait a few minutes before sending more messages." },
-      { status: 429 },
-    );
-  }
 
   let parsedBody: z.infer<typeof ChatRequestSchema>;
   try {
@@ -64,8 +56,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  const hasImage = Boolean(parsedBody.imageDataUrl);
+  if (hasImage) {
+    const validMime = ALLOWED_IMAGE_PREFIXES.some((p) =>
+      parsedBody.imageDataUrl!.startsWith(p),
+    );
+    if (!validMime) {
+      return NextResponse.json(
+        { error: "Unsupported image format. Please upload JPEG, PNG, or WebP." },
+        { status: 400 },
+      );
+    }
+  }
+
+  const feature = hasImage ? "vision" : "chat";
+  const allowance = await checkAiAllowance({
+    feature,
+    ip: clientIp,
+    userId: parsedBody.userId ?? null,
+  });
+
+  if (!allowance.allowed) {
+    await recordAiUsageEvent({
+      userId: parsedBody.userId ?? null,
+      ip: clientIp,
+      feature,
+      model: allowance.settings.defaultTextModel,
+      status: allowance.status === 429 ? "rate_limited" : "cap_blocked",
+    });
+    return NextResponse.json({ error: allowance.reason }, { status: allowance.status });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY?.trim();
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+  const model = allowance.settings.defaultTextModel;
 
   if (!apiKey) {
     return NextResponse.json(
@@ -78,7 +101,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Ground the assistant with real verified inventory & Kyrgyzstan facts (never fabricated)
   const { listings } = await fetchVerifiedLiveInventory();
   const liveSummary =
     listings.length > 0
@@ -89,7 +111,7 @@ export async function POST(request: Request) {
               `- [${l.category ?? "tour"}] ${l.title} by ${l.company_name} (${l.destination_slug}, ${l.departure_date}, $${l.price_per_person_usd}, ${l.seats_left} seats left)`,
           )
           .join("\n")
-      : "No live partner listings are published yet — direct travelers to browse /tours or /shared-4x4 without inventing prices or companies.";
+      : "No live partner listings are published yet — never invent prices or companies.";
 
   const destinationList = FEATURED_DESTINATIONS.map(
     (d) =>
@@ -102,26 +124,38 @@ export async function POST(request: Request) {
 
   const systemPrompt = [
     "You are SaparGo AI, the helpful 24/7 Kyrgyzstan travel concierge inside the SaparGo super-app.",
-    `Respond naturally and concisely in the user's language (locale: ${parsedBody.locale}).`,
-    `The user is currently viewing page: ${parsedBody.pathname}`,
+    `Respond naturally in the user's language (locale: ${parsedBody.locale}).`,
+    `Current page context: ${parsedBody.pathname}`,
     "STRICT RULES:",
     "- NEVER invent hotel names, tour companies, prices, availability, or live road conditions.",
     "- Only cite real listings from the Verified Live Listings list below.",
+    "- If analyzing an uploaded photo: describe visible features, suggest likely Kyrgyzstan destinations or translate signs/menus clearly, state uncertainty honestly, NEVER identify private individuals, and refuse to process sensitive ID/passport/payment card details.",
     "- For emergencies in Kyrgyzstan, always mention 112 (Rescue/MChS) and 103 (Ambulance).",
-    "- Keep answers concise, warm, and actionable (2–5 short sentences or bullet points).",
     "",
     `Verified Kyrgyzstan Destinations: ${destinationList}`,
     `Border Permit Zones: ${permitSummary}`,
     `Verified Live Marketplace Listings:\n${liveSummary}`,
   ].join("\n");
 
+  const userContent = hasImage
+    ? [
+        { type: "text", text: parsedBody.message },
+        {
+          type: "image_url",
+          image_url: { url: parsedBody.imageDataUrl!, detail: "auto" },
+        },
+      ]
+    : parsedBody.message;
+
   const messages = [
     { role: "system", content: systemPrompt },
-    ...parsedBody.history.slice(-8),
-    { role: "user", content: parsedBody.message },
+    ...parsedBody.history.slice(-10),
+    { role: "user", content: userContent },
   ];
 
-  // Streaming SSE path
+  const maxTokens = computeAdaptiveMaxTokens(parsedBody.message, hasImage);
+  const startedAt = Date.now();
+
   if (parsedBody.stream) {
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -132,14 +166,22 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model,
         messages,
-        max_tokens: 450,
+        max_tokens: maxTokens,
         temperature: 0.5,
         stream: true,
       }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(25_000),
     });
 
     if (!upstream.ok || !upstream.body) {
+      await recordAiUsageEvent({
+        userId: parsedBody.userId ?? null,
+        ip: clientIp,
+        feature,
+        model,
+        latencyMs: Date.now() - startedAt,
+        status: "error",
+      });
       return NextResponse.json(
         { error: `OpenAI stream error (HTTP ${upstream.status})` },
         { status: 502 },
@@ -148,6 +190,7 @@ export async function POST(request: Request) {
 
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
+    let totalCharsOut = 0;
 
     const stream = new ReadableStream({
       async start(controller) {
@@ -174,6 +217,7 @@ export async function POST(request: Request) {
                 };
                 const token = parsed.choices?.[0]?.delta?.content;
                 if (token) {
+                  totalCharsOut += token.length;
                   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ token })}\n\n`));
                 }
               } catch {
@@ -184,6 +228,16 @@ export async function POST(request: Request) {
         } finally {
           controller.close();
           reader.releaseLock();
+          void recordAiUsageEvent({
+            userId: parsedBody.userId ?? null,
+            ip: clientIp,
+            feature,
+            model,
+            inputTokens: Math.ceil((parsedBody.message.length + 1400) / 4) + (hasImage ? 450 : 0),
+            outputTokens: Math.ceil(totalCharsOut / 4),
+            latencyMs: Date.now() - startedAt,
+            status: "ok",
+          });
         }
       },
     });
@@ -197,7 +251,6 @@ export async function POST(request: Request) {
     });
   }
 
-  // Non-streaming JSON fallback
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -207,20 +260,41 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       model,
       messages,
-      max_tokens: 450,
+      max_tokens: maxTokens,
       temperature: 0.5,
     }),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(25_000),
   });
 
   if (!res.ok) {
+    await recordAiUsageEvent({
+      userId: parsedBody.userId ?? null,
+      ip: clientIp,
+      feature,
+      model,
+      latencyMs: Date.now() - startedAt,
+      status: "error",
+    });
     return NextResponse.json({ error: `OpenAI error (HTTP ${res.status})` }, { status: 502 });
   }
 
   const json = (await res.json()) as {
     model?: string;
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
     choices?: { message?: { content?: string } }[];
   };
   const reply = json.choices?.[0]?.message?.content?.trim() ?? "";
+
+  await recordAiUsageEvent({
+    userId: parsedBody.userId ?? null,
+    ip: clientIp,
+    feature,
+    model: json.model ?? model,
+    inputTokens: json.usage?.prompt_tokens ?? 0,
+    outputTokens: json.usage?.completion_tokens ?? 0,
+    latencyMs: Date.now() - startedAt,
+    status: "ok",
+  });
+
   return NextResponse.json({ reply, model: json.model ?? model });
 }

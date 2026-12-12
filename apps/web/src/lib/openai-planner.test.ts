@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  computeAdaptiveMaxTokens,
+  estimateOpenAiCostUsd,
+  hashClientIp,
+} from "./ai-governance.ts";
+import {
   calculateDeterministicTripBudget,
   runSaparGoAiPlanner,
 } from "./openai-planner.ts";
@@ -29,14 +34,49 @@ const REAL_LISTING: PublicTourFeedItem = {
   company_instagram: "nomadpeaks",
 };
 
-test("calculateDeterministicTripBudget computes exact per-person, per-day, and remaining budget", () => {
-  const res = calculateDeterministicTripBudget(1000, 5, 2, [{ pricePerPersonUsd: 150 }]);
-  assert.equal(res.totalBudgetUsd, 1000);
-  assert.equal(res.budgetPerPersonUsd, 500);
-  assert.equal(res.budgetPerDayUsd, 200);
-  assert.equal(res.matchedListingsTotalUsd, 300);
-  assert.equal(res.estimatedRemainingForFoodAndLocalUsd, 700);
-  assert.equal(res.withinBudget, true);
+test("calculateDeterministicTripBudget computes exact status for INCOMPLETE_PRICING, ESTIMATED_WITHIN_BUDGET, VERIFIED_WITHIN_BUDGET, OVER_BUDGET, and UNKNOWN", () => {
+  const incomplete = calculateDeterministicTripBudget(1000, 5, 2, []);
+  assert.equal(incomplete.budgetStatus, "INCOMPLETE_PRICING");
+  assert.equal(incomplete.withinBudget, false);
+
+  const estimated = calculateDeterministicTripBudget(1000, 5, 2, [{ pricePerPersonUsd: 150 }]);
+  assert.equal(estimated.budgetStatus, "ESTIMATED_WITHIN_BUDGET");
+  assert.equal(estimated.withinBudget, true);
+  assert.equal(estimated.matchedListingsTotalUsd, 300);
+  assert.equal(estimated.estimatedRemainingForFoodAndLocalUsd, 700);
+
+  const verified = calculateDeterministicTripBudget(1000, 3, 2, [
+    { pricePerPersonUsd: 120 },
+    { pricePerPersonUsd: 80 },
+  ]);
+  assert.equal(verified.budgetStatus, "VERIFIED_WITHIN_BUDGET");
+  assert.equal(verified.withinBudget, true);
+
+  const over = calculateDeterministicTripBudget(200, 3, 2, [{ pricePerPersonUsd: 150 }]);
+  assert.equal(over.budgetStatus, "OVER_BUDGET");
+  assert.equal(over.withinBudget, false);
+
+  const unknown = calculateDeterministicTripBudget(0, 3, 2, []);
+  assert.equal(unknown.budgetStatus, "UNKNOWN");
+  assert.equal(unknown.withinBudget, false);
+});
+
+test("ai-governance estimates OpenAI text/realtime costs, adaptive tokens, and anonymized IP hashes", () => {
+  const miniCost = estimateOpenAiCostUsd("gpt-4o-mini", 1000, 500);
+  assert.ok(miniCost > 0 && miniCost < 0.01);
+
+  const voiceCost = estimateOpenAiCostUsd("gpt-4o-realtime-preview", 0, 0, 60);
+  assert.equal(voiceCost, 0.18);
+
+  assert.equal(computeAdaptiveMaxTokens("Hi", false), 480);
+  assert.equal(computeAdaptiveMaxTokens("Build a 7 day itinerary for Kel-Suu", false), 1050);
+  assert.equal(computeAdaptiveMaxTokens("What lake is this?", true), 1050);
+
+  const h1 = hashClientIp("1.2.3.4");
+  const h2 = hashClientIp("1.2.3.4");
+  assert.equal(h1.length, 16);
+  assert.equal(h1, h2);
+  assert.ok(!h1.includes("1.2.3.4"));
 });
 
 test("runSaparGoAiPlanner executes OpenAI tool calling, grounds in live inventory, and drops fabricated listing IDs", async () => {

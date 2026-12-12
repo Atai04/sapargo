@@ -19,7 +19,7 @@
 | REQ-12 | Local Guide Marketplace | P2 | NOT STARTED | — | — | Dedicated guide profiles, languages, hourly/daily booking |
 | REQ-13 | Kyrgyzstan-Specific Experiences | P2 | PARTIALLY IMPLEMENTED | `packages/shared/src/stays.ts`, `winter.ts` | Curated catalog | Activate verified provider-backed experience bookings |
 | REQ-14 | AI Travel Planner & 24/7 Streaming AI Concierge (SaparGo AI) | P1 | VERIFIED | `openai-planner.ts`, `api/ai/planner/route.ts`, `api/ai/health/route.ts`, `api/support/chat/route.ts`, `SaparGoAiPlanner.tsx`, `SupportChatbot.tsx` | Live Vercel prod verified: `/api/ai/health?probe=1` HTTP 200 (`gpt-4o-mini`, 794ms, cached), live `POST /api/ai/planner` HTTP 200 with `inventorySource: live_supabase`, 0 fabricated listings | Add OpenAI Realtime WebRTC voice & image upload in next milestone |
-| REQ-15 | Real-Time AI Voice Assistant | P3 | NOT STARTED | — | — | Requires OpenAI Realtime API key & WebRTC client |
+| REQ-15 | Real-Time AI Voice Assistant (WebRTC) | P1 | IMPLEMENTED BUT UNTESTED | `api/ai/realtime/session/route.ts`, `SaparGoVoiceModal.tsx`, `ai-governance.ts` | Clean `tsc` + prod build; WebRTC + barge-in + ephemeral token flow built | Requires live browser microphone/speaker test on Vercel after applying migration `12` |
 | REQ-16 | Interactive Travel Map | P1 | PARTIALLY IMPLEMENTED | `LiveKyrgyzstanMap.tsx`, `OfflineKitExperience.tsx` | Free Esri tiles + pins + 2GIS links | Upgrade to MapLibre GL JS + marker clustering + routing |
 | REQ-17 | Offline-First Travel Experience (PWA) | P1 | PARTIALLY IMPLEMENTED | `OfflineKitExperience.tsx`, `api/offline/pack/route.ts`, `DownloadGpxButton.tsx` | Real `.gpx`/`.html` download | Add Service Worker + IndexedDB offline cache + manifest |
 | REQ-18 | Border Permit Management | P0 | VERIFIED | `BorderPermitWizard.tsx`, `BorderPermitGuideCard.tsx`, `20261203000001_initial_schema.sql` | Encrypted passport bucket + 6-language official links | Add audit log table for document access |
@@ -61,7 +61,7 @@
 ## Calculated Completion Summary (50 Master Sections)
 - **VERIFIED:** 24 / 50 (**48%**)
 - **TESTED:** 2 / 50 (**4%**)
-- **IMPLEMENTED BUT UNTESTED:** 1 / 50 (**2%**)
+- **IMPLEMENTED BUT UNTESTED:** 2 / 50 (**4%**)
 - **PARTIALLY IMPLEMENTED:** 18 / 50 (**36%**)
-- **NOT STARTED:** 4 / 50 (**8%**)
+- **NOT STARTED:** 3 / 50 (**6%**)
 - **BLOCKED BY EXTERNAL DEPENDENCY:** 1 / 50 (**2%**)

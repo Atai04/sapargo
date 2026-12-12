@@ -323,6 +323,22 @@ export function SaparGoAiPlanner({ locale }: { locale: SupportedLocale }) {
                 </div>
               </div>
 
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-xs">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
+                    plan.budget.budgetStatus === "OVER_BUDGET"
+                      ? "bg-rose-500/20 text-rose-200"
+                      : plan.budget.budgetStatus === "INCOMPLETE_PRICING" ||
+                          plan.budget.budgetStatus === "UNKNOWN"
+                        ? "bg-amber-500/20 text-amber-200"
+                        : "bg-emerald-500/20 text-emerald-200"
+                  }`}
+                >
+                  {plan.budget.budgetStatus.replaceAll("_", " ")}
+                </span>
+                <span className="text-slate-300">{plan.budget.pricingDisclaimer}</span>
+              </div>
+
               {plan.permitWarnings.length > 0 && (
                 <div className="mt-4 space-y-1.5 rounded-2xl border border-orange-400/30 bg-orange-500/10 p-4 text-xs text-orange-200">
                   <div className="flex items-center gap-1.5 font-black">

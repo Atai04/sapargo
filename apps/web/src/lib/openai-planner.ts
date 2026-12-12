@@ -37,6 +37,13 @@ export interface AiMatchedListing {
   coverImageUrl: string;
 }
 
+export type TripBudgetStatus =
+  | "VERIFIED_WITHIN_BUDGET"
+  | "ESTIMATED_WITHIN_BUDGET"
+  | "OVER_BUDGET"
+  | "INCOMPLETE_PRICING"
+  | "UNKNOWN";
+
 export interface DeterministicBudgetSummary {
   totalBudgetUsd: number;
   budgetPerPersonUsd: number;
@@ -44,6 +51,8 @@ export interface DeterministicBudgetSummary {
   matchedListingsTotalUsd: number;
   estimatedRemainingForFoodAndLocalUsd: number;
   withinBudget: boolean;
+  budgetStatus: TripBudgetStatus;
+  pricingDisclaimer: string;
 }
 
 export interface AiPlannerOutput {
@@ -59,6 +68,8 @@ export interface AiPlannerOutput {
 
 /**
  * Pure deterministic budget calculator — never delegates financial arithmetic to the LLM.
+ * Explicitly distinguishes VERIFIED_WITHIN_BUDGET, ESTIMATED_WITHIN_BUDGET, OVER_BUDGET,
+ * INCOMPLETE_PRICING, and UNKNOWN (never blindly claims withinBudget when pricing is missing).
  */
 export function calculateDeterministicTripBudget(
   totalBudgetUsd: number,
@@ -76,13 +87,42 @@ export function calculateDeterministicTripBudget(
   );
   const remainingCents = budgetCents - matchedCents;
 
+  let budgetStatus: TripBudgetStatus;
+  let pricingDisclaimer: string;
+  let withinBudget = false;
+
+  if (budgetCents <= 0) {
+    budgetStatus = "UNKNOWN";
+    pricingDisclaimer = "No budget provided; unable to evaluate affordability.";
+  } else if (matchedListings.length === 0) {
+    budgetStatus = "INCOMPLETE_PRICING";
+    pricingDisclaimer =
+      "No live verified marketplace listings were matched for this itinerary; transport, stays, and meals are not yet priced.";
+  } else if (remainingCents < 0) {
+    budgetStatus = "OVER_BUDGET";
+    pricingDisclaimer =
+      "Matched verified listings already exceed the stated total budget before local meals and transfers.";
+  } else if (matchedListings.length >= Math.max(2, Math.ceil(safeDays / 2))) {
+    budgetStatus = "VERIFIED_WITHIN_BUDGET";
+    withinBudget = true;
+    pricingDisclaimer =
+      "Verified marketplace listings fit within budget; remaining balance covers meals and local transport.";
+  } else {
+    budgetStatus = "ESTIMATED_WITHIN_BUDGET";
+    withinBudget = true;
+    pricingDisclaimer =
+      "Partial verified listings fit within budget; additional accommodation, meals, and local transport are estimated separately.";
+  }
+
   return {
     totalBudgetUsd: budgetCents / 100,
     budgetPerPersonUsd: Math.round(budgetCents / safeTravelers) / 100,
     budgetPerDayUsd: Math.round(budgetCents / safeDays) / 100,
     matchedListingsTotalUsd: matchedCents / 100,
     estimatedRemainingForFoodAndLocalUsd: remainingCents / 100,
-    withinBudget: remainingCents >= 0,
+    withinBudget,
+    budgetStatus,
+    pricingDisclaimer,
   };
 }
 

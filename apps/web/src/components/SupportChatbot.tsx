@@ -1,59 +1,120 @@
 "use client";
 
 import { getDictionary, type SupportedLocale } from "@sapargo/i18n";
-import { Bot, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import {
+  Bot,
+  Camera,
+  EyeOff,
+  MessageCircle,
+  Mic,
+  RotateCcw,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { getWebSupabaseClient } from "@/lib/supabase";
+import { useAuth } from "./AuthProvider";
+import { SaparGoVoiceModal } from "./SaparGoVoiceModal";
 
 interface ChatMessage {
   id: string;
   sender: "ai" | "user";
   text: string;
+  hasImage?: boolean;
 }
 
 const DEFAULT_WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/[^\d]/g, "") || "996709391777";
 
+/**
+ * Compresses an uploaded image on an offscreen canvas (max 1024px, JPEG 0.82),
+ * which also strips EXIF GPS/camera metadata for traveler privacy.
+ */
+async function compressAndStripExif(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const maxDim = 1024;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas unavailable"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Invalid image file"));
+    };
+    img.src = objectUrl;
+  });
+}
+
 export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
   const dict = getDictionary(locale);
   const pathname = usePathname() ?? "/";
-  const storageKey = `sapargo_ai_chat_${locale}`;
+  const { user } = useAuth();
+  const accountScope = user?.id ? `u_${user.id}` : "guest";
+  const storageKey = `sapargo_ai_chat_${accountScope}_${locale}`;
 
   const [open, setOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [temporaryMode, setTemporaryMode] = useState(false);
   const [input, setInput] = useState("");
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: "welcome", sender: "ai", text: dict.support.welcome },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  // Restore persistent conversation memory per locale
+  // Account-isolated history load (prevents cross-account leakage on shared devices)
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (temporaryMode) return;
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved) as ChatMessage[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed.slice(-20));
+          setMessages(parsed.slice(-24));
           return;
         }
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     setMessages([{ id: "welcome", sender: "ai", text: dict.support.welcome }]);
-  }, [locale, dict.support.welcome, storageKey]);
+  }, [locale, dict.support.welcome, storageKey, temporaryMode]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || temporaryMode) return;
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(messages.slice(-20)));
+      window.localStorage.setItem(storageKey, JSON.stringify(messages.slice(-24)));
     } catch {
       // ignore
     }
-  }, [messages, storageKey]);
+  }, [messages, storageKey, temporaryMode]);
 
   useEffect(() => {
     if (listRef.current) {
@@ -61,26 +122,92 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
     }
   }, [messages, open]);
 
-  function clearHistory() {
+  async function persistMessageToSupabase(role: "user" | "assistant", content: string, hasImage = false) {
+    if (!user || temporaryMode) return;
+    const supabase = getWebSupabaseClient();
+    if (!supabase) return;
+
+    let convId = conversationId;
+    if (!convId) {
+      const { data: conv } = await supabase
+        .from("ai_conversations" as never)
+        .insert({
+          user_id: user.id,
+          title: content.slice(0, 60),
+          locale,
+          is_temporary: false,
+        } as never)
+        .select("id")
+        .single();
+      const row = conv as { id?: string } | null;
+      if (row?.id) {
+        convId = row.id;
+        setConversationId(convId);
+      }
+    }
+
+    if (convId) {
+      await supabase
+        .from("ai_messages" as never)
+        .insert({
+          conversation_id: convId,
+          user_id: user.id,
+          role,
+          content: content.slice(0, 12000),
+          has_image: hasImage,
+        } as never)
+        .then(() => undefined);
+    }
+  }
+
+  async function clearHistory() {
+    abortRef.current?.abort();
     setMessages([{ id: "welcome", sender: "ai", text: dict.support.welcome }]);
+    setConversationId(null);
+    setImagePreview(null);
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(storageKey);
+    }
+    if (user && conversationId) {
+      const supabase = getWebSupabaseClient();
+      if (supabase) {
+        await supabase
+          .from("ai_conversations" as never)
+          .delete()
+          .eq("id", conversationId)
+          .eq("user_id", user.id)
+          .then(() => undefined);
+      }
+    }
+  }
+
+  async function handleImagePick(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return;
+    if (file.size > 8 * 1024 * 1024) return;
+    try {
+      const compressed = await compressAndStripExif(file);
+      setImagePreview(compressed);
+    } catch {
+      // ignore invalid image
     }
   }
 
   async function sendMessage(text: string) {
-    const trimmed = text.trim();
+    const trimmed = text.trim() || (imagePreview ? "Identify this photo and suggest relevant Kyrgyzstan travel tips." : "");
     if (!trimmed || busy) return;
 
+    const currentImage = imagePreview;
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       sender: "user",
-      text: trimmed,
+      text: currentImage ? `📷 ${trimmed}` : trimmed,
+      hasImage: Boolean(currentImage),
     };
     const aiMsgId = `a-${Date.now() + 1}`;
     const historyPayload = messages
       .filter((m) => m.id !== "welcome" && m.text.trim().length > 0)
-      .slice(-8)
+      .slice(-10)
       .map((m) => ({
         role: m.sender === "user" ? ("user" as const) : ("assistant" as const),
         content: m.text,
@@ -88,17 +215,25 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
 
     setMessages((prev) => [...prev, userMsg, { id: aiMsgId, sender: "ai", text: "" }]);
     setInput("");
+    setImagePreview(null);
     setBusy(true);
+    void persistMessageToSupabase("user", trimmed, Boolean(currentImage));
+
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       const res = await fetch("/api/support/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           message: trimmed,
           locale,
           pathname,
           history: historyPayload,
+          imageDataUrl: currentImage ?? undefined,
+          userId: user?.id,
           stream: true,
         }),
       });
@@ -130,29 +265,28 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
                 );
               }
             } catch {
-              // ignore chunk parse error
+              // ignore malformed SSE chunk
             }
           }
         }
 
-        if (!accumulated) {
-          setMessages((prev) =>
-            prev.map((m) => (m.id === aiMsgId ? { ...m, text: dict.support.welcome } : m)),
-          );
-        }
+        const finalReply = accumulated || dict.support.welcome;
+        setMessages((prev) =>
+          prev.map((m) => (m.id === aiMsgId ? { ...m, text: finalReply } : m)),
+        );
+        void persistMessageToSupabase("assistant", finalReply);
       } else {
         const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+        const fallbackText = data.reply || data.error || dict.support.welcome;
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === aiMsgId
-              ? { ...m, text: data.reply || data.error || dict.support.welcome }
-              : m,
-          ),
+          prev.map((m) => (m.id === aiMsgId ? { ...m, text: fallbackText } : m)),
         );
       }
     } catch {
       setMessages((prev) =>
-        prev.map((m) => (m.id === aiMsgId ? { ...m, text: dict.support.welcome } : m)),
+        prev.map((m) =>
+          m.id === aiMsgId && !m.text ? { ...m, text: dict.support.welcome } : m,
+        ),
       );
     } finally {
       setBusy(false);
@@ -174,7 +308,14 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
 
   return (
     <>
-      {/* Floating 24/7 AI Support Launcher (positioned above MobileBottomNav on mobile) */}
+      <SaparGoVoiceModal
+        open={voiceOpen}
+        locale={locale}
+        onClose={() => setVoiceOpen(false)}
+        onSwitchToText={() => setOpen(true)}
+      />
+
+      {/* Floating 24/7 AI Support Launcher */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -185,7 +326,7 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
         <span>{dict.support.buttonLabel}</span>
       </button>
 
-      {/* Glassmorphic 24/7 Streaming OpenAI + WhatsApp Chat Drawer */}
+      {/* Glassmorphic 24/7 Streaming OpenAI + Vision + Voice Drawer */}
       {open && (
         <div className="fixed bottom-36 end-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-[26px] border border-white/20 bg-[#071424]/95 shadow-2xl backdrop-blur-2xl lg:bottom-20 lg:end-5">
           {/* Header */}
@@ -196,14 +337,42 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
               </span>
               <div>
                 <p className="text-xs font-extrabold text-white">{dict.support.title}</p>
-                <p className="text-[10px] text-emerald-300">OpenAI Live · {dict.support.subtitle}</p>
+                <p className="text-[10px] text-emerald-300">
+                  {temporaryMode ? "Temporary Chat (No Memory)" : "OpenAI Live · Voice + Vision"}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={clearHistory}
+                onClick={() => {
+                  setOpen(false);
+                  setVoiceOpen(true);
+                }}
+                title="Start Real-Time Voice Conversation"
+                aria-label="Start Real-Time Voice Conversation"
+                className="rounded-full bg-teal-500/20 p-1.5 text-teal-200 hover:bg-teal-500/35"
+              >
+                <Mic className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setTemporaryMode((v) => !v)}
+                title="Toggle temporary chat (memory off)"
+                aria-label="Toggle temporary chat"
+                className={`rounded-full p-1.5 ${
+                  temporaryMode
+                    ? "bg-amber-500/25 text-amber-200"
+                    : "text-slate-400 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <EyeOff className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void clearHistory()}
                 title="Clear conversation"
+                aria-label="Clear conversation"
                 className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -211,6 +380,7 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
+                aria-label="Close chat"
                 className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
@@ -241,7 +411,32 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
             ))}
           </div>
 
-          {/* Quick Suggestion Chips + Link to Full AI Planner */}
+          {/* Image Preview Strip (Vision) */}
+          {imagePreview && (
+            <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-white/[0.04] px-3 py-2">
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imagePreview}
+                  alt="Uploaded preview"
+                  className="h-10 w-10 rounded-lg object-cover ring-1 ring-white/20"
+                />
+                <span className="text-[11px] font-semibold text-teal-200">
+                  Photo ready (EXIF stripped)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setImagePreview(null)}
+                aria-label="Remove photo"
+                className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Quick Suggestion Chips */}
           <div className="flex gap-1.5 overflow-x-auto border-t border-white/10 px-3 py-2">
             <Link
               href={`/${locale}/ai-planner`}
@@ -262,24 +457,42 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
             ))}
           </div>
 
-          {/* Input Form */}
+          {/* Input Form with Photo Upload / Camera & Send */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void sendMessage(input);
             }}
-            className="flex items-center gap-2 border-t border-white/10 p-3"
+            className="flex items-center gap-1.5 border-t border-white/10 p-3"
           >
+            <label
+              title="Upload or capture photo for AI analysis"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition hover:bg-white/15 hover:text-white"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => void handleImagePick(e.target.files?.[0])}
+              />
+            </label>
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onPaste={(e) => {
+                const file = e.clipboardData?.files?.[0];
+                if (file && file.type.startsWith("image/")) {
+                  void handleImagePick(file);
+                }
+              }}
               placeholder={dict.support.placeholder}
               className="flex-1 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-white outline-none focus:border-brand-accent"
             />
             <button
               type="submit"
-              disabled={busy || !input.trim()}
+              disabled={busy || (!input.trim() && !imagePreview)}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-accent text-white transition hover:bg-brand-accent-dark disabled:opacity-40"
               aria-label="Send message"
             >

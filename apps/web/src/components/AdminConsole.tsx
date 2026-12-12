@@ -39,12 +39,14 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
+import { AdminAiControlTab } from "./AdminAiControlTab";
 import { AdminTourMarketplaceTab } from "./AdminTourMarketplaceTab";
 import { SaparGoLogo } from "./SaparGoLogo";
 
 type AdminTab =
   | "overview"
   | "companies"
+  | "ai"
   | "analytics"
   | "transfers"
   | "permits"
@@ -760,6 +762,11 @@ export function AdminConsole({
       id: "companies",
       label: "Tur Şirketleri & Komisyon",
       icon: Globe,
+    },
+    {
+      id: "ai",
+      label: "SaparGo AI & Maliyet",
+      icon: Activity,
     },
     {
       id: "transfers",
@@ -1787,6 +1794,8 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
 
           {/* PARTNERS / SUPPLIER APPLICATIONS TAB */}
           {tab === "companies" && <AdminTourMarketplaceTab />}
+
+          {tab === "ai" && <AdminAiControlTab />}
 
           {tab === "partners" && (
             <div className="mt-6 space-y-4">
