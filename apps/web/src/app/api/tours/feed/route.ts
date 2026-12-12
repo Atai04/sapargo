@@ -1,9 +1,14 @@
 import { createSaparGoClient, isSupabaseConfigured } from "@sapargo/db";
 import { NextResponse } from "next/server";
 
+export type BusinessCategory = "tour" | "hotel" | "yurt" | "taxi";
+export type PriceUnit = "person" | "night" | "car";
+
 export interface PublicTourFeedItem {
   id: string;
   title: string;
+  category?: BusinessCategory;
+  price_unit?: PriceUnit;
   destination_slug: string;
   departure_city: string;
   departure_date: string;
@@ -18,6 +23,7 @@ export interface PublicTourFeedItem {
   status: "published" | "full";
   company_id: string;
   company_name: string;
+  company_type?: BusinessCategory;
   company_city: string;
   company_instagram: string | null;
 }

@@ -16,8 +16,16 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { PublicTourFeedItem } from "@/app/api/tours/feed/route";
+import type { BusinessCategory, PublicTourFeedItem } from "@/app/api/tours/feed/route";
 import { useAuth } from "./AuthProvider";
+
+const CATEGORY_PILLS: { id: "all" | BusinessCategory; emoji: string; tr: string; en: string; ru: string }[] = [
+  { id: "all", emoji: "✨", tr: "Tümü", en: "All", ru: "Все" },
+  { id: "tour", emoji: "🏔", tr: "Turlar", en: "Tours", ru: "Туры" },
+  { id: "hotel", emoji: "🏨", tr: "Oteller", en: "Hotels", ru: "Отели" },
+  { id: "yurt", emoji: "⛺", tr: "Boz Üy", en: "Yurt Camps", ru: "Боз үй" },
+  { id: "taxi", emoji: "🚕", tr: "Taksi", en: "Taxi", ru: "Такси" },
+];
 
 interface FeedLabels {
   badge: string;
@@ -227,6 +235,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
 
   const [tours, setTours] = useState<PublicTourFeedItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [categoryFilter, setCategoryFilter] = useState<"all" | BusinessCategory>("all");
   const [filterSlug, setFilterSlug] = useState("all");
 
   // Booking modal state
@@ -274,9 +283,20 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   }, [tours]);
 
   const filteredTours = useMemo(() => {
-    if (filterSlug === "all") return tours;
-    return tours.filter((t) => t.destination_slug === filterSlug);
-  }, [tours, filterSlug]);
+    return tours.filter((t) => {
+      const cat = t.category ?? t.company_type ?? "tour";
+      if (categoryFilter !== "all" && cat !== categoryFilter) return false;
+      if (filterSlug !== "all" && t.destination_slug !== filterSlug) return false;
+      return true;
+    });
+  }, [tours, categoryFilter, filterSlug]);
+
+  function getUnitLabel(item: PublicTourFeedItem) {
+    const unit = item.price_unit ?? "person";
+    if (unit === "night") return locale === "tr" ? "/ gece" : locale === "ru" || locale === "ky" ? "/ ночь" : "/ night";
+    if (unit === "car") return locale === "tr" ? "/ araç" : locale === "ru" || locale === "ky" ? "/ авто" : "/ car";
+    return L.perPerson;
+  }
 
   function openBookingModal(tour: PublicTourFeedItem) {
     setSelectedTour(tour);
@@ -356,9 +376,30 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
           </Link>
         </div>
 
-        {/* Filter Chips */}
+        {/* Business Category Pills (All | Tours | Hotels | Yurt Camps | Taxi) */}
+        <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1">
+          {CATEGORY_PILLS.map((pill) => {
+            const label = locale === "tr" ? pill.tr : locale === "ru" || locale === "ky" ? pill.ru : pill.en;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setCategoryFilter(pill.id)}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                  categoryFilter === pill.id
+                    ? "bg-brand-accent text-white shadow"
+                    : "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                }`}
+              >
+                {pill.emoji} {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Destination Filter Chips */}
         {destinationFilters.length > 0 && (
-          <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-2">
+          <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-2">
             <button
               type="button"
               onClick={() => setFilterSlug("all")}
@@ -472,7 +513,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
                         <span className="text-xl font-black text-white">
                           ${Number(tour.price_per_person_usd)}
                         </span>
-                        <span className="ms-1 text-xs text-slate-300">{L.perPerson}</span>
+                        <span className="ms-1 text-xs text-slate-300">{getUnitLabel(tour)}</span>
                       </div>
 
                       <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#060d18]/80 px-3 py-1.5 text-xs font-bold text-slate-100 backdrop-blur-md">

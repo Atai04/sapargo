@@ -643,13 +643,9 @@ export function AirportTransferExperience({ locale }: { locale: SupportedLocale 
                           <div>
                             <div className="flex items-center justify-between">
                               <Car className="h-5 w-5 text-orange-300" />
-                              <span className="text-xl font-black text-white">${v.priceUsd}</span>
                             </div>
                             <div className="mt-2.5 text-sm font-extrabold text-white">{label}</div>
                             <div className="mt-1 text-xs text-slate-300">{desc}</div>
-                          </div>
-                          <div className="mt-3 text-[11px] font-bold text-teal-300">
-                            ~{Math.round(v.priceUsd * DEFAULT_USD_TO_KGS_RATE).toLocaleString("en-US")} KGS
                           </div>
                         </button>
                       );

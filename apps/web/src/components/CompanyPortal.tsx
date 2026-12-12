@@ -19,13 +19,62 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import type { BusinessCategory, PriceUnit } from "@/app/api/tours/feed/route";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { useAuth } from "./AuthProvider";
+
+const BUSINESS_CATEGORIES: {
+  id: BusinessCategory;
+  emoji: string;
+  tr: string;
+  en: string;
+  ru: string;
+  defaultUnit: PriceUnit;
+  defaultIncluded: string;
+}[] = [
+  {
+    id: "tour",
+    emoji: "🏔",
+    tr: "Tur Şirketi / Tur",
+    en: "Tour Company",
+    ru: "Туркомпания / Тур",
+    defaultUnit: "person",
+    defaultIncluded: "4x4 Transport, Yurt Camp, Meals, Guide",
+  },
+  {
+    id: "hotel",
+    emoji: "🏨",
+    tr: "Otel / Guesthouse",
+    en: "Hotel / Guesthouse",
+    ru: "Отель / Гостевой дом",
+    defaultUnit: "night",
+    defaultIncluded: "Breakfast, Wi-Fi, Private Bath, Mountain View",
+  },
+  {
+    id: "yurt",
+    emoji: "⛺",
+    tr: "Boz Üy / Yurt Kampı",
+    en: "Yurt Camp (Boz Üy)",
+    ru: "Боз үй / Юрточный лагерь",
+    defaultUnit: "night",
+    defaultIncluded: "Heated Yurt, Dinner & Breakfast, Hot Tea, Horse Riding",
+  },
+  {
+    id: "taxi",
+    emoji: "🚕",
+    tr: "Taksi / Transfer",
+    en: "Taxi / Transfer",
+    ru: "Такси / Трансфер",
+    defaultUnit: "car",
+    defaultIncluded: "Airport Pickup, A/C Vehicle, Luggage Space, Verified Driver",
+  },
+];
 
 interface TourCompanyRow {
   id: string;
   owner_user_id: string;
   company_name: string;
+  business_type?: BusinessCategory;
   contact_name: string;
   phone_whatsapp: string;
   telegram_chat_id: string | null;
@@ -40,6 +89,8 @@ interface CompanyTourRow {
   id: string;
   company_id: string;
   title: string;
+  category?: BusinessCategory;
+  price_unit?: PriceUnit;
   destination_slug: string;
   departure_city: string;
   departure_date: string;
@@ -108,6 +159,7 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Registration form
+  const [businessType, setBusinessType] = useState<BusinessCategory>("tour");
   const [companyName, setCompanyName] = useState("");
   const [contactName, setContactName] = useState("");
   const [phoneWhatsapp, setPhoneWhatsapp] = useState("");
@@ -116,7 +168,9 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
   const [city, setCity] = useState("Bishkek");
   const [registering, setRegistering] = useState(false);
 
-  // New Tour form
+  // New Listing form (Tour / Hotel / Yurt / Taxi)
+  const [listingCategory, setListingCategory] = useState<BusinessCategory>("tour");
+  const [priceUnit, setPriceUnit] = useState<PriceUnit>("person");
   const [tourTitle, setTourTitle] = useState("");
   const [destSlug, setDestSlug] = useState("kel-suu");
   const [departureCity, setDepartureCity] = useState("Bishkek");
@@ -153,6 +207,11 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
 
       const compRow = comp as unknown as TourCompanyRow | null;
       setCompany(compRow);
+      if (compRow?.business_type) {
+        setListingCategory(compRow.business_type);
+        const catMeta = BUSINESS_CATEGORIES.find((c) => c.id === compRow.business_type);
+        if (catMeta) setPriceUnit(catMeta.defaultUnit);
+      }
 
       if (compRow) {
         const [toursRes, bookingsRes] = await Promise.all([
@@ -193,6 +252,7 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
         .insert({
           owner_user_id: user.id,
           company_name: companyName.trim(),
+          business_type: businessType,
           contact_name: contactName.trim(),
           phone_whatsapp: phoneWhatsapp.trim(),
           instagram_handle: instagramHandle.trim() || null,
@@ -270,6 +330,8 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
       const { error } = await supabase.from("company_tours" as never).insert({
         company_id: company.id,
         title: tourTitle.trim(),
+        category: listingCategory,
+        price_unit: priceUnit,
         destination_slug: destSlug,
         departure_city: departureCity.trim() || company.city,
         departure_date: departureDate,
@@ -333,24 +395,24 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/30 bg-orange-500/15 px-3 py-1 text-xs font-bold text-orange-200">
               <Building2 className="h-3.5 w-3.5" />
               {isTr
-                ? "Tur Şirketi Hesabı"
+                ? "İşletme Hesabı (Tur · Otel · Boz Üy · Taksi)"
                 : isRuOrKy
-                  ? "Аккаунт туркомпании"
-                  : "Tour Company Account"}
+                  ? "Бизнес-аккаунт (Тур · Отель · Боз үй · Такси)"
+                  : "Business Account (Tour · Hotel · Yurt · Taxi)"}
             </span>
             <h1 className="mt-3 text-3xl font-black tracking-tight">
               {isTr
-                ? "Turlarını Yayınla, Yabancı Turistlere Ulaş"
+                ? "İşletmeni Yayınla, Kendi Fiyatını Belirle"
                 : isRuOrKy
-                  ? "Публикуйте туры и получайте туристов"
-                  : "Post Your Tours & Fill Empty Seats"}
+                  ? "Публикуйте услуги со своими ценами"
+                  : "Publish Your Business & Set Your Own Prices"}
             </h1>
             <p className="mt-1.5 text-sm text-slate-300">
               {isTr
-                ? "Şirket hesabını aç, onaylandıktan sonra turlarını fotoğraf ve fiyatla paylaş. Turistler kişi sayısını seçip doğrudan sana ulaşsın."
+                ? "Tur şirketi, otel, boz üy (yurt kampı) veya taksi hesabını aç. Onaylandıktan sonra ne yayınlamak istiyorsan seçip kendi fiyatınla paylaş."
                 : isRuOrKy
-                  ? "Откройте аккаунт компании, после одобрения публикуйте туры с фото и ценой — заявки туристов придут напрямую вам."
-                  : "Open a verified company account, post upcoming departures with photos & price, and receive direct seat requests."}
+                  ? "Откройте аккаунт для туркомпании, отеля, юрточного лагеря или такси — публикуйте предложения со своими ценами."
+                  : "Open one account for your tour company, hotel, yurt camp, or taxi service and post listings with your own pricing."}
             </p>
           </div>
           <Link
@@ -399,11 +461,32 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
           >
             <h2 className="text-lg font-black">
               {isTr
-                ? "Şirket Bilgileri (Onaya Gönder)"
+                ? "İşletme Bilgileri (Onaya Gönder)"
                 : isRuOrKy
-                  ? "Данные вашей туркомпании"
-                  : "Company Details (Sent for Approval)"}
+                  ? "Данные вашего бизнеса"
+                  : "Business Details (Sent for Approval)"}
             </h2>
+            <div>
+              <label className="mb-2 block text-xs font-bold text-slate-300">
+                {isTr ? "İşletme Türü *" : isRuOrKy ? "Тип бизнеса *" : "Business Type *"}
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {BUSINESS_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setBusinessType(cat.id)}
+                    className={`rounded-xl border px-3 py-2.5 text-xs font-extrabold transition ${
+                      businessType === cat.id
+                        ? "border-brand-accent bg-orange-500/20 text-white"
+                        : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {cat.emoji} {isTr ? cat.tr : isRuOrKy ? cat.ru : cat.en}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-300">
@@ -610,12 +693,42 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
               </div>
             )}
 
-            {/* Tab 1: Create Tour */}
+            {/* Tab 1: Create Listing (Choose Category: Tour / Hotel / Yurt / Taxi) */}
             {tab === "create" && (
               <form
                 onSubmit={handlePublishTour}
                 className="space-y-4 rounded-3xl border border-white/12 bg-white/[0.04] p-6"
               >
+                <div>
+                  <label className="mb-2 block text-xs font-bold text-slate-300">
+                    {isTr
+                      ? "Ne Yayınlamak İstiyorsun?"
+                      : isRuOrKy
+                        ? "Что вы хотите опубликовать?"
+                        : "What would you like to publish?"}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {BUSINESS_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          setListingCategory(cat.id);
+                          setPriceUnit(cat.defaultUnit);
+                          setIncludedText(cat.defaultIncluded);
+                        }}
+                        className={`rounded-xl border px-3 py-2.5 text-xs font-extrabold transition ${
+                          listingCategory === cat.id
+                            ? "border-brand-accent bg-orange-500/25 text-white shadow"
+                            : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                        }`}
+                      >
+                        {cat.emoji} {isTr ? cat.tr : isRuOrKy ? cat.ru : cat.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-bold text-slate-300">
