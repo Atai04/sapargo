@@ -22,6 +22,39 @@ interface ReviewsSectionProps {
   titleOverride?: string;
 }
 
+const EMPTY_REVIEW_COPY: Record<SupportedLocale, { badge: string; title: string; desc: string }> = {
+  en: {
+    badge: "Verified Traveler Reviews",
+    title: "Be the first traveler to share your experience.",
+    desc: "Every review on SaparGo comes from real travelers — never fabricated ratings.",
+  },
+  tr: {
+    badge: "Doğrulanmış Gezgin Yorumları",
+    title: "Deneyimini paylaşan ilk gezgin sen ol.",
+    desc: "SaparGo'daki tüm yorumlar gerçek gezginlere aittir — asla sahte puan gösterilmez.",
+  },
+  ru: {
+    badge: "Отзывы реальных путешественников",
+    title: "Станьте первым, кто поделится впечатлениями.",
+    desc: "На SaparGo публикуются только реальные отзывы без накрученных рейтингов.",
+  },
+  ky: {
+    badge: "Чыныгы саякатчылардын пикирлери",
+    title: "Тажрыйбаңыз менен бөлүшкөн биринчи саякатчы болуңуз.",
+    desc: "SaparGo'до жасалма баалар жок — бардык пикирлер чыныгы саякатчылардан.",
+  },
+  ar: {
+    badge: "تقييمات المسافرين الحقيقية",
+    title: "كن أول مسافر يشارك تجربته.",
+    desc: "جميع التقييمات على SaparGo من مسافرين حقيقيين بدون أي تقييمات وهمية.",
+  },
+  ko: {
+    badge: "실제 여행자 후기",
+    title: "첫 번째 여행 후기를 남겨주세요.",
+    desc: "SaparGo는 가짜 평점을 표시하지 않으며 실제 여행자의 경험만 공유합니다.",
+  },
+};
+
 export function ReviewsSection({
   locale,
   targetType,
@@ -111,15 +144,24 @@ export function ReviewsSection({
   const heading =
     titleOverride ?? (targetType === "app" ? dict.reviews.appTitle : dict.reviews.placeTitle);
 
+  const emptyCopy = EMPTY_REVIEW_COPY[locale] ?? EMPTY_REVIEW_COPY.en;
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <div className="glass-panel rounded-[28px] p-5 text-start sm:rounded-[32px] sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200">
-              <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
-              {reviews.length > 0 ? `${avgRating} / 5.0 (${reviews.length})` : "0"}
-            </div>
+            {reviews.length > 0 ? (
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200">
+                <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+                {avgRating} / 5.0 ({reviews.length})
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/15 px-3 py-1 text-xs font-bold text-teal-200">
+                <Star className="h-3.5 w-3.5 text-teal-300" />
+                {emptyCopy.badge}
+              </div>
+            )}
             <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">{heading}</h2>
             <p className="mt-1 text-xs text-slate-300 sm:text-sm">{dict.reviews.subtitle}</p>
           </div>
@@ -204,7 +246,18 @@ export function ReviewsSection({
 
           {/* Real Reviews List */}
           <div className="space-y-3 lg:col-span-7">
-            {reviews.map((rev) => (
+            {reviews.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/30">
+                  <Star className="h-6 w-6" />
+                </div>
+                <p className="mt-3 text-sm font-extrabold text-white">{emptyCopy.title}</p>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-400">
+                  {emptyCopy.desc}
+                </p>
+              </div>
+            ) : (
+              reviews.map((rev) => (
               <div
                 key={rev.id}
                 className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"
@@ -232,11 +285,7 @@ export function ReviewsSection({
                 </div>
                 <p className="mt-2.5 text-xs leading-relaxed text-slate-200">{rev.comment}</p>
               </div>
-            ))}
-            {reviews.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-xs text-slate-400">
-                {dict.reviews.subtitle}
-              </div>
+            ))
             )}
           </div>
         </div>

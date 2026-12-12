@@ -2,6 +2,7 @@ import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18
 import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GlobalSearchBar } from "@/components/GlobalSearchBar";
 import { GuidedStartBar } from "@/components/GuidedStartBar";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { SpatialGlassShowcase } from "@/components/SpatialGlassShowcase";
@@ -18,6 +19,16 @@ export default async function HomePage({
   const locale: SupportedLocale = rawLocale;
   const dict = getDictionary(locale);
 
+  const businessCtaByLocale: Record<SupportedLocale, string> = {
+    tr: "İşletme Hesabı Aç",
+    en: "Open Business Account",
+    ru: "Открыть бизнес-аккаунт",
+    ky: "Ишкер аккаунтун ачуу",
+    ar: "افتح حساب عمل",
+    ko: "비즈니스 계정 열기",
+  };
+  const businessCta = businessCtaByLocale[locale] ?? businessCtaByLocale.en;
+
   const { destinations } = await loadDestinations();
   const heroDestinations = destinations.filter((d) => Boolean(d.heroImage && d.cardImage));
 
@@ -29,7 +40,10 @@ export default async function HomePage({
         destinations={heroDestinations.length > 0 ? heroDestinations : destinations}
       />
 
-      {/* 2. Guided 1-Tap Start Bar + 3-Step Trust Flow */}
+      {/* 2. Global Marketplace Search Bar */}
+      <GlobalSearchBar locale={locale} />
+
+      {/* 3. Guided 1-Tap Start Bar + 3-Step Trust Flow */}
       <GuidedStartBar locale={locale} />
 
       {/* 3. Featured Kyrgyzstan Destinations (12 Iconic Routes) */}
@@ -58,7 +72,7 @@ export default async function HomePage({
               href={`/${locale}/company`}
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-accent-dark"
             >
-              🏢 Tur Şirketi Hesabı Aç
+              🏢 {businessCta}
               <ArrowUpRight className="h-4 w-4" />
             </Link>
             <Link

@@ -622,7 +622,11 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
                   {company.company_name}
                 </div>
                 <div className="mt-1 text-xs text-slate-300">
-                  SaparGo Komisyon: %{Number(company.commission_rate)}
+                  {isTr
+                    ? `SaparGo Komisyon: %${Number(company.commission_rate)}`
+                    : isRuOrKy
+                      ? `Комиссия SaparGo: ${Number(company.commission_rate)}%`
+                      : `SaparGo Commission: ${Number(company.commission_rate)}%`}
                 </div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
@@ -923,9 +927,10 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
                           </button>
                         </div>
                         <div className="mt-1 text-xs text-slate-400">
-                          {t.departure_date} · ${Number(t.price_per_person_usd)} / pp ·{" "}
+                          {t.departure_date} · ${Number(t.price_per_person_usd)} ·{" "}
                           <span className="font-bold text-emerald-300">
-                            {t.booked_seats}/{t.total_seats} dolu
+                            {t.booked_seats}/{t.total_seats}{" "}
+                            {isTr ? "dolu" : isRuOrKy ? "занято" : "booked"}
                           </span>
                         </div>
                       </div>
@@ -957,13 +962,15 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
                             </span>
                             <span className="text-sm font-black text-white">{b.traveler_name}</span>
                             <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-extrabold text-sky-200">
-                              {b.people_count} kişi
+                              {b.people_count} {isTr ? "kişi" : isRuOrKy ? "чел." : "guests"}
                             </span>
                           </div>
                           <div className="mt-1 text-xs text-slate-300">
-                            Toplam: <b>${Number(b.total_usd)}</b> · Net Kazancınız:{" "}
+                            {isTr ? "Toplam" : isRuOrKy ? "Итого" : "Total"}:{" "}
+                            <b>${Number(b.total_usd)}</b> ·{" "}
+                            {isTr ? "Net Kazancınız" : isRuOrKy ? "Ваш доход" : "Your Payout"}:{" "}
                             <b className="text-emerald-300">${Number(b.company_payout_usd)}</b> ·
-                            SaparGo (%{Number(b.commission_rate)}): ${Number(b.commission_usd)}
+                            SaparGo ({Number(b.commission_rate)}%): ${Number(b.commission_usd)}
                           </div>
                           {b.notes && <div className="mt-1 text-xs text-slate-400">{b.notes}</div>}
                         </div>
@@ -987,7 +994,7 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
                               className="inline-flex items-center gap-1 rounded-xl bg-brand-accent px-3 py-2 text-xs font-black text-white"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Onayla
+                              {isTr ? "Onayla" : isRuOrKy ? "Подтвердить" : "Confirm"}
                             </button>
                           )}
                           {b.status === "confirmed" && (
@@ -996,7 +1003,7 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
                               onClick={() => void handleBookingStatus(b.id, "completed")}
                               className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200"
                             >
-                              Tamamlandı
+                              {isTr ? "Tamamlandı" : isRuOrKy ? "Завершено" : "Mark Completed"}
                             </button>
                           )}
                         </div>

@@ -2,22 +2,26 @@
 
 import type { SupportedLocale } from "@sapargo/i18n";
 import {
+  ArrowUpDown,
   BadgeCheck,
   Building2,
   CalendarDays,
-  CheckCircle2,
   Clock,
   MapPin,
   Minus,
   Plus,
+  Search,
   Send,
   Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BusinessCategory, PublicTourFeedItem } from "@/app/api/tours/feed/route";
 import { useAuth } from "./AuthProvider";
+import { BookingVoucherCard } from "./BookingVoucherCard";
+import { useCurrency } from "./CurrencyProvider";
 
 const CATEGORY_PILLS: { id: "all" | BusinessCategory; emoji: string; tr: string; en: string; ru: string }[] = [
   { id: "all", emoji: "✨", tr: "Tümü", en: "All", ru: "Все" },
@@ -232,15 +236,30 @@ const LABELS: Record<SupportedLocale, FeedLabels> = {
 export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   const L = LABELS[locale] ?? LABELS.en;
   const { user } = useAuth();
+  const { currency, formatPrice } = useCurrency();
+  const searchParams = useSearchParams();
+
+  const initialCat = searchParams.get("category") as BusinessCategory | null;
+  const initialDest = searchParams.get("destination") || "all";
+  const initialQuery = searchParams.get("q") || "";
+  const initialGuests = Number(searchParams.get("guests") || 2);
 
   const [tours, setTours] = useState<PublicTourFeedItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [categoryFilter, setCategoryFilter] = useState<"all" | BusinessCategory>("all");
-  const [filterSlug, setFilterSlug] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | BusinessCategory>(
+    initialCat && ["tour", "hotel", "yurt", "taxi"].includes(initialCat) ? initialCat : "all",
+  );
+  const [filterSlug, setFilterSlug] = useState(initialDest);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [sortBy, setSortBy] = useState<"recommended" | "price_asc" | "price_desc" | "date_asc" | "seats_desc">(
+    "recommended",
+  );
 
   // Booking modal state
   const [selectedTour, setSelectedTour] = useState<PublicTourFeedItem | null>(null);
-  const [peopleCount, setPeopleCount] = useState(2);
+  const [peopleCount, setPeopleCount] = useState(
+    Number.isFinite(initialGuests) && initialGuests >= 1 ? initialGuests : 2,
+  );
   const [travelerName, setTravelerName] = useState("");
   const [travelerPhone, setTravelerPhone] = useState("");
   const [notes, setNotes] = useState("");
@@ -283,13 +302,32 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   }, [tours]);
 
   const filteredTours = useMemo(() => {
-    return tours.filter((t) => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = tours.filter((t) => {
       const cat = t.category ?? t.company_type ?? "tour";
       if (categoryFilter !== "all" && cat !== categoryFilter) return false;
       if (filterSlug !== "all" && t.destination_slug !== filterSlug) return false;
+      if (q) {
+        const hay = `${t.title} ${t.company_name} ${t.departure_city} ${t.destination_slug} ${t.description}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
-  }, [tours, categoryFilter, filterSlug]);
+
+    if (sortBy === "price_asc") {
+      return [...list].sort((a, b) => Number(a.price_per_person_usd) - Number(b.price_per_person_usd));
+    }
+    if (sortBy === "price_desc") {
+      return [...list].sort((a, b) => Number(b.price_per_person_usd) - Number(a.price_per_person_usd));
+    }
+    if (sortBy === "date_asc") {
+      return [...list].sort((a, b) => a.departure_date.localeCompare(b.departure_date));
+    }
+    if (sortBy === "seats_desc") {
+      return [...list].sort((a, b) => b.seats_left - a.seats_left);
+    }
+    return list;
+  }, [tours, categoryFilter, filterSlug, searchQuery, sortBy]);
 
   function getUnitLabel(item: PublicTourFeedItem) {
     const unit = item.price_unit ?? "person";
@@ -395,6 +433,72 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
               </button>
             );
           })}
+        </div>
+
+        {/* Search + Sort Toolbar */}
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                locale === "tr"
+                  ? "Rota, şirket veya şehir ara..."
+                  : locale === "ru" || locale === "ky"
+                    ? "Поиск по маршруту, компании или городу..."
+                    : "Search by destination, company, or city..."
+              }
+              className="h-10 w-full rounded-2xl border border-white/15 bg-white/[0.05] pl-10 pr-3.5 text-xs text-white placeholder-slate-400 outline-none focus:border-brand-accent sm:text-sm"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <select
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(
+                    e.target.value as "recommended" | "price_asc" | "price_desc" | "date_asc" | "seats_desc",
+                  )
+                }
+                aria-label="Sort listings"
+                className="h-10 rounded-2xl border border-white/15 bg-[#0a1526] pl-8 pr-3 text-xs font-bold text-slate-100 outline-none focus:border-brand-accent"
+              >
+                <option value="recommended">
+                  {locale === "tr" ? "Önerilen" : locale === "ru" ? "Рекомендуемые" : "Recommended"}
+                </option>
+                <option value="price_asc">
+                  {locale === "tr" ? "En Düşük Fiyat" : locale === "ru" ? "Сначала дешевле" : "Lowest Price"}
+                </option>
+                <option value="price_desc">
+                  {locale === "tr" ? "En Yüksek Fiyat" : locale === "ru" ? "Сначала дороже" : "Highest Price"}
+                </option>
+                <option value="date_asc">
+                  {locale === "tr" ? "En Yakın Tarih" : locale === "ru" ? "Ближайшая дата" : "Earliest Date"}
+                </option>
+                <option value="seats_desc">
+                  {locale === "tr" ? "En Çok Boş Yer" : locale === "ru" ? "Больше мест" : "Most Seats"}
+                </option>
+              </select>
+            </div>
+
+            {(categoryFilter !== "all" || filterSlug !== "all" || searchQuery.trim() !== "") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryFilter("all");
+                  setFilterSlug("all");
+                  setSearchQuery("");
+                }}
+                className="h-10 shrink-0 rounded-2xl border border-white/15 bg-white/5 px-3 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white"
+              >
+                {locale === "tr" ? "Sıfırla" : locale === "ru" ? "Сброс" : "Reset"}
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Destination Filter Chips */}
@@ -511,7 +615,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
                     <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
                       <div className="rounded-2xl border border-white/20 bg-[#060d18]/85 px-3.5 py-2 backdrop-blur-md">
                         <span className="text-xl font-black text-white">
-                          ${Number(tour.price_per_person_usd)}
+                          {formatPrice(Number(tour.price_per_person_usd))}
                         </span>
                         <span className="ms-1 text-xs text-slate-300">{getUnitLabel(tour)}</span>
                       </div>
@@ -592,25 +696,17 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
             </div>
 
             {confirmation ? (
-              <div className="mt-5 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-5 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-300" />
-                <h4 className="mt-3 text-lg font-black text-white">{L.successTitle}</h4>
-                <div className="mt-2 inline-block rounded-full bg-white/10 px-4 py-1 font-mono text-sm font-black text-emerald-200">
-                  {confirmation.bookingRef}
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-200">{L.successDesc}</p>
-                <div className="mt-4 rounded-xl bg-black/25 p-3 text-xs text-slate-200">
-                  {confirmation.peopleCount} × ${Number(selectedTour.price_per_person_usd)} ={" "}
-                  <span className="font-black text-white">${confirmation.totalUsd}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTour(null)}
-                  className="mt-4 w-full rounded-xl bg-white py-2.5 text-sm font-black text-[#060d18]"
-                >
-                  {L.closeBtn}
-                </button>
-              </div>
+              <BookingVoucherCard
+                bookingRef={confirmation.bookingRef}
+                tourTitle={confirmation.tourTitle}
+                companyName={confirmation.companyName}
+                peopleCount={confirmation.peopleCount}
+                totalFormatted={formatPrice(confirmation.totalUsd)}
+                titleLabel={L.successTitle}
+                subtitleLabel={L.successDesc}
+                closeLabel={L.closeBtn}
+                onClose={() => setSelectedTour(null)}
+              />
             ) : (
               <form onSubmit={handleBookSubmit} className="mt-5 space-y-4">
                 {/* People Stepper */}
@@ -689,9 +785,16 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
                 )}
 
                 <div className="flex items-center justify-between rounded-2xl border border-orange-400/25 bg-orange-500/10 px-4 py-3">
-                  <span className="text-xs font-bold text-orange-200">{L.totalLabel}</span>
+                  <div>
+                    <span className="block text-xs font-bold text-orange-200">{L.totalLabel}</span>
+                    {currency !== "USD" && (
+                      <span className="text-[10px] text-slate-400">
+                        ≈ ${Math.round(Number(selectedTour.price_per_person_usd) * peopleCount * 100) / 100} USD
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xl font-black text-white">
-                    ${Math.round(Number(selectedTour.price_per_person_usd) * peopleCount * 100) / 100}
+                    {formatPrice(Number(selectedTour.price_per_person_usd) * peopleCount)}
                   </span>
                 </div>
 

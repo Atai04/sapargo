@@ -25,6 +25,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BorderPermitGuideCard } from "@/components/BorderPermitGuideCard";
+import { DestinationWeatherCard } from "@/components/DestinationWeatherCard";
 import { DownloadGpxButton } from "@/components/DownloadGpxButton";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { loadDestinations } from "@/lib/destinations";
@@ -176,7 +177,7 @@ export default async function DestinationDetailPage({
                 </div>
 
                 <Link
-                  href={`/${locale}/tours`}
+                  href={`/${locale}/tours?destination=${encodeURIComponent(destination.slug)}`}
                   className="group rounded-2xl border border-orange-400/25 bg-orange-500/10 p-4 transition hover:border-brand-accent/60 hover:bg-orange-500/15"
                 >
                   <div className="flex items-center gap-2 text-sm font-bold text-white">
@@ -188,6 +189,14 @@ export default async function DestinationDetailPage({
                   </p>
                 </Link>
               </div>
+
+              {/* Live Mountain Weather (Open-Meteo, zero API key, 30-min cache) */}
+              <DestinationWeatherCard
+                latitude={destination.latitude}
+                longitude={destination.longitude}
+                elevationMeters={destination.elevationMeters}
+                locale={locale}
+              />
 
               {/* GPX Waypoints list */}
               <div className="mt-5 grid gap-2 sm:grid-cols-2">

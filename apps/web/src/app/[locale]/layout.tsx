@@ -11,6 +11,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/components/AuthProvider";
+import { CurrencyProvider, CurrencySwitcher } from "@/components/CurrencyProvider";
 import { HeaderAuthControls } from "@/components/HeaderAuthControls";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SaparGoLogo } from "@/components/SaparGoLogo";
@@ -65,6 +66,7 @@ export default async function LocaleLayout({
 
   return (
     <AuthProvider locale={locale}>
+      <CurrencyProvider>
       <div
         dir={dir}
         lang={locale}
@@ -109,6 +111,7 @@ export default async function LocaleLayout({
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <HeaderAuthControls locale={locale} />
+              <CurrencySwitcher />
               <LanguageSwitcher currentLocale={locale} />
             </div>
           </div>
@@ -193,6 +196,7 @@ export default async function LocaleLayout({
           </div>
         </footer>
       </div>
+      </CurrencyProvider>
     </AuthProvider>
   );
 }
