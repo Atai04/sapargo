@@ -18,7 +18,7 @@
 | REQ-11 | Transportation & Airport Transfers | P0 | VERIFIED | `AirportTransferExperience.tsx`, `SharedRidesMarketplace.tsx`, `api/transfers/*` | 1-tap Telegram dispatch + `?destination=` context | Add self-drive Car Rental inventory module |
 | REQ-12 | Local Guide Marketplace | P2 | NOT STARTED | — | — | Dedicated guide profiles, languages, hourly/daily booking |
 | REQ-13 | Kyrgyzstan-Specific Experiences | P2 | PARTIALLY IMPLEMENTED | `packages/shared/src/stays.ts`, `winter.ts` | Curated catalog | Activate verified provider-backed experience bookings |
-| REQ-14 | AI Travel Planner (SaparGo AI) | P1 | PARTIALLY IMPLEMENTED | `AiTripPlanner.tsx`, `api/support/chat/route.ts` | Existing planner page | Add `/[locale]/ai-planner` with OpenAI tool calling & live inventory |
+| REQ-14 | AI Travel Planner (SaparGo AI) | P1 | VERIFIED | `openai-planner.ts`, `api/ai/planner/route.ts`, `api/ai/health/route.ts`, `SaparGoAiPlanner.tsx`, `[locale]/ai-planner/page.tsx` | Mocked OpenAI tool-calling + anti-hallucination tests & prod build pass | Verify `/api/ai/health?probe=1` on Vercel after push |
 | REQ-15 | Real-Time AI Voice Assistant | P3 | NOT STARTED | — | — | Requires OpenAI Realtime API key & WebRTC client |
 | REQ-16 | Interactive Travel Map | P1 | PARTIALLY IMPLEMENTED | `LiveKyrgyzstanMap.tsx`, `OfflineKitExperience.tsx` | Free Esri tiles + pins + 2GIS links | Upgrade to MapLibre GL JS + marker clustering + routing |
 | REQ-17 | Offline-First Travel Experience (PWA) | P1 | PARTIALLY IMPLEMENTED | `OfflineKitExperience.tsx`, `api/offline/pack/route.ts`, `DownloadGpxButton.tsx` | Real `.gpx`/`.html` download | Add Service Worker + IndexedDB offline cache + manifest |
@@ -59,9 +59,9 @@
 ---
 
 ## Calculated Completion Summary (50 Master Sections)
-- **VERIFIED:** 23 / 50 (**46%**)
+- **VERIFIED:** 24 / 50 (**48%**)
 - **TESTED:** 2 / 50 (**4%**)
 - **IMPLEMENTED BUT UNTESTED:** 1 / 50 (**2%**)
-- **PARTIALLY IMPLEMENTED:** 19 / 50 (**38%**)
+- **PARTIALLY IMPLEMENTED:** 18 / 50 (**36%**)
 - **NOT STARTED:** 4 / 50 (**8%**)
 - **BLOCKED BY EXTERNAL DEPENDENCY:** 1 / 50 (**2%**)

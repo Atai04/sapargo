@@ -1,16 +1,14 @@
 "use client";
 
 import type { SupportedLocale } from "@sapargo/i18n";
-import { Briefcase, Compass, Heart, Map, ShoppingCart } from "lucide-react";
+import { Briefcase, Compass, Map, ShoppingCart, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "./CartProvider";
-import { useFavorites } from "./FavoritesProvider";
 
 export function MobileBottomNav({ locale }: { locale: SupportedLocale }) {
   const pathname = usePathname() ?? "";
   const { summary } = useCart();
-  const { favorites } = useFavorites();
 
   const items = [
     {
@@ -28,11 +26,11 @@ export function MobileBottomNav({ locale }: { locale: SupportedLocale }) {
       active: pathname.includes("/offline-kit"),
     },
     {
-      href: `/${locale}/favorites`,
-      label: locale === "tr" ? "Favori" : locale === "ru" ? "Избр." : "Saved",
-      icon: Heart,
-      badge: favorites.length,
-      active: pathname.includes("/favorites"),
+      href: `/${locale}/ai-planner`,
+      label: "AI Plan",
+      icon: Sparkles,
+      badge: 0,
+      active: pathname.includes("/ai-planner"),
     },
     {
       href: `/${locale}/cart`,
