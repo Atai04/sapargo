@@ -384,7 +384,7 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
             </p>
             <button
               type="button"
-              onClick={() => openAuthModal("signin")}
+              onClick={() => openAuthModal("signin", "tour_company")}
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-accent px-6 py-3 text-sm font-black text-white shadow-lg shadow-brand-accent/25 hover:bg-brand-accent-dark"
             >
               <LogIn className="h-4 w-4" />

@@ -2,15 +2,112 @@
 
 import { getDictionary, type SupportedLocale } from "@sapargo/i18n";
 import type { User } from "@supabase/supabase-js";
-import { KeyRound, Lock, LogIn, Mail, Phone, Sparkles, User as UserIcon, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  Compass,
+  KeyRound,
+  Lock,
+  LogIn,
+  Mail,
+  Phone,
+  Sparkles,
+  User as UserIcon,
+  X,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
+
+export type AuthAccountRole = "traveler" | "tour_company";
+
+const ROLE_MODAL_LABELS: Record<
+  SupportedLocale,
+  {
+    chooseTitle: string;
+    chooseSubtitle: string;
+    travelerTitle: string;
+    travelerDesc: string;
+    companyTitle: string;
+    companyDesc: string;
+    changeRole: string;
+    selectedTraveler: string;
+    selectedCompany: string;
+  }
+> = {
+  tr: {
+    chooseTitle: "Nasıl devam etmek istiyorsun?",
+    chooseSubtitle: "Önce hesap türünü seç, sonra 10 saniyede giriş yap.",
+    travelerTitle: "Gezgin / Turist",
+    travelerDesc: "Turları kaydır, kişi sayısı seç, transfer ve sınır izni al.",
+    companyTitle: "Tur Şirketi",
+    companyDesc: "Şirket hesabı aç, turlarını yayınla ve turistlerden talep al.",
+    changeRole: "Değiştir",
+    selectedTraveler: "Gezgin Hesabı",
+    selectedCompany: "Tur Şirketi Hesabı",
+  },
+  en: {
+    chooseTitle: "How would you like to continue?",
+    chooseSubtitle: "Choose your account type first, then sign in in 10 seconds.",
+    travelerTitle: "Traveler / Tourist",
+    travelerDesc: "Browse group tours, book seats, airport transfers & border permits.",
+    companyTitle: "Tour Company",
+    companyDesc: "Open a company account, post your tours & receive tourist requests.",
+    changeRole: "Change",
+    selectedTraveler: "Traveler Account",
+    selectedCompany: "Tour Company Account",
+  },
+  ru: {
+    chooseTitle: "Как вы хотите продолжить?",
+    chooseSubtitle: "Сначала выберите тип аккаунта, затем войдите за 10 секунд.",
+    travelerTitle: "Путешественник / Турист",
+    travelerDesc: "Листайте туры, бронируйте места, трансфер из аэропорта и пропуск.",
+    companyTitle: "Туркомпания",
+    companyDesc: "Откройте аккаунт компании, публикуйте туры и получайте заявки.",
+    changeRole: "Изменить",
+    selectedTraveler: "Аккаунт туриста",
+    selectedCompany: "Аккаунт туркомпании",
+  },
+  ky: {
+    chooseTitle: "Кантип улантасыз?",
+    chooseSubtitle: "Алгач аккаунт түрүн тандап, анан кириңиз.",
+    travelerTitle: "Саякатчы / Турист",
+    travelerDesc: "Турларды тандап, орун ээлеп, трансфер жана чек ара уруксатын алыңыз.",
+    companyTitle: "Туркомпания",
+    companyDesc: "Компания аккаунтун ачып, турларыңызды жарыялап буйрутма алыңыз.",
+    changeRole: "Өзгөртүү",
+    selectedTraveler: "Турист аккаунту",
+    selectedCompany: "Туркомпания аккаунту",
+  },
+  ar: {
+    chooseTitle: "كيف تريد المتابعة؟",
+    chooseSubtitle: "اختر نوع الحساب أولاً ثم سجل الدخول في 10 ثوانٍ.",
+    travelerTitle: "مسافر / سائح",
+    travelerDesc: "تصفح الجولات الجماعية، احجز المقاعد، وتوصيل المطار.",
+    companyTitle: "شركة سياحة",
+    companyDesc: "افتح حساب شركة، انشر جولاتك واستقبل طلبات السياح.",
+    changeRole: "تغيير",
+    selectedTraveler: "حساب مسافر",
+    selectedCompany: "حساب شركة سياحة",
+  },
+  ko: {
+    chooseTitle: "어떻게 계속하시겠습니까?",
+    chooseSubtitle: "먼저 계정 유형을 선택한 후 10초 만에 로그인하세요.",
+    travelerTitle: "여행자 / 관광객",
+    travelerDesc: "그룹 투어 둘러보기, 좌석 예약, 공항 픽업 및 국경 허가증.",
+    companyTitle: "투어 회사",
+    companyDesc: "회사 계정을 열고 투어를 게시하여 여행자 신청을 받으세요.",
+    changeRole: "변경",
+    selectedTraveler: "여행자 계정",
+    selectedCompany: "투어 회사 계정",
+  },
+};
 
 interface AuthContextValue {
   user: User | null;
   isAdmin: boolean;
   loading: boolean;
-  openAuthModal: (defaultMode?: "signin" | "signup") => void;
+  openAuthModal: (defaultMode?: "signin" | "signup", defaultRole?: AuthAccountRole) => void;
   closeAuthModal: () => void;
   signOut: () => Promise<void>;
 }
@@ -48,10 +145,13 @@ export function AuthProvider({
   children: React.ReactNode;
 }) {
   const dict = getDictionary(locale);
+  const roleCopy = ROLE_MODAL_LABELS[locale] ?? ROLE_MODAL_LABELS.en;
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<AuthAccountRole | null>(null);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [authTab, setAuthTab] = useState<"magic" | "email" | "phone">("magic");
 
@@ -128,6 +228,16 @@ export function AuthProvider({
         void supabase
           .rpc("record_user_login", { p_locale: locale, p_device_type: deviceType })
           .then(() => undefined);
+
+        if (typeof window !== "undefined") {
+          const pendingRole = window.localStorage.getItem("sapargo_auth_role");
+          if (pendingRole === "tour_company") {
+            window.localStorage.removeItem("sapargo_auth_role");
+            if (!window.location.pathname.includes("/company")) {
+              router.push(`/${locale}/company`);
+            }
+          }
+        }
       }
     });
 
@@ -147,10 +257,12 @@ export function AuthProvider({
 
     setOauthLoading("google");
     try {
+      const targetPath = selectedRole === "tour_company" ? `/${locale}/company` : `/${locale}`;
+      if (typeof window !== "undefined" && selectedRole) {
+        window.localStorage.setItem("sapargo_auth_role", selectedRole);
+      }
       const redirectTo =
-        typeof window !== "undefined"
-          ? `${window.location.origin}/${locale}`
-          : `/${locale}`;
+        typeof window !== "undefined" ? `${window.location.origin}${targetPath}` : targetPath;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -192,10 +304,12 @@ export function AuthProvider({
     setSubmitting(true);
     try {
       if (!emailOtpSent) {
+        const targetPath = selectedRole === "tour_company" ? `/${locale}/company` : `/${locale}`;
+        if (typeof window !== "undefined" && selectedRole) {
+          window.localStorage.setItem("sapargo_auth_role", selectedRole);
+        }
         const emailRedirectTo =
-          typeof window !== "undefined"
-            ? `${window.location.origin}/${locale}`
-            : `/${locale}`;
+          typeof window !== "undefined" ? `${window.location.origin}${targetPath}` : targetPath;
         const { error } = await supabase.auth.signInWithOtp({
           email: cleanEmail,
           options: {
@@ -222,6 +336,9 @@ export function AuthProvider({
           setModalOpen(false);
           setEmailOtpCode("");
           setEmailOtpSent(false);
+          if (selectedRole === "tour_company") {
+            router.push(`/${locale}/company`);
+          }
         }
       }
     } finally {
@@ -323,6 +440,9 @@ export function AuthProvider({
           setModalOpen(false);
           setOtpCode("");
           setOtpSent(false);
+          if (selectedRole === "tour_company") {
+            router.push(`/${locale}/company`);
+          }
         }
       }
     } finally {
@@ -335,8 +455,9 @@ export function AuthProvider({
       user,
       isAdmin,
       loading,
-      openAuthModal: (defaultMode = "signin") => {
+      openAuthModal: (defaultMode = "signin", defaultRole?: AuthAccountRole) => {
         setMode(defaultMode);
+        setSelectedRole(defaultRole ?? null);
         setErrorMsg(null);
         setInfoMsg(null);
         setOtpSent(false);
@@ -364,10 +485,14 @@ export function AuthProvider({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-black text-white">
-                  {mode === "signin" ? dict.auth.signInTitle : dict.auth.signUpTitle}
+                  {!selectedRole
+                    ? roleCopy.chooseTitle
+                    : mode === "signin"
+                      ? dict.auth.signInTitle
+                      : dict.auth.signUpTitle}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                  {dict.auth.subtitle}
+                  {!selectedRole ? roleCopy.chooseSubtitle : dict.auth.subtitle}
                 </p>
               </div>
               <button
@@ -379,18 +504,95 @@ export function AuthProvider({
               </button>
             </div>
 
-            {/* Quick 1-Tap Google OAuth Button */}
-            <div className="mt-5">
-              <button
-                type="button"
-                disabled={oauthLoading !== null}
-                onClick={() => void handleGoogleSignIn()}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow-md transition hover:bg-slate-100 disabled:opacity-60"
-              >
-                <GoogleIcon />
-                {oauthLoading === "google" ? "..." : dict.auth.continueWithGoogle}
-              </button>
-            </div>
+            {!selectedRole ? (
+              /* Step 1: Upwork-style 2-Role Account Picker (Traveler vs Tour Company) */
+              <div className="mt-5 grid gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedRole("traveler");
+                    if (typeof window !== "undefined") {
+                      window.localStorage.setItem("sapargo_auth_role", "traveler");
+                    }
+                  }}
+                  className="group flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/[0.04] p-4 text-start transition hover:border-sky-400/60 hover:bg-sky-500/10"
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/30">
+                    <Compass className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-black text-white group-hover:text-sky-200">
+                      {roleCopy.travelerTitle}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                      {roleCopy.travelerDesc}
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedRole("tour_company");
+                    if (typeof window !== "undefined") {
+                      window.localStorage.setItem("sapargo_auth_role", "tour_company");
+                    }
+                  }}
+                  className="group flex items-start gap-3.5 rounded-2xl border border-orange-400/35 bg-orange-500/10 p-4 text-start transition hover:border-brand-accent hover:bg-orange-500/20"
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/25 text-orange-300 ring-1 ring-orange-400/40">
+                    <Building2 className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-black text-white group-hover:text-orange-200">
+                      {roleCopy.companyTitle}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                      {roleCopy.companyDesc}
+                    </p>
+                  </div>
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Selected Role Pill + Switch Back */}
+                <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/12 bg-white/[0.05] px-3.5 py-2">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-white">
+                    {selectedRole === "tour_company" ? (
+                      <Building2 className="h-4 w-4 text-orange-300" />
+                    ) : (
+                      <Compass className="h-4 w-4 text-sky-300" />
+                    )}
+                    {selectedRole === "tour_company"
+                      ? roleCopy.selectedCompany
+                      : roleCopy.selectedTraveler}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedRole(null);
+                      setErrorMsg(null);
+                      setInfoMsg(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-300 hover:text-white"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                    {roleCopy.changeRole}
+                  </button>
+                </div>
+
+                {/* Quick 1-Tap Google OAuth Button */}
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    disabled={oauthLoading !== null}
+                    onClick={() => void handleGoogleSignIn()}
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow-md transition hover:bg-slate-100 disabled:opacity-60"
+                  >
+                    <GoogleIcon />
+                    {oauthLoading === "google" ? "..." : dict.auth.continueWithGoogle}
+                  </button>
+                </div>
 
             {/* Divider */}
             <div className="my-4 flex items-center gap-3 text-[11px] text-slate-400">
@@ -697,6 +899,8 @@ export function AuthProvider({
                   </div>
                 )}
               </form>
+            )}
+              </>
             )}
           </div>
         </div>
