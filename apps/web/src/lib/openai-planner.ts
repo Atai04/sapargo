@@ -276,14 +276,22 @@ export async function runSaparGoAiPlanner(
 
         let toolResult: unknown = {};
         if (tc.function.name === "searchDestinations") {
-          const q = (args.query ?? "").toLowerCase();
-          toolResult = FEATURED_DESTINATIONS.filter(
+          const norm = (s: string) =>
+            s
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .toLowerCase()
+              .replaceAll("kul", "kol");
+          const q = norm(args.query ?? "");
+          const matched = FEATURED_DESTINATIONS.filter(
             (d) =>
               !q ||
-              d.slug.includes(q) ||
-              d.region.toLowerCase().includes(q) ||
-              d.nameI18n.en.toLowerCase().includes(q),
-          ).map((d) => ({
+              norm(d.slug).includes(q) ||
+              norm(d.region).includes(q) ||
+              norm(d.nameI18n.en).includes(q),
+          );
+          const list = matched.length > 0 ? matched : FEATURED_DESTINATIONS;
+          toolResult = list.map((d) => ({
             slug: d.slug,
             name: d.nameI18n.en,
             region: d.region,

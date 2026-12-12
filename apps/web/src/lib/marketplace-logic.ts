@@ -36,10 +36,23 @@ export interface FeedFilterParams {
   sort?: FeedSortOption;
 }
 
-export function isTestListingRecord(item: Pick<PublicTourFeedItem, "title" | "description">): boolean {
+export function isTestListingRecord(
+  item: Pick<PublicTourFeedItem, "title" | "description"> & { company_name?: string },
+): boolean {
   const t = item.title.trim().toLowerCase();
   const d = (item.description ?? "").trim().toLowerCase();
-  if (t === "test" || t === "test tur" || t === "test tour" || t === "deneme" || t === "тест") {
+  const c = (item.company_name ?? "").trim().toLowerCase();
+  if (
+    t === "test" ||
+    t === "test tur" ||
+    t === "test tour" ||
+    t === "deneme" ||
+    t === "тест" ||
+    c === "test" ||
+    c === "test tur" ||
+    c === "test tour" ||
+    c.startsWith("test ")
+  ) {
     return true;
   }
   if (t.startsWith("test ") || t.endsWith(" test")) return true;
