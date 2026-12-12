@@ -11,9 +11,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/components/AuthProvider";
+import { CartProvider } from "@/components/CartProvider";
 import { CurrencyProvider, CurrencySwitcher } from "@/components/CurrencyProvider";
+import { FavoritesProvider } from "@/components/FavoritesProvider";
 import { HeaderAuthControls } from "@/components/HeaderAuthControls";
+import { HeaderMarketplaceBadges } from "@/components/HeaderMarketplaceBadges";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SaparGoLogo } from "@/components/SaparGoLogo";
 import { SupportChatbot } from "@/components/SupportChatbot";
 
@@ -67,6 +71,8 @@ export default async function LocaleLayout({
   return (
     <AuthProvider locale={locale}>
       <CurrencyProvider>
+      <FavoritesProvider>
+      <CartProvider>
       <div
         dir={dir}
         lang={locale}
@@ -110,6 +116,7 @@ export default async function LocaleLayout({
             </nav>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <HeaderMarketplaceBadges locale={locale} />
               <HeaderAuthControls locale={locale} />
               <CurrencySwitcher />
               <LanguageSwitcher currentLocale={locale} />
@@ -152,8 +159,9 @@ export default async function LocaleLayout({
           </nav>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pb-16 lg:pb-0">{children}</main>
         <SupportChatbot locale={locale} />
+        <MobileBottomNav locale={locale} />
 
         <footer className="border-t border-white/10 bg-[#040912] py-8">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-sm text-slate-400 sm:flex-row sm:items-center sm:px-6">
@@ -196,6 +204,8 @@ export default async function LocaleLayout({
           </div>
         </footer>
       </div>
+      </CartProvider>
+      </FavoritesProvider>
       </CurrencyProvider>
     </AuthProvider>
   );

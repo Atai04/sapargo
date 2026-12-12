@@ -1,50 +1,61 @@
 import { createSaparGoClient, isSupabaseConfigured } from "@sapargo/db";
 import { NextResponse } from "next/server";
+import {
+  filterAndSortPublicFeed,
+  type FeedFilterParams,
+  type FeedSortOption,
+  type PublicTourFeedItem,
+} from "@/lib/marketplace-logic";
 
-export type BusinessCategory = "tour" | "hotel" | "yurt" | "taxi";
-export type PriceUnit = "person" | "night" | "car";
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const filterParams: FeedFilterParams = {
+    q: searchParams.get("q") ?? undefined,
+    category: searchParams.get("category") ?? undefined,
+    destination: searchParams.get("destination") ?? undefined,
+    date: searchParams.get("date") ?? undefined,
+    guests: searchParams.get("guests") ? Number(searchParams.get("guests")) : undefined,
+    maxPrice: searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : undefined,
+    sort: (searchParams.get("sort") as FeedSortOption | null) ?? "recommended",
+  };
 
-export interface PublicTourFeedItem {
-  id: string;
-  title: string;
-  category?: BusinessCategory;
-  price_unit?: PriceUnit;
-  destination_slug: string;
-  departure_city: string;
-  departure_date: string;
-  duration_days: number;
-  price_per_person_usd: number;
-  total_seats: number;
-  booked_seats: number;
-  seats_left: number;
-  cover_image_url: string;
-  description: string;
-  included_items: string[];
-  status: "published" | "full";
-  company_id: string;
-  company_name: string;
-  company_type?: BusinessCategory;
-  company_city: string;
-  company_instagram: string | null;
-}
-
-export async function GET() {
   const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!isSupabaseConfigured(sbUrl, sbKey)) {
-    return NextResponse.json({ tours: [], source: "unconfigured" });
+    return NextResponse.json({
+      tours: [],
+      total: 0,
+      appliedFilters: filterParams,
+      source: "unconfigured",
+    });
   }
 
   try {
     const supabase = createSaparGoClient(sbUrl!, sbKey!);
     const { data, error } = await supabase.rpc("get_public_tour_feed" as never);
     if (error) {
-      return NextResponse.json({ tours: [], source: "migration_pending" });
+      return NextResponse.json({
+        tours: [],
+        total: 0,
+        appliedFilters: filterParams,
+        source: "migration_pending",
+      });
     }
-    const tours = Array.isArray(data) ? (data as PublicTourFeedItem[]) : [];
-    return NextResponse.json({ tours, source: "live" });
+    const rawTours = Array.isArray(data) ? (data as PublicTourFeedItem[]) : [];
+    const tours = filterAndSortPublicFeed(rawTours, filterParams);
+    return NextResponse.json({
+      tours,
+      total: tours.length,
+      appliedFilters: filterParams,
+      source: "live",
+    });
   } catch {
-    return NextResponse.json({ tours: [], source: "error" });
+    return NextResponse.json({
+      tours: [],
+      total: 0,
+      appliedFilters: filterParams,
+      source: "error",
+    });
   }
 }

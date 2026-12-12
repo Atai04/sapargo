@@ -1,4 +1,5 @@
 import { createSaparGoClient, escapeTelegramHtml, isSupabaseConfigured } from "@sapargo/db";
+import { signTicketToken } from "@sapargo/db/tickets";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -128,9 +129,17 @@ export async function POST(request: Request) {
       }
     }
 
+    const signingSecret =
+      process.env.TICKET_SIGNING_SECRET ||
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.TELEGRAM_WEBHOOK_SECRET ||
+      "sapargo-dev-ticket-signing-secret";
+    const ticketToken = signTicketToken(res.booking_ref, signingSecret);
+
     return NextResponse.json({
       ok: true,
       bookingRef: res.booking_ref,
+      ticketToken,
       tourTitle: res.tour_title,
       companyName: res.company_name,
       peopleCount: res.people_count,

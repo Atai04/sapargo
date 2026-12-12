@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { BusinessCategory, PriceUnit } from "@/app/api/tours/feed/route";
+import type { BusinessCategory, PriceUnit } from "@/lib/marketplace-logic";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { useAuth } from "./AuthProvider";
 

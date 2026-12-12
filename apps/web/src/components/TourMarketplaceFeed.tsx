@@ -7,21 +7,25 @@ import {
   Building2,
   CalendarDays,
   Clock,
+  Heart,
   MapPin,
   Minus,
   Plus,
   Search,
   Send,
+  ShoppingCart,
   Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { BusinessCategory, PublicTourFeedItem } from "@/app/api/tours/feed/route";
+import type { BusinessCategory, PublicTourFeedItem } from "@/lib/marketplace-logic";
 import { useAuth } from "./AuthProvider";
 import { BookingVoucherCard } from "./BookingVoucherCard";
+import { useCart } from "./CartProvider";
 import { useCurrency } from "./CurrencyProvider";
+import { useFavorites } from "./FavoritesProvider";
 
 const CATEGORY_PILLS: { id: "all" | BusinessCategory; emoji: string; tr: string; en: string; ru: string }[] = [
   { id: "all", emoji: "✨", tr: "Tümü", en: "All", ru: "Все" },
@@ -237,6 +241,9 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   const L = LABELS[locale] ?? LABELS.en;
   const { user } = useAuth();
   const { currency, formatPrice } = useCurrency();
+  const { addItem } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const initialCat = searchParams.get("category") as BusinessCategory | null;
@@ -267,6 +274,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
     bookingRef: string;
+    ticketToken?: string;
     tourTitle: string;
     companyName: string;
     peopleCount: number;
@@ -276,7 +284,13 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   const loadFeed = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/tours/feed", { cache: "no-store" });
+      const params = new URLSearchParams();
+      if (categoryFilter !== "all") params.set("category", categoryFilter);
+      if (filterSlug !== "all") params.set("destination", filterSlug);
+      if (searchQuery.trim()) params.set("q", searchQuery.trim());
+      if (sortBy !== "recommended") params.set("sort", sortBy);
+      const qs = params.toString();
+      const res = await fetch(`/api/tours/feed${qs ? `?${qs}` : ""}`, { cache: "no-store" });
       const json = (await res.json()) as { tours?: PublicTourFeedItem[] };
       setTours(json.tours ?? []);
     } catch {
@@ -284,7 +298,18 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [categoryFilter, filterSlug, searchQuery, sortBy]);
+
+  // Sync active filters to URL so Back/Forward & shared links preserve exact query state
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (categoryFilter !== "all") params.set("category", categoryFilter);
+    if (filterSlug !== "all") params.set("destination", filterSlug);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (sortBy !== "recommended") params.set("sort", sortBy);
+    const qs = params.toString();
+    router.replace(`/${locale}/tours${qs ? `?${qs}` : ""}`, { scroll: false });
+  }, [categoryFilter, filterSlug, searchQuery, sortBy, locale, router]);
 
   useEffect(() => {
     void loadFeed();
@@ -365,6 +390,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
         ok?: boolean;
         error?: string;
         bookingRef?: string;
+        ticketToken?: string;
         tourTitle?: string;
         companyName?: string;
         peopleCount?: number;
@@ -377,6 +403,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
       }
       setConfirmation({
         bookingRef: json.bookingRef ?? "TOUR",
+        ticketToken: json.ticketToken,
         tourTitle: json.tourTitle ?? selectedTour.title,
         companyName: json.companyName ?? selectedTour.company_name,
         peopleCount: json.peopleCount ?? peopleCount,
@@ -592,15 +619,41 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
                       </div>
                     </div>
 
-                    <span
-                      className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
-                        isFull
-                          ? "bg-rose-500/20 text-rose-200"
-                          : "bg-emerald-500/20 text-emerald-200"
-                      }`}
-                    >
-                      {isFull ? L.soldOut : `${tour.seats_left} ${L.seatsLeft}`}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="Save to favorites"
+                        onClick={() =>
+                          toggleFavorite({
+                            itemType: (tour.category ?? "tour") as "tour" | "hotel" | "yurt" | "taxi",
+                            itemId: tour.id,
+                            title: tour.title,
+                            subtitle: `${tour.company_name} · ${tour.departure_city}`,
+                            coverImageUrl: tour.cover_image_url,
+                            priceUsd: Number(tour.price_per_person_usd),
+                            href: `/${locale}/tours?destination=${encodeURIComponent(tour.destination_slug)}`,
+                          })
+                        }
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition hover:bg-white/15"
+                      >
+                        <Heart
+                          className={`h-4 w-4 ${
+                            isFavorite((tour.category ?? "tour") as "tour" | "hotel" | "yurt" | "taxi", tour.id)
+                              ? "fill-rose-500 text-rose-500"
+                              : ""
+                          }`}
+                        />
+                      </button>
+                      <span
+                        className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
+                          isFull
+                            ? "bg-rose-500/20 text-rose-200"
+                            : "bg-emerald-500/20 text-emerald-200"
+                        }`}
+                      >
+                        {isFull ? L.soldOut : `${tour.seats_left} ${L.seatsLeft}`}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Full-Bleed Visual Cover */}
@@ -652,19 +705,44 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
                       </div>
                     )}
 
-                    <button
-                      type="button"
-                      disabled={isFull}
-                      onClick={() => openBookingModal(tour)}
-                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition ${
-                        isFull
-                          ? "cursor-not-allowed bg-white/10 text-slate-400"
-                          : "bg-brand-accent text-white shadow-lg shadow-brand-accent/25 hover:bg-brand-accent-dark"
-                      }`}
-                    >
-                      <Users className="h-4 w-4" />
-                      {isFull ? L.soldOut : L.bookBtn}
-                    </button>
+                    <div className="mt-4 flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isFull}
+                        onClick={() => openBookingModal(tour)}
+                        className={`flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition ${
+                          isFull
+                            ? "cursor-not-allowed bg-white/10 text-slate-400"
+                            : "bg-brand-accent text-white shadow-lg shadow-brand-accent/25 hover:bg-brand-accent-dark"
+                        }`}
+                      >
+                        <Users className="h-4 w-4" />
+                        {isFull ? L.soldOut : L.bookBtn}
+                      </button>
+                      {!isFull && (
+                        <button
+                          type="button"
+                          aria-label="Add to trip cart"
+                          onClick={() =>
+                            addItem({
+                              itemType: (tour.category ?? "tour") as "tour" | "hotel" | "yurt" | "taxi",
+                              itemId: tour.id,
+                              title: tour.title,
+                              companyName: tour.company_name,
+                              destinationSlug: tour.destination_slug,
+                              serviceDate: tour.departure_date,
+                              quantity: 1,
+                              unitPriceUsd: Number(tour.price_per_person_usd),
+                              depositRate: 0.15,
+                              coverImageUrl: tour.cover_image_url,
+                            })
+                          }
+                          className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-white transition hover:border-brand-accent hover:bg-orange-500/15"
+                        >
+                          <ShoppingCart className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
@@ -698,6 +776,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
             {confirmation ? (
               <BookingVoucherCard
                 bookingRef={confirmation.bookingRef}
+                ticketToken={confirmation.ticketToken}
                 tourTitle={confirmation.tourTitle}
                 companyName={confirmation.companyName}
                 peopleCount={confirmation.peopleCount}

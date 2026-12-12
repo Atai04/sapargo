@@ -177,7 +177,7 @@ export default async function DestinationDetailPage({
                 </div>
 
                 <Link
-                  href={`/${locale}/tours?destination=${encodeURIComponent(destination.slug)}`}
+                  href={`/${locale}/shared-4x4?destination=${encodeURIComponent(destination.slug)}`}
                   className="group rounded-2xl border border-orange-400/25 bg-orange-500/10 p-4 transition hover:border-brand-accent/60 hover:bg-orange-500/15"
                 >
                   <div className="flex items-center gap-2 text-sm font-bold text-white">

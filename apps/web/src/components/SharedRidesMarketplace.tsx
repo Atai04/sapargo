@@ -75,6 +75,17 @@ export function SharedRidesMarketplace({
 
   const [rides, setRides] = useState<RideItem[]>(buildStarterRides);
   const [liveRideCount, setLiveRideCount] = useState(0);
+  const [destinationFilter, setDestinationFilter] = useState<string>("all");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const dest = params.get("destination");
+    if (dest) {
+      setDestinationFilter(dest);
+      setNewDestSlug(dest);
+    }
+  }, []);
 
   // "Start a Group" modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -384,8 +395,42 @@ export function SharedRidesMarketplace({
           </div>
         </div>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {rides.map((ride) => {
+        {/* Destination Filter Bar (preserves ?destination= from Hero & Destination pages) */}
+        <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => setDestinationFilter("all")}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              destinationFilter === "all"
+                ? "bg-white text-[#060d18]"
+                : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+            }`}
+          >
+            All Destinations ({rides.length})
+          </button>
+          {destinations.slice(0, 8).map((d) => (
+            <button
+              key={d.slug}
+              type="button"
+              onClick={() => {
+                setDestinationFilter(d.slug);
+                setNewDestSlug(d.slug);
+              }}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                destinationFilter === d.slug
+                  ? "bg-brand-accent text-white"
+                  : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              {pickLocalizedField(d.nameI18n, locale)}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {rides
+            .filter((r) => destinationFilter === "all" || r.destination.slug === destinationFilter)
+            .map((ride) => {
             const seatsLeft = Math.max(0, ride.totalSeats - ride.bookedSeats);
             const quote = calculateSharedRideQuote({
               totalVehiclePriceUsd: ride.totalVehiclePriceUsd,

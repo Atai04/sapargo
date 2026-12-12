@@ -4,7 +4,7 @@ import type { SupportedLocale } from "@sapargo/i18n";
 import { CalendarDays, MapPin, Search, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { BusinessCategory } from "@/app/api/tours/feed/route";
+import type { BusinessCategory } from "@/lib/marketplace-logic";
 
 const SEARCH_COPY: Record<
   SupportedLocale,

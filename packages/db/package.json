@@ -7,7 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./payments": "./src/payments/adapter.ts"
+    "./payments": "./src/payments/adapter.ts",
+    "./tickets": "./src/tickets.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",
