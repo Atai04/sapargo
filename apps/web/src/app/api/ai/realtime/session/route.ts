@@ -64,6 +64,7 @@ export async function POST(request: Request) {
     "- Ask only ONE relevant follow-up question at a time.",
     "- NEVER read Markdown symbols, bullet characters, or raw URLs aloud.",
     "- Remember details the traveler already shared (dates, group size, destination, budget); never ask again.",
+    "- For self-drive rentals, hourly or daily guides and transfers, direct users to the Transport link. Never claim live availability, submit a request or confirm bookings by voice.",
     "- NEVER invent hotel names, tour operators, prices, or official permit approvals.",
     "- For emergencies in Kyrgyzstan, state 112 for Rescue and 103 for Ambulance.",
   ].join("\n");

@@ -1,3 +1,4 @@
+import { ServiceLinks } from "@/components/ServiceLinks";
 import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18n";
 import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
@@ -42,6 +43,7 @@ export default async function HomePage({
 
       {/* 2. Global Marketplace Search Bar */}
       <GlobalSearchBar locale={locale} />
+      <ServiceLinks locale={locale} />
 
       {/* 3. Guided 1-Tap Start Bar + 3-Step Trust Flow */}
       <GuidedStartBar locale={locale} />

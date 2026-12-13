@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    overflow-x: clip;
+  }
+
   html {
     background-color: #060d18;
     color: #f8fafc;
@@ -12,7 +16,6 @@
   body {
     background-color: #060d18;
     color: #f8fafc;
-    overflow-x: hidden;
   }
 }
 

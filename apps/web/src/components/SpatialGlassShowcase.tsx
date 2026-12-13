@@ -1,5 +1,7 @@
 "use client";
 
+import { preview } from "@/lib/preview";
+
 import {
   getDictionary,
   localizeRegion,
@@ -60,7 +62,7 @@ export function SpatialGlassShowcase({
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {displayPhoto ? (
           <img
-            src={displayPhoto}
+            src={preview(displayPhoto)} loading="lazy" decoding="async"
             alt=""
             aria-hidden="true"
             className="h-full w-full scale-110 object-cover opacity-20 blur-3xl transition-all duration-700"
@@ -116,7 +118,7 @@ export function SpatialGlassShowcase({
               {displayPhoto ? (
                 <img
                   key={displayPhoto}
-                  src={displayPhoto}
+                  src={preview(displayPhoto)} loading="lazy" decoding="async"
                   alt={selectedName}
                   className="absolute inset-0 h-full w-full object-cover transition-all duration-700"
                 />
@@ -239,7 +241,7 @@ export function SpatialGlassShowcase({
                     >
                       {thumb ? (
                         <img
-                          src={thumb}
+                          src={preview(thumb)} loading="lazy" decoding="async"
                           alt={name}
                           className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-105"
                         />

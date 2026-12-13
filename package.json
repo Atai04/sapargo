@@ -15,10 +15,12 @@
     "build:web": "turbo run build --filter=@sapargo/web",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
+    "test:e2e": "playwright test",
     "test": "turbo run test",
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "turbo": "^2.4.4",
     "typescript": "^5.8.2"
   },
