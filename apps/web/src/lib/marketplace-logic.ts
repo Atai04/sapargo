@@ -32,6 +32,7 @@ export interface FeedFilterParams {
   destination?: string;
   date?: string;
   guests?: number;
+  minPrice?: number;
   maxPrice?: number;
   sort?: FeedSortOption;
 }
@@ -60,16 +61,20 @@ export function isTestListingRecord(
   return false;
 }
 
+function normalizeSearch(text:string) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/ı/g,"i").replace(/[-_]+/g," ").trim();
+}
+
 export function filterAndSortPublicFeed(
   items: PublicTourFeedItem[],
   params: FeedFilterParams,
 ): PublicTourFeedItem[] {
-  const q = (params.q ?? "").trim().toLowerCase();
+  const q = normalizeSearch(params.q ?? "");
   const category = (params.category ?? "all").trim().toLowerCase();
   const destination = (params.destination ?? "all").trim().toLowerCase();
   const date = (params.date ?? "").trim();
   const guests = typeof params.guests === "number" && Number.isFinite(params.guests) ? params.guests : 0;
-  const maxPrice = typeof params.maxPrice === "number" && Number.isFinite(params.maxPrice) ? params.maxPrice : 0;
+  const maxPrice = typeof params.maxPrice === "number" && Number.isFinite(params.maxPrice) ? params.maxPrice : Infinity;
   const sort = params.sort ?? "recommended";
 
   const filtered = items.filter((item) => {
@@ -87,11 +92,12 @@ export function filterAndSortPublicFeed(
 
     if (date && item.departure_date < date) return false;
     if (guests > 0 && item.seats_left < guests) return false;
-    if (maxPrice > 0 && Number(item.price_per_person_usd) > maxPrice) return false;
+    if (params.minPrice !== undefined && Number(item.price_per_person_usd) < params.minPrice) return false;
+    if (maxPrice >= 0 && Number(item.price_per_person_usd) > maxPrice) return false;
 
     if (q) {
       const haystack = `${item.title} ${item.company_name} ${item.departure_city} ${item.destination_slug} ${item.description}`.toLowerCase();
-      if (!haystack.includes(q)) return false;
+      if (!q.split(/\s+/).every(word => normalizeSearch(haystack).includes(word))) return false;
     }
 
     return true;

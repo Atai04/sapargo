@@ -15,6 +15,7 @@ export async function GET(request: Request) {
     destination: searchParams.get("destination") ?? undefined,
     date: searchParams.get("date") ?? undefined,
     guests: searchParams.get("guests") ? Number(searchParams.get("guests")) : undefined,
+    minPrice: searchParams.get("minPrice") ? Number(searchParams.get("minPrice")) : undefined,
     maxPrice: searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : undefined,
     sort: (searchParams.get("sort") as FeedSortOption | null) ?? "recommended",
   };

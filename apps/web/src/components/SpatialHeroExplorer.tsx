@@ -1,5 +1,6 @@
 "use client";
 
+import { searchLabel } from "./DiscoveryFields";
 import { preview } from "@/lib/preview";
 
 import {
@@ -139,7 +140,7 @@ export function SpatialHeroExplorer({
 
   return (
     <section
-      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden pt-32 pb-12 sm:pt-36 lg:min-h-[92vh] lg:pt-24"
+      className="relative flex min-h-[65svh] w-full flex-col justify-center overflow-hidden pt-24 pb-14 sm:pt-32 lg:min-h-[76vh] lg:pt-24"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -161,8 +162,8 @@ export function SpatialHeroExplorer({
           );
         })}
         {/* Layered Deep Turquoise & Night Scrim for crisp contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060d18]/80 via-[#071826]/60 to-[#060d18]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060d18]/85 via-[#060d18]/45 to-[#060d18]/75 rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060d18]/80 via-[#071826]/20 to-[#060d18]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060d18]/85 via-[#060d18]/30 to-[#060d18]/20 rtl:bg-gradient-to-l" />
       </div>
 
       {/* Main Content Grid */}
@@ -180,7 +181,7 @@ export function SpatialHeroExplorer({
 
           <h1
             key={active.slug}
-            className="mt-2 break-words text-3xl font-black uppercase leading-[1.06] tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl"
+            className="mt-2 break-words text-[clamp(2.5rem,11vw,4rem)] font-bold leading-[1.04] tracking-[-0.04em] text-balance text-white drop-shadow-md sm:text-5xl lg:text-6xl"
           >
             {activeName}
           </h1>
@@ -189,7 +190,7 @@ export function SpatialHeroExplorer({
             {activeTagline}
           </p>
 
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200/90 sm:mt-4 sm:text-base">
+          <p className="mt-3 hidden sm:block max-w-lg text-sm leading-relaxed text-slate-200/90 sm:mt-4 sm:text-base">
             {activeSummary}
           </p>
 
@@ -222,14 +223,17 @@ export function SpatialHeroExplorer({
           </div>
 
           {/* Primary CTAs */}
-          <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="mt-5 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <a href="#discovery" className="inline-flex items-center justify-center gap-3 rounded-full bg-teal-200 px-6 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-teal-100">
+              {searchLabel(locale)} <span aria-hidden="true">↓</span>
+            </a>
             <Link
               href={
                 active.requiresBorderPermit
                   ? `/${locale}/border-permit`
                   : `/${locale}/destinations/${active.slug}`
               }
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-accent px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-accent/30 transition hover:-translate-y-0.5 hover:bg-brand-accent-dark sm:w-auto"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-white/10 ring-1 ring-white/30 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-accent/30 transition hover:-translate-y-0.5 hover:bg-brand-accent-dark sm:w-auto"
             >
               {active.requiresBorderPermit ? dict.hero.ctaPermit : dict.explorer.expand}
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:group-hover:-translate-x-0.5" />
@@ -237,7 +241,7 @@ export function SpatialHeroExplorer({
 
             <Link
               href={`/${locale}/shared-4x4?destination=${encodeURIComponent(active.slug)}`}
-              className="glass-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20 sm:w-auto"
+              className="glass-pill hidden sm:inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20 sm:w-auto"
             >
               {dict.hero.ctaRides}
               <ArrowUpRight className="h-4 w-4 text-teal-200" />
@@ -250,7 +254,7 @@ export function SpatialHeroExplorer({
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="perspective-stage relative flex h-[360px] w-full max-w-[340px] items-center justify-center sm:h-[420px] sm:max-w-none lg:h-[470px]"
+            className="perspective-stage relative hidden sm:flex h-[360px] w-full max-w-[340px] items-center justify-center sm:h-[420px] sm:max-w-none lg:h-[470px]"
           >
             {destinations.map((dest, idx) => {
               const offset = getCircularOffset(idx, activeIndex, total);
@@ -372,7 +376,7 @@ export function SpatialHeroExplorer({
               type="button"
               onClick={isRtl ? goNext : goPrev}
               aria-label="Previous destination"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/25 sm:h-9 sm:w-9"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/25 sm:h-9 sm:w-9"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -386,7 +390,7 @@ export function SpatialHeroExplorer({
                 />
               ) : (
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${active.accentGradient} ring-2 ring-white/30 sm:h-9 sm:w-9`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${active.accentGradient} ring-2 ring-white/30 sm:h-9 sm:w-9`}
                 >
                   <Mountain className="h-4 w-4 text-white" />
                 </span>
@@ -419,7 +423,7 @@ export function SpatialHeroExplorer({
               type="button"
               onClick={isRtl ? goPrev : goNext}
               aria-label="Next destination"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/25 sm:h-9 sm:w-9"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/25 sm:h-9 sm:w-9"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

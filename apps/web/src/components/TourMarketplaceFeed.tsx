@@ -18,7 +18,9 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { DiscoveryFields } from "./DiscoveryFields";
+import { filterAndSortPublicFeed, type FeedSortOption } from "@/lib/marketplace-logic";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BusinessCategory, PublicTourFeedItem } from "@/lib/marketplace-logic";
 import { useAuth } from "./AuthProvider";
@@ -243,7 +245,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   const { currency, formatPrice } = useCurrency();
   const { addItem } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
-  const router = useRouter();
+
   const searchParams = useSearchParams();
 
   const initialCat = searchParams.get("category") as BusinessCategory | null;
@@ -258,9 +260,14 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   );
   const [filterSlug, setFilterSlug] = useState(initialDest);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [sortBy, setSortBy] = useState<"recommended" | "price_asc" | "price_desc" | "date_asc" | "seats_desc">(
-    "recommended",
-  );
+  const [criteria,setCriteria]=useState(()=>({
+    minPrice:searchParams.get("minPrice")||"", maxPrice:searchParams.get("maxPrice")||"",
+    date:searchParams.get("date")||"", guests:searchParams.get("guests")||""
+  }));
+  const [sortBy,setSortBy]=useState<FeedSortOption>(()=> {
+    const sort=searchParams.get("sort");
+    return sort && ["price_asc","price_desc","date_asc","seats_desc"].includes(sort)?sort as FeedSortOption:"recommended";
+  });
 
   // Booking modal state
   const [selectedTour, setSelectedTour] = useState<PublicTourFeedItem | null>(null);
@@ -284,13 +291,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
   const loadFeed = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      if (categoryFilter !== "all") params.set("category", categoryFilter);
-      if (filterSlug !== "all") params.set("destination", filterSlug);
-      if (searchQuery.trim()) params.set("q", searchQuery.trim());
-      if (sortBy !== "recommended") params.set("sort", sortBy);
-      const qs = params.toString();
-      const res = await fetch(`/api/tours/feed${qs ? `?${qs}` : ""}`, { cache: "no-store" });
+      const res = await fetch("/api/tours/feed", {cache:"no-store"});
       const json = (await res.json()) as { tours?: PublicTourFeedItem[] };
       setTours(json.tours ?? []);
     } catch {
@@ -298,18 +299,19 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
     } finally {
       setLoading(false);
     }
-  }, [categoryFilter, filterSlug, searchQuery, sortBy]);
+  }, []);
 
-  // Sync active filters to URL so Back/Forward & shared links preserve exact query state
+  // Keep filter links shareable without a server navigation on each keystroke.
   useEffect(() => {
     const params = new URLSearchParams();
     if (categoryFilter !== "all") params.set("category", categoryFilter);
     if (filterSlug !== "all") params.set("destination", filterSlug);
     if (searchQuery.trim()) params.set("q", searchQuery.trim());
     if (sortBy !== "recommended") params.set("sort", sortBy);
+    for(const [key,value] of Object.entries(criteria)) if(value) params.set(key,value);
     const qs = params.toString();
-    router.replace(`/${locale}/tours${qs ? `?${qs}` : ""}`, { scroll: false });
-  }, [categoryFilter, filterSlug, searchQuery, sortBy, locale, router]);
+    window.history.replaceState(null,"",`/${locale}/tours${qs ? `?${qs}` : ""}`);
+  }, [categoryFilter, filterSlug, searchQuery, sortBy, locale, criteria]);
 
   useEffect(() => {
     void loadFeed();
@@ -326,33 +328,11 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
     return unique;
   }, [tours]);
 
-  const filteredTours = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const list = tours.filter((t) => {
-      const cat = t.category ?? t.company_type ?? "tour";
-      if (categoryFilter !== "all" && cat !== categoryFilter) return false;
-      if (filterSlug !== "all" && t.destination_slug !== filterSlug) return false;
-      if (q) {
-        const hay = `${t.title} ${t.company_name} ${t.departure_city} ${t.destination_slug} ${t.description}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (sortBy === "price_asc") {
-      return [...list].sort((a, b) => Number(a.price_per_person_usd) - Number(b.price_per_person_usd));
-    }
-    if (sortBy === "price_desc") {
-      return [...list].sort((a, b) => Number(b.price_per_person_usd) - Number(a.price_per_person_usd));
-    }
-    if (sortBy === "date_asc") {
-      return [...list].sort((a, b) => a.departure_date.localeCompare(b.departure_date));
-    }
-    if (sortBy === "seats_desc") {
-      return [...list].sort((a, b) => b.seats_left - a.seats_left);
-    }
-    return list;
-  }, [tours, categoryFilter, filterSlug, searchQuery, sortBy]);
+  const filteredTours = useMemo(() => filterAndSortPublicFeed(tours,{
+    category:categoryFilter,destination:filterSlug,q:searchQuery,sort:sortBy,date:criteria.date,
+    guests:Number(criteria.guests),minPrice:Number(criteria.minPrice),
+    maxPrice:criteria.maxPrice?Number(criteria.maxPrice):undefined
+  }),[tours,categoryFilter,filterSlug,searchQuery,sortBy,criteria]);
 
   function getUnitLabel(item: PublicTourFeedItem) {
     const unit = item.price_unit ?? "person";
@@ -363,7 +343,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
 
   function openBookingModal(tour: PublicTourFeedItem) {
     setSelectedTour(tour);
-    setPeopleCount(Math.min(2, Math.max(1, tour.seats_left)));
+    setPeopleCount(Math.min(Math.max(1,Math.floor(Number(criteria.guests)||2)), Math.max(1, tour.seats_left)));
     setErrorMsg(null);
     setConfirmation(null);
   }
@@ -462,6 +442,7 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
           })}
         </div>
 
+        <DiscoveryFields locale={locale} value={criteria} onChange={setCriteria}/>
         {/* Search + Sort Toolbar */}
         <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -512,13 +493,15 @@ export function TourMarketplaceFeed({ locale }: { locale: SupportedLocale }) {
               </select>
             </div>
 
-            {(categoryFilter !== "all" || filterSlug !== "all" || searchQuery.trim() !== "") && (
+            {(categoryFilter !== "all" || filterSlug !== "all" || searchQuery.trim() !== "" || Object.values(criteria).some(Boolean) || sortBy!=="recommended") && (
               <button
                 type="button"
                 onClick={() => {
                   setCategoryFilter("all");
                   setFilterSlug("all");
                   setSearchQuery("");
+                  setCriteria({minPrice:"",maxPrice:"",date:"",guests:""});
+                  setSortBy("recommended");
                 }}
                 className="h-10 shrink-0 rounded-2xl border border-white/15 bg-white/5 px-3 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white"
               >
