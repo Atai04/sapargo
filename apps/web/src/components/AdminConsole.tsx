@@ -1,4 +1,5 @@
 "use client";
+import { ServiceWorkspace } from "./ServiceWorkspace";
 
 import {
   BORDER_PERMIT_ZONES,
@@ -1793,7 +1794,7 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           )}
 
           {/* PARTNERS / SUPPLIER APPLICATIONS TAB */}
-          {tab === "companies" && <AdminTourMarketplaceTab />}
+          {tab === "companies" && <><ServiceWorkspace admin locale="en" /><AdminTourMarketplaceTab /></>}
 
           {tab === "ai" && <AdminAiControlTab />}
 

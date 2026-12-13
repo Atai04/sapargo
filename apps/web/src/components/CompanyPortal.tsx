@@ -1,4 +1,5 @@
 "use client";
+import { ServiceWorkspace } from "./ServiceWorkspace";
 
 import type { SupportedLocale } from "@sapargo/i18n";
 import {
@@ -614,6 +615,7 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
         ) : (
           /* 4. Approved Company Dashboard */
           <div className="mt-8 space-y-6">
+            <ServiceWorkspace key={company.id} locale={locale} />
             {/* Summary Strip */}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4">
