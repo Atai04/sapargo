@@ -1,4 +1,5 @@
 "use client";
+import {OperationsReport} from "./OperationsReport";
 import { ServiceWorkspace } from "./ServiceWorkspace";
 
 import {
@@ -1034,6 +1035,7 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           {/* TAB 1: OVERVIEW */}
           {tab === "overview" && (
             <div className="mt-8 space-y-6">
+              <OperationsReport />
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <button
                   type="button"
@@ -1794,7 +1796,7 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '${adminEmail ?? "senin@emai
           )}
 
           {/* PARTNERS / SUPPLIER APPLICATIONS TAB */}
-          {tab === "companies" && <><ServiceWorkspace admin locale="en" /><AdminTourMarketplaceTab /></>}
+          {tab === "companies" && <><ServiceWorkspace admin locale="tr" /><AdminTourMarketplaceTab /></>}
 
           {tab === "ai" && <AdminAiControlTab />}
 

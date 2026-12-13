@@ -35,7 +35,14 @@ type Row = {
   status: string;
   travel_services: { name: string } | null;
 };
-export function ServiceInbox({ locale }: { locale: keyof typeof copy }) {
+export function ServiceInbox({
+  locale,
+  history = false,
+}: {
+  locale: keyof typeof copy;
+  history?: boolean;
+}) {
+  const [limit, extend] = useState(history ? 10 : 100);
   const [uid, setUid] = useState<string>();
   const [rows, setRows] = useState<Row[]>([]);
   const [error, setError] = useState(false);
@@ -127,12 +134,15 @@ export function ServiceInbox({ locale }: { locale: keyof typeof copy }) {
       .then(({ data }) => {
         if (active) setAlerts(data ?? []);
       });
-    db.from("service_requests")
+    const requests = db
+      .from("service_requests")
       .select(
         "id,traveler,starts_at,contact,quantity,unit,total_kgs,fee_kgs,hold_until,payment_state,paid_cents,status,travel_services(name)",
-      )
+      );
+    if (history) requests.eq("traveler", uid);
+    requests
       .order("created_at", { ascending: false })
-      .limit(100)
+      .limit(limit)
       .then(({ data, error }) => {
         if (active) {
           if (error) setError(true);
@@ -143,7 +153,7 @@ export function ServiceInbox({ locale }: { locale: keyof typeof copy }) {
       active = false;
       clearInterval(timer);
     };
-  }, [uid, revision]);
+  }, [uid, revision, history, limit]);
   async function decide(id: string, status: string) {
     const db = getWebSupabaseClient() as SupabaseClient;
     setError(false);
@@ -200,6 +210,7 @@ export function ServiceInbox({ locale }: { locale: keyof typeof copy }) {
         </aside>
       )}
       {error && <p role="alert">{labels[locale][15]}</p>}
+      {history && !rows.length && !error && <p>{labels[locale][16]}</p>}
       {rows.map((r) => (
         <article
           id={"req-" + r.id}
@@ -297,6 +308,14 @@ export function ServiceInbox({ locale }: { locale: keyof typeof copy }) {
           )}
         </article>
       ))}
+      {history && rows.length === limit && limit < 1000 && (
+        <button
+          className="p-3 text-teal-200"
+          onClick={() => extend((n) => n + 10)}
+        >
+          +10
+        </button>
+      )}
     </section>
   );
 }
