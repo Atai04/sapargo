@@ -1,4 +1,6 @@
 "use client";
+import { booking } from "@/lib/booking";
+import { BookingCalendar } from "./BookingCalendar";
 import { useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { labels, type Kind, type Listing } from "@/lib/services";
@@ -14,14 +16,17 @@ const empty = {
 const field =
   "block w-full min-w-0 rounded-xl bg-slate-900 p-3 text-white ring-1 ring-slate-600";
 function Offer({
+  locale,
   item,
   t,
   demo,
 }: {
+  locale: keyof typeof labels;
   item: Listing;
   t: string[];
   demo: boolean;
 }) {
+  const [start, setStart] = useState("");
   const [unit, setUnit] = useState("day");
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState("");
@@ -45,6 +50,15 @@ function Offer({
       <details>
         <summary className="cursor-pointer text-teal-300">{t[17]}</summary>
         <p className="my-4 whitespace-pre-line">{item.description}</p>
+        {!demo && (
+          <BookingCalendar
+            id={item.id}
+            locale={locale}
+            qty={qty}
+            unit={unit}
+            onPick={setStart}
+          />
+        )}
         <form
           className="grid min-w-0 gap-4"
           onSubmit={async (e) => {
@@ -75,9 +89,13 @@ function Offer({
                   contact: values.get("contact"),
                 }),
               });
+              if (res.status === 409) {
+                setMessage(booking[locale][20]!);
+                return;
+              }
               if (!res.ok) throw Error();
               setReference((await res.json()).reference);
-              setMessage(t[14]!);
+              setMessage(t[14] + " · " + booking[locale][18]);
             } catch {
               setMessage(t[15]!);
             } finally {
@@ -127,6 +145,8 @@ function Offer({
                     required
                     name="start"
                     type="datetime-local"
+                    value={start}
+                    onChange={(e) => setStart(e.target.value)}
                   />
                 </label>
                 <label>
@@ -147,7 +167,12 @@ function Offer({
             )}
           </fieldset>
           <p role="status" className="break-all">
-            {message} {reference}
+            {message} {reference}{" "}
+            {reference && (
+              <a className="underline" href={`/${locale}/transport`}>
+                {t[0]}
+              </a>
+            )}
           </p>
         </form>
       </details>
@@ -213,7 +238,13 @@ export function Services({
       <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
         {!matches.length && <p>{t[16]}</p>}
         {matches.map((item) => (
-          <Offer key={item.id} item={item} demo={catalog.demo} t={t} />
+          <Offer
+            locale={locale}
+            key={item.id}
+            item={item}
+            demo={catalog.demo}
+            t={t}
+          />
         ))}
       </div>
     </>
