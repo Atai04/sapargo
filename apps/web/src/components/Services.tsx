@@ -3,6 +3,14 @@ import { useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
 import { labels, type Kind, type Listing } from "@/lib/services";
 
+const empty = {
+  en: ["No listings have been published yet.", "List your service"],
+  tr: ["Henüz yayımlanmış ilan yok.", "İşletme olarak ilan ekle"],
+  ru: ["Объявлений пока нет.", "Предложить услугу"],
+  ky: ["Азырынча жарыя жок.", "Кызмат кошуу"],
+  ar: ["لا توجد إعلانات منشورة بعد.", "أضف خدمتك"],
+  ko: ["아직 게시된 항목이 없습니다.", "서비스 등록"],
+};
 const field =
   "block w-full min-w-0 rounded-xl bg-slate-900 p-3 text-white ring-1 ring-slate-600";
 function Offer({
@@ -173,6 +181,18 @@ export function Services({
   }, [kind]);
   if (error) return <p role="alert">{t[15]}</p>;
   if (!catalog) return <p role="status">…</p>;
+  if (!catalog.items.length)
+    return (
+      <div className="rounded-2xl border border-white/15 p-6 text-center">
+        <p>{empty[locale][0]}</p>
+        <a
+          className="mt-3 inline-block text-teal-300 underline"
+          href={`/${locale}/company`}
+        >
+          {empty[locale][1]}
+        </a>
+      </div>
+    );
   const matches = catalog.items.filter((i) =>
     [i.name, i.city, i.description, ...i.languages, i.seats]
       .join(" ")

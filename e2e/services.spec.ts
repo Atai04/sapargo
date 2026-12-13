@@ -57,3 +57,16 @@ test("request validation before persistence", async ({ request }) => {
   ).toBe(400);
   expect((await request.get("/api/services?kind=unknown")).status()).toBe(400);
 });
+
+test("empty inventory leads to the localized company portal", async ({
+  page,
+}) => {
+  await page.route("**/api/services?kind=guides", (route) =>
+    route.fulfill({ json: { items: [], demo: false } }),
+  );
+  await page.goto("/tr/guides");
+  await expect(page.getByText("Henüz yayımlanmış ilan yok.")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "İşletme olarak ilan ekle" }),
+  ).toHaveAttribute("href", "/tr/company");
+});
