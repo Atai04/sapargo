@@ -1,5 +1,6 @@
 "use client";
 
+import { DiscoveryFields, invalidRange } from "./DiscoveryFields";
 import type { SupportedLocale } from "@sapargo/i18n";
 import { CalendarDays, MapPin, Search, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -113,28 +114,37 @@ export function GlobalSearchBar({ locale }: { locale: SupportedLocale }) {
   const [date, setDate] = useState("");
   const [guests, setGuests] = useState(2);
 
+  const [criteria,setCriteria]=useState({minPrice:"",maxPrice:"",date:"",guests:""});
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
+    navigate();
+  }
+
+  function navigate(destination?: string) {
     const params = new URLSearchParams();
     if (category !== "all") params.set("category", category);
-    if (query.trim()) params.set("q", query.trim());
+    if (destination) params.set("destination",destination);
+    else if (query.trim()) params.set("q", query.trim());
     if (date) params.set("date", date);
-    if (guests > 1) params.set("guests", String(guests));
+    if(invalidRange(criteria)) return;
+    if(criteria.minPrice) params.set("minPrice",criteria.minPrice);
+    if(criteria.maxPrice) params.set("maxPrice",criteria.maxPrice);
+    if (guests >= 1) params.set("guests", String(guests));
     const qs = params.toString();
     router.push(`/${locale}/tours${qs ? `?${qs}` : ""}`);
   }
 
   return (
-    <section className="relative z-20 mx-auto -mt-8 max-w-5xl px-4 sm:px-6">
-      <div className="glass-panel rounded-[28px] border-white/15 bg-[#081324]/90 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
+    <section id="discovery" className="scroll-mt-28 relative z-20 mx-auto -mt-8 max-w-5xl px-4 sm:px-6">
+      <div className="glass-panel rounded-[28px] border-white/15 bg-[#081324]/95 ring-1 ring-teal-200/20 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
         {/* Category Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-3">
+        <div className="flex flex-wrap items-center gap-1.5 pb-3">
           {c.tabs.map((tab) => (
             <button
-              key={tab.id}
+              key={tab.id} aria-pressed={category===tab.id}
               type="button"
               onClick={() => setCategory(tab.id)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+              className={`shrink-0 rounded-full px-2.5 sm:px-3.5 min-h-11 text-xs font-extrabold transition ${
                 category === tab.id
                   ? "bg-brand-accent text-white shadow"
                   : "bg-white/[0.06] text-slate-300 hover:bg-white/12 hover:text-white"
@@ -146,8 +156,8 @@ export function GlobalSearchBar({ locale }: { locale: SupportedLocale }) {
         </div>
 
         {/* Search Fields */}
-        <form onSubmit={handleSearch} className="grid gap-2.5 sm:grid-cols-12">
-          <div className="relative sm:col-span-5">
+        <form onSubmit={handleSearch} className="grid grid-cols-2 gap-2.5 sm:grid-cols-12">
+          <div className="relative col-span-2 sm:col-span-5">
             <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-300" />
             <input
               type="text"
@@ -155,18 +165,18 @@ export function GlobalSearchBar({ locale }: { locale: SupportedLocale }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={c.placeholder}
               aria-label={c.placeholder}
-              className="h-11 w-full rounded-2xl border border-white/15 bg-white/[0.06] pl-10 pr-3.5 text-xs text-white placeholder-slate-400 outline-none focus:border-brand-accent sm:text-sm"
+              className="h-11 w-full rounded-2xl border border-white/15 bg-white/[0.06] pl-10 pr-3.5 text-base text-white placeholder-slate-400 outline-none focus:border-brand-accent sm:text-sm"
             />
           </div>
 
-          <div className="relative sm:col-span-3">
+          <div className="relative min-w-0 sm:col-span-3">
             <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-300" />
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               aria-label={c.dateLabel}
-              className="h-11 w-full rounded-2xl border border-white/15 bg-white/[0.06] pl-10 pr-3 text-xs text-white outline-none focus:border-brand-accent"
+              className="h-11 w-full rounded-2xl border border-white/15 bg-white/[0.06] pl-9 pr-1 text-sm text-white [color-scheme:dark] outline-none focus:border-brand-accent"
             />
           </div>
 
@@ -186,9 +196,11 @@ export function GlobalSearchBar({ locale }: { locale: SupportedLocale }) {
             </select>
           </div>
 
+          <DiscoveryFields pricesOnly locale={locale} value={criteria} onChange={setCriteria}/>
           <button
+            disabled={invalidRange(criteria)}
             type="submit"
-            className="flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand-accent px-5 text-xs font-black text-white shadow-lg shadow-brand-accent/25 transition hover:bg-brand-accent-dark sm:col-span-2 sm:text-sm"
+            className="col-span-2 sm:row-start-1 sm:col-start-11 flex h-12 items-center justify-center disabled:opacity-50 gap-2 rounded-2xl bg-brand-accent px-5 text-xs font-black text-white shadow-lg shadow-brand-accent/25 transition hover:bg-brand-accent-dark sm:col-span-2 sm:text-sm"
           >
             <Search className="h-4 w-4" />
             {c.searchBtn}
@@ -201,8 +213,8 @@ export function GlobalSearchBar({ locale }: { locale: SupportedLocale }) {
             <button
               key={d.slug}
               type="button"
-              onClick={() => router.push(`/${locale}/tours?destination=${d.slug}`)}
-              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-teal-400/40 hover:bg-teal-500/15 hover:text-white"
+              onClick={() => navigate(d.slug)}
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 min-h-10 text-[11px] font-semibold text-slate-300 transition hover:border-teal-400/40 hover:bg-teal-500/15 hover:text-white"
             >
               {d.label}
             </button>

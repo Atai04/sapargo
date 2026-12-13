@@ -1,7 +1,10 @@
+import { discoveryMetadata } from "@/lib/discovery-seo";
 import { isValidLocale, type SupportedLocale } from "@sapargo/i18n";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TourMarketplaceFeed } from "@/components/TourMarketplaceFeed";
+
+export const generateMetadata = discoveryMetadata(true);
 
 export default async function ToursPage({
   params,

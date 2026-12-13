@@ -1,3 +1,4 @@
+import { discoveryMetadata } from "@/lib/discovery-seo";
 import { ServiceLinks } from "@/components/ServiceLinks";
 import { getDictionary, isValidLocale, type SupportedLocale } from "@sapargo/i18n";
 import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
@@ -9,6 +10,8 @@ import { ReviewsSection } from "@/components/ReviewsSection";
 import { SpatialGlassShowcase } from "@/components/SpatialGlassShowcase";
 import { SpatialHeroExplorer } from "@/components/SpatialHeroExplorer";
 import { loadDestinations } from "@/lib/destinations";
+
+export const generateMetadata = discoveryMetadata(false);
 
 export default async function HomePage({
   params,

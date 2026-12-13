@@ -1,9 +1,10 @@
+import { siteUrl } from "@/lib/discovery-seo";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://sapargo.kg"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "SaparGo — Kyrgyzstan Offline Maps, Border Permits & Shared 4x4",
     template: "%s | SaparGo",
