@@ -1,4 +1,6 @@
 "use client";
+import { BookingCalendar } from "./BookingCalendar";
+import { ServiceInbox } from "./ServiceInbox";
 import { useState, useEffect } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getWebSupabaseClient } from "@/lib/supabase";
@@ -129,6 +131,7 @@ export function ServiceWorkspace({
   }
   return (
     <section className="space-y-4 rounded-2xl border border-teal-300/20 bg-slate-900 p-5 text-slate-100">
+      {!admin && <ServiceInbox locale={locale} />}
       <h2 className="text-xl font-bold">
         {t[2]} · {t[1]}
       </h2>
@@ -293,6 +296,9 @@ export function ServiceWorkspace({
             )}
           </p>
           <p className="whitespace-pre-line">{item.description}</p>
+          {!admin && item.published && (
+            <BookingCalendar manage id={item.id} locale={locale} />
+          )}
           {admin && (
             <button
               type="button"

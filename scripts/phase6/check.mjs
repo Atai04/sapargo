@@ -149,4 +149,107 @@ await db.exec(
 );
 await assert.rejects(db.query(request), /Unavailable/);
 console.log("Service intake and reservation lifecycle passed");
+await db.exec(`reset role; create role service_role;
+alter table tour_companies add column commission_rate numeric default 12.5;
+update travel_services set published=true where id='${draft}';`);
+await db.exec(
+  fs.readFileSync(
+    new URL(
+      "../../packages/db/supabase/migrations/20261213000016_booking_lifecycle.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+const asUser = (who) =>
+  db.exec(`reset role; set role authenticated; set test.uid='${who}'`);
+const slot = "date_trunc('day',now()) + interval '10 days 3 hours'";
+const reserve = (h = 0) =>
+  db.query(
+    `select request_service('${draft}',${slot}+interval '${h} hours','hour',2,'12345678',1000) id`,
+  );
+await asUser(user);
+const first = (await reserve()).rows[0].id;
+const details = async (ref) =>
+  (
+    await db.query(
+      `select *,hold_until>now() locked from service_requests where id='${ref}'`,
+    )
+  ).rows[0];
+assert.equal((await details(first)).locked, true);
+assert.equal(Number((await details(first)).fee_kgs), 125);
+await asUser(other);
+await assert.rejects(reserve(1), /Slot unavailable/);
+const next = (await reserve(2)).rows[0].id;
+const cancel = (ref) => db.query(`select cancel_service('${ref}')`);
+await assert.rejects(cancel(first));
+await cancel(next);
+const block = (b) =>
+  db.query(`select block_service_day('${draft}',(${slot})::date,${b})`);
+await assert.rejects(block(true));
+await asUser(owner);
+await assert.rejects(block(true), /Occupied/);
+assert.equal(
+  (await db.query(`select * from service_alerts where request_id='${first}'`))
+    .rows.length,
+  1,
+);
+await db.exec(
+  `reset role; update service_requests set hold_until=now()-interval '1 minute' where id='${first}'`,
+);
+await asUser(other);
+const second = (await reserve(1)).rows[0].id;
+await asUser(owner);
+const accept = (ref) =>
+  db.exec(`update service_requests set status='accepted' where id='${ref}'`);
+await assert.rejects(accept(first), /Slot unavailable/);
+await accept(second);
+await asUser(user);
+await cancel(first);
+await db.exec(
+  `reset role;insert into service_charges(request_id,usd_cents,kgs_per_usd) values ('${second}',1150,86.9565)`,
+);
+const money = (ev, cents = 1150) =>
+  db.query(
+    `select service_money('${second}','${ev}','pi_test',${cents},'re_test') state`,
+  );
+await asUser(other);
+await assert.rejects(money("paid"));
+await db.exec("reset role;set role service_role");
+await assert.rejects(money("paid", 100), /mismatch/);
+await money("paid");
+await money("paid");
+await asUser(other);
+await cancel(second);
+assert.equal((await details(second)).payment_state, "refund_due");
+await db.exec("reset role;set role service_role");
+await money("refunding");
+await money("refunded");
+await money("paid");
+await asUser(owner);
+assert.equal((await details(second)).payment_state, "refunded");
+await block(true);
+await asUser(user);
+await assert.rejects(reserve(), /Slot unavailable/);
+await asUser(owner);
+await block(false);
+await asUser(user);
+const again = (await reserve()).rows[0].id;
+await asUser(owner);
+await accept(again);
+await cancel(again);
+await db.exec(
+  `reset role;insert into service_charges(request_id,usd_cents,kgs_per_usd) values ('${again}',1150,86.9565);set role service_role;`,
+);
+assert.equal(
+  (
+    await db.query(
+      `select service_money('${again}','paid','pi_late',1150,null) state`,
+    )
+  ).rows[0].state,
+  "refund_due",
+);
+console.log(
+  "Phase 8 holds, conflicts, fees, alerts, cancellations, late payments and refunds passed",
+);
 await db.close();
