@@ -17,9 +17,11 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getWebSupabaseClient } from "@/lib/supabase";
+import { TravelerProfile } from "./TravelerProfile";
 import { useAuth } from "./AuthProvider";
 
 interface TripsDashboardProps {
+  bot?:string;
   locale: SupportedLocale;
 }
 
@@ -46,7 +48,7 @@ interface BookingRow {
   created_at: string;
 }
 
-export function TripsDashboard({ locale }: TripsDashboardProps) {
+export function TripsDashboard({ locale,bot="" }: TripsDashboardProps) {
   const dict = getDictionary(locale);
   const { user, loading: authLoading, openAuthModal } = useAuth();
 
@@ -187,6 +189,7 @@ export function TripsDashboard({ locale }: TripsDashboardProps) {
           )}
         </div>
 
+        {user&&<TravelerProfile key={user.id} uid={user.id} locale={locale} bot={bot}/>}
         {paymentBanner && (
           <div
             className={`glass-panel mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] p-5 ${

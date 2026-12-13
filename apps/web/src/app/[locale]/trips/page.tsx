@@ -11,5 +11,6 @@ export default async function TripsPage({
   if (!isValidLocale(rawLocale)) notFound();
   const locale: SupportedLocale = rawLocale;
 
-  return <TripsDashboard locale={locale} />;
+  const bot=process.env.BOOKING_TELEGRAM_ENABLED==="true" && process.env.TELEGRAM_WEBHOOK_SECRET && process.env.TELEGRAM_BOT_TOKEN && process.env.CRON_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY ? process.env.TELEGRAM_BOT_USERNAME??"" : "";
+  return <TripsDashboard locale={locale} bot={/^[a-z0-9_]{5,32}$/i.test(bot)?bot:""} />;
 }

@@ -252,4 +252,69 @@ assert.equal(
 console.log(
   "Phase 8 holds, conflicts, fees, alerts, cancellations, late payments and refunds passed",
 );
+await db.exec(`reset role;
+create table public.profiles(id uuid primary key, role text,full_name text,phone text,preferred_locale text,preferred_currency text,telegram_chat_id text);
+grant select,update on public.profiles to authenticated;
+alter table public.tour_companies add column id uuid unique default gen_random_uuid(),add column business_type text,add column contact_name text,add column phone_whatsapp text,add column instagram_handle text,add column telegram_chat_id text,add column city text;
+grant select,insert,update on public.tour_companies to authenticated;
+insert into profiles(id,role) values ('${user}','tourist');
+`);
+await db.exec(
+  fs.readFileSync(
+    new URL(
+      "../../packages/db/supabase/migrations/20261213000017_operations.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+const company = (await db.query("select id from tour_companies")).rows[0].id;
+const review = (decision, docs) =>
+  db.query(
+    `select review_business('${company}','${decision}',true,${docs},'Fixture review')`,
+  );
+await asUser(user);
+await assert.rejects(db.exec("update profiles set role='admin'"));
+await db.exec("update profiles set full_name='Fixture'");
+await assert.rejects(db.query("select operations_report()"));
+await assert.rejects(review("rejected", true));
+await assert.rejects(db.exec("update tour_companies set status='approved'"));
+await asUser(owner);
+const code = (await db.query("select booking_channel('link') as code")).rows[0]
+  .code;
+await assert.rejects(db.query("select * from claim_booking_alerts()"));
+await db.exec("reset role;set role service_role");
+const linkChat = () =>
+  db.query(`select connect_booking_channel('${code}',123456) as ok`);
+assert.equal((await linkChat()).rows[0].ok, true);
+assert.equal((await linkChat()).rows[0].ok, false);
+await asUser(user);
+await reserve(6);
+await db.exec("reset role;set role service_role");
+const alerts = await db.query("select * from claim_booking_alerts()");
+assert.equal(alerts.rows.length, 1);
+assert.equal(alerts.rows[0].chat_id, "123456");
+assert.equal(
+  (await db.query("select * from claim_booking_alerts()")).rows.length,
+  0,
+);
+await asUser(owner);
+await db.query("select booking_channel('disable')");
+await asUser(other);
+const report = (await db.query("select operations_report() as report")).rows[0]
+  .report;
+assert.equal(report.months.length, 12);
+assert.equal(
+  report.months.reduce((n, m) => n + m.refunded, 0),
+  1150,
+);
+await review("rejected", true);
+await assert.rejects(review("approved", false));
+await review("approved", true);
+assert.equal((await db.query("select * from company_reviews")).rows.length, 2);
+await asUser(user);
+assert.equal((await db.query("select * from company_reviews")).rows.length, 0);
+console.log(
+  "Phase 9 reports, role isolation, review trail and private Telegram queue passed",
+);
 await db.close();

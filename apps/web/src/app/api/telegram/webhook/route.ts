@@ -5,6 +5,7 @@ import {
   parseDriverCallbackData,
   parseTransferCallbackData,
 } from "@sapargo/db";
+import {createClient} from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 interface TelegramUpdate {
@@ -55,6 +56,15 @@ export async function POST(request: Request) {
 
   // Handle /start so drivers, yurt hosts, and admins can get their Telegram Chat ID in 1 tap
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  if(update.message?.text?.startsWith("/start booking_")){
+    const code=update.message.text.slice(15);
+    const chat=update.message.chat;
+    const url=process.env.NEXT_PUBLIC_SUPABASE_URL, role=process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if(!expectedSecret||!botToken||!url||!role||process.env.BOOKING_TELEGRAM_ENABLED!=="true"||!chat||chat.type!=="private"||!/^[0-9a-f-]{36}$/i.test(code))return NextResponse.json({ok:false},{status:403});
+    const {data,error}=await createClient(url,role,{auth:{persistSession:false}}).rpc("connect_booking_channel",{p_code:code,p_chat:chat.id});
+    await telegramPost(botToken,"sendMessage",{chat_id:chat.id,text:data&&!error?"SaparGo · Booking notifications enabled.":"SaparGo · Link expired or unavailable."});
+    return NextResponse.json({ok:true});
+  }
   if (update.message?.chat?.id && update.message.text?.startsWith("/start")) {
     const chatId = update.message.chat.id;
     const rawFirstName = update.message.chat.first_name ?? "Достум";
@@ -94,90 +104,10 @@ export async function POST(request: Request) {
     supabaseUrl && serviceKey && !serviceKey.includes("your-service-role-key"),
   );
 
-  // 0. Handle 1-Tap Founder Approval for Tour Companies (`company_approve:<id>` / `company_reject:<id>`)
-  const companyCb = parseCompanyApprovalCallbackData(callback?.data);
-  if (callback && companyCb) {
-    const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
-    const isFounder = !adminChatId || String(callback.from?.id ?? "") === adminChatId;
-
-    if (!isFounder) {
-      if (botToken) {
-        await telegramPost(botToken, "answerCallbackQuery", {
-          callback_query_id: callback.id,
-          text: "⛔ Only SaparGo admin can approve companies.",
-          show_alert: true,
-        });
-      }
-      return NextResponse.json({ ok: true, unauthorized: true });
-    }
-
-    let companyName = "Tour Company";
-    let companyTelegramId: string | null = null;
-    let updatedCompany = false;
-
-    if (canUseAdminDb) {
-      const adminDb = createSaparGoClient(supabaseUrl!, serviceKey!);
-      const nextStatus = companyCb.action === "approve" ? "approved" : "rejected";
-      const { data: comp } = await adminDb
-        .from("tour_companies" as never)
-        .update({ status: nextStatus } as never)
-        .eq("id", companyCb.companyId)
-        .select("company_name, telegram_chat_id")
-        .maybeSingle();
-
-      const row = comp as { company_name?: string; telegram_chat_id?: string | null } | null;
-      if (row) {
-        updatedCompany = true;
-        companyName = row.company_name ?? companyName;
-        companyTelegramId = row.telegram_chat_id ?? null;
-      }
-    }
-
-    if (botToken) {
-      const label =
-        companyCb.action === "approve"
-          ? `✅ ${companyName} onaylandı! Artık tur yayınlayabilir.`
-          : `❌ ${companyName} reddedildi.`;
-
-      await telegramPost(botToken, "answerCallbackQuery", {
-        callback_query_id: callback.id,
-        text: label,
-        show_alert: true,
-      });
-
-      if (callback.message?.chat?.id && callback.message.message_id) {
-        await telegramPost(botToken, "editMessageText", {
-          chat_id: callback.message.chat.id,
-          message_id: callback.message.message_id,
-          parse_mode: "HTML",
-          text:
-            companyCb.action === "approve"
-              ? `✅ <b>Onaylandı / Approved:</b> ${escapeTelegramHtml(companyName)}`
-              : `❌ <b>Reddedildi / Rejected:</b> ${escapeTelegramHtml(companyName)}`,
-        });
-      }
-
-      // Notify the tour company if they provided their Telegram Chat ID
-      if (companyCb.action === "approve" && companyTelegramId) {
-        await telegramPost(botToken, "sendMessage", {
-          chat_id: companyTelegramId,
-          parse_mode: "HTML",
-          text: [
-            `🎉 <b>${escapeTelegramHtml(companyName)} — SaparGo hesabınız onaylandı!</b>`,
-            `Ваш аккаунт туркомпании одобрен!`,
-            ``,
-            `Artık <b>/company</b> panelinden fotoğraf ve fiyat ekleyerek turlarınızı hemen yayınlayabilirsiniz.`,
-          ].join("\n"),
-        });
-      }
-    }
-
-    return NextResponse.json({
-      ok: true,
-      action: companyCb.action,
-      companyId: companyCb.companyId,
-      dbUpdated: updatedCompany,
-    });
+  // Legacy approval buttons cannot bypass the audited web review.
+  if(callback&&parseCompanyApprovalCallbackData(callback.data)){
+    if(expectedSecret&&botToken)await telegramPost(botToken,"answerCallbackQuery",{callback_query_id:callback.id,text:"Review the application in SaparGo Admin → Companies."});
+    return NextResponse.json({ok:true,dbUpdated:false});
   }
 
   // 1. Handle 1-Tap Manas Airport Transfer Auto-Claim (`transfer_accept:FRU-XXXX`)

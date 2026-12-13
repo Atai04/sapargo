@@ -1,86 +1,69 @@
-import { escapeTelegramHtml } from "@sapargo/db";
-import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-const CompanyNotifySchema = z.object({
-  companyId: z.string().min(4),
-  companyName: z.string().trim().min(2).max(120),
-  contactName: z.string().trim().min(2).max(120),
-  phoneWhatsapp: z.string().trim().min(6).max(40),
-  instagramHandle: z.string().trim().max(80).optional().default(""),
-  telegramChatId: z.string().trim().max(40).optional().default(""),
-  city: z.string().trim().max(80).optional().default("Bishkek"),
-});
-
-/**
- * POST /api/companies/register
- * Called right after a Tour Company creates their `tour_companies` record in Supabase.
- * Sends the founder an instant Telegram card with 1-tap [✅ Onayla] / [❌ Reddet] buttons.
- */
+// The application is already persisted. Only notify for a matching pending owner.
 export async function POST(request: Request) {
-  try {
-    const raw = await request.json();
-    const parsed = CompanyNotifySchema.safeParse(raw);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid company registration payload", details: parsed.error.flatten() },
-        { status: 400 },
-      );
-    }
-
-    const d = parsed.data;
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
-    let telegramSent = false;
-
-    if (botToken && adminChatId) {
-      const text = [
-        `🏢 <b>Yeni Tur Şirketi Başvurusu (Onay Bekliyor)</b>`,
-        ``,
-        `🏷 <b>Şirket:</b> ${escapeTelegramHtml(d.companyName)}`,
-        `👤 <b>Yetkili:</b> ${escapeTelegramHtml(d.contactName)}`,
-        `📞 <b>WhatsApp:</b> <code>${escapeTelegramHtml(d.phoneWhatsapp)}</code>`,
-        d.instagramHandle ? `📸 <b>Instagram:</b> ${escapeTelegramHtml(d.instagramHandle)}` : "",
-        `📍 <b>Şehir:</b> ${escapeTelegramHtml(d.city)}`,
-        d.telegramChatId ? `🤖 <b>Telegram ID:</b> <code>${escapeTelegramHtml(d.telegramChatId)}</code>` : "",
-        ``,
-        `<i>Onayladığınız anda şirket kendi panelinden tur yayınlayabilir (varsayılan %12 komisyon).</i>`,
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: adminChatId,
-          text,
-          parse_mode: "HTML",
-          reply_markup: {
-            inline_keyboard: [
-              [
-                {
-                  text: "✅ Onayla / Approve",
-                  callback_data: `company_approve:${d.companyId}`,
-                },
-                {
-                  text: "❌ Reddet / Reject",
-                  callback_data: `company_reject:${d.companyId}`,
-                },
-              ],
+  const token = request.headers
+    .get("authorization")
+    ?.match(/^Bearer (.+)$/)?.[1];
+  if (!token) return Response.json({}, { status: 401 });
+  const parsed = z
+    .object({ companyId: z.string().uuid() })
+    .safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return Response.json({}, { status: 400 });
+  const {
+    BOOKING_TELEGRAM_ENABLED,
+    TELEGRAM_BOT_TOKEN,
+    TELEGRAM_ADMIN_CHAT_ID,
+    NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  } = process.env;
+  if (
+    BOOKING_TELEGRAM_ENABLED !== "true" ||
+    !TELEGRAM_BOT_TOKEN ||
+    !TELEGRAM_ADMIN_CHAT_ID ||
+    !NEXT_PUBLIC_SUPABASE_URL ||
+    !NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )
+    return Response.json({ telegramSent: false });
+  const db = createClient(
+    NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    { global: { headers: { Authorization: "Bearer " + token } } },
+  );
+  const {
+    data: { user },
+  } = await db.auth.getUser(token);
+  if (!user) return Response.json({}, { status: 401 });
+  const { data } = await db
+    .from("tour_companies")
+    .select("id")
+    .eq("id", parsed.data.companyId)
+    .eq("owner_user_id", user.id)
+    .eq("status", "pending")
+    .single();
+  if (!data) return Response.json({}, { status: 403 });
+  const response = await fetch(
+    "https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({
+        chat_id: TELEGRAM_ADMIN_CHAT_ID,
+        text: "SaparGo · Yeni işletme başvurusu",
+        reply_markup: {
+          inline_keyboard: [
+            [
+              {
+                text: "Başvuruyu incele",
+                url: "https://sapargo-kg.vercel.app/admin?tab=companies",
+              },
             ],
-          },
-        }),
-      }).catch(() => undefined);
-
-      telegramSent = Boolean(res?.ok);
-    }
-
-    return NextResponse.json({ ok: true, telegramSent });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Notification failed" },
-      { status: 500 },
-    );
-  }
+          ],
+        },
+      }),
+    },
+  ).catch(() => null);
+  return Response.json({ telegramSent: Boolean(response?.ok) });
 }

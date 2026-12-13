@@ -272,20 +272,12 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
       const created = data as unknown as TourCompanyRow;
       setCompany(created);
 
-      // Fire instant 1-tap approval card to Founder's Telegram
-      await fetch("/api/companies/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          companyId: created.id,
-          companyName: created.company_name,
-          contactName: created.contact_name,
-          phoneWhatsapp: created.phone_whatsapp,
-          instagramHandle: created.instagram_handle ?? "",
-          telegramChatId: created.telegram_chat_id ?? "",
-          city: created.city,
-        }),
-      }).catch(() => undefined);
+      const token=(await supabase.auth.getSession()).data.session?.access_token;
+      if(token)await fetch("/api/companies/register", {
+        method:"POST",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer "+token},
+        body:JSON.stringify({companyId:created.id}),
+      }).catch(()=>undefined);
     } finally {
       setRegistering(false);
     }
@@ -598,10 +590,10 @@ export function CompanyPortal({ locale }: { locale: SupportedLocale }) {
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-200">
               {isTr
-                ? "Başvurun SaparGo yöneticisine Telegram'dan anında iletildi. Onaylandığı anda buradan fotoğraf ve fiyatla turlarını yayınlayabilirsin."
+                ? "Başvurun kaydedildi. İşletme onayından sonra ilanlarını buradan yönetebilirsin."
                 : isRuOrKy
-                  ? "Заявка уже отправлена администратору SaparGo в Telegram. Как только её одобрят, вы сможете публиковать туры."
-                  : "Your application was sent to the SaparGo founder. Once approved, you can publish tours immediately from this page."}
+                  ? "Заявка зарегистрирована. Как только её одобрят, вы сможете публиковать туры."
+                  : "Your application is on file. Once approved, you can publish tours immediately from this page."}
             </p>
             <button
               type="button"
