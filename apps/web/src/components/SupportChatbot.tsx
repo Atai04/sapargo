@@ -320,6 +320,7 @@ export function SupportChatbot({ locale }: { locale: SupportedLocale }) {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         className="fixed bottom-20 end-4 z-40 inline-flex items-center gap-2 rounded-full bg-brand-accent px-4 py-3 text-xs font-extrabold text-white shadow-2xl shadow-brand-accent/40 ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:bg-brand-accent-dark lg:bottom-5 lg:end-5"
+        data-testid="ai-help-launcher"
         aria-label={dict.support.buttonLabel}
       >
         {open ? <X className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}

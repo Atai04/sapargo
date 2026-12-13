@@ -1,5 +1,7 @@
 "use client";
 
+import { preview } from "@/lib/preview";
+
 import {
   getDictionary,
   isRtlLocale,
@@ -44,7 +46,7 @@ export function SpatialHeroExplorer({
   const isRtl = isRtlLocale(locale);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [viewport, setViewport] = useState<ViewportSize>("desktop");
+  const [viewport, setViewport] = useState<ViewportSize>("mobile");
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
   const touchStartX = useRef<number | null>(null);
 
@@ -145,11 +147,11 @@ export function SpatialHeroExplorer({
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {destinations.map((dest, idx) => {
           const isCurrent = idx === activeIndex;
-          if (!dest.heroImage) return null;
+          if (!dest.heroImage || !isCurrent) return null;
           return (
             <img
               key={dest.slug}
-              src={dest.heroImage}
+              src={preview(dest.heroImage)} fetchPriority="low"
               alt=""
               aria-hidden="true"
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
@@ -294,7 +296,7 @@ export function SpatialHeroExplorer({
                   {/* Card Real Photo or Alpine Gradient */}
                   {dest.cardImage ? (
                     <img
-                      src={dest.cardImage}
+                      src={preview(dest.cardImage)} fetchPriority={isCenter ? "high" : "low"}
                       alt={destName}
                       className="h-full w-full object-cover"
                     />
@@ -378,7 +380,7 @@ export function SpatialHeroExplorer({
             <div className="flex min-w-0 items-center gap-2.5 pe-1 sm:gap-3">
               {active.heroImage ? (
                 <img
-                  src={active.heroImage}
+                  src={preview(active.heroImage)}
                   alt={activeName}
                   className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white/30 sm:h-9 sm:w-9"
                 />

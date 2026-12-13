@@ -10,6 +10,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { labels } from "@/lib/services";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -436,6 +437,7 @@ export function SaparGoVoiceModal({
                     : "Ready — speak naturally in any language"}
         </p>
 
+        <a className="mt-3 inline-block text-sm text-teal-300 underline" href={`/${locale}/transport`} onClick={() => handleEndSession()}>{labels[locale][0]}</a>
         {errorMsg && (
           <div className="mt-3 rounded-2xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-200">
             {errorMsg}
